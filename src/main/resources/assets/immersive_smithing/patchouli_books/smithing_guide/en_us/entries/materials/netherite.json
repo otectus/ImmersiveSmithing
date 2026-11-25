@@ -1,0 +1,39 @@
+{
+  "name": "guide.immersive_smithing.netherite.title",
+  "icon": "minecraft:netherite_ingot",
+  "category": "immersive_smithing:materials",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.netherite.0.text",
+      "title": "book.immersive_smithing.materials.netherite.0.title"
+    },
+    {
+      "type": "immersive_smithing:recipe_card",
+      "item": "minecraft:netherite_sword",
+      "recipe": ""
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.netherite.2.text",
+      "title": "book.immersive_smithing.materials.netherite.2.title"
+    },
+    {
+      "type": "immersive_smithing:tag_strip",
+      "tag": "immersive_smithing:netherite_fuels",
+      "label": "book.immersive_smithing.tag.netherite_fuels",
+      "text": "book.immersive_smithing.materials.netherite.3.text"
+    },
+    {
+      "type": "immersive_smithing:material_card",
+      "family": "minecraft:netherite"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "netherite",
+      "entry": "immersive_smithing:materials/netherite",
+      "text": "book.immersive_smithing.materials.netherite.5.text"
+    }
+  ]
+}

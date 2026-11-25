@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.straight_blade",
+  "icon": "minecraft:iron_sword",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:straight_blade"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:straight_blade"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.straight_blade.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_straight_blade",
+      "entry": "immersive_smithing:atlas/straight_blade",
+      "text": ""
+    }
+  ]
+}

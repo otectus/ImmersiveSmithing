@@ -1,11 +1,16 @@
 package com.otectus.immersivesmithing.client.screen;
 
+import com.otectus.immersivesmithing.client.guide.GuideNavigator;
+import com.otectus.immersivesmithing.client.guide.HelpTopics;
 import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.network.ModNetwork;
 import com.otectus.immersivesmithing.network.packet.SignWorkPacket;
 import com.otectus.immersivesmithing.quality.MakersMark;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -83,13 +88,22 @@ public class MakersMarkScreen extends WorkshopScreen {
                 Component.translatable("screen.immersive_smithing.makers_mark.sign"), b -> sign()));
         addRenderableWidget(VanillaGui.button(left + panelWidth - 8 - buttonWidth, buttonY, buttonWidth, 20,
                 Component.translatable("screen.immersive_smithing.makers_mark.skip"), b -> onClose()));
+        Button help = VanillaGui.button(left + panelWidth - 22, top + 4, 16, 14, Component.literal("?"), b -> openHelp());
+        help.setTooltip(Tooltip.create(Component.translatable("screen.immersive_smithing.help.open_guide")));
+        addRenderableWidget(help);
         setInitialFocus(titleBox);
+    }
+
+    /** The "?": the form closes unsigned (the piece can be engraved later), and the Maker's Mark page opens. */
+    private void openHelp() {
+        onClose();
+        Minecraft.getInstance().tell(() -> GuideNavigator.help(HelpTopics.MAKERS_MARK, () -> {}, GuideNavigator.HelpMode.PAGE, null));
     }
 
     private void sign() {
         List<String> lines = new ArrayList<>();
         for (EditBox box : lineBoxes) lines.add(box.getValue());
-        ModNetwork.CHANNEL.sendToServer(new SignWorkPacket(slot, piece, titleBox.getValue(), lines));
+        ModNetwork.toServer(new SignWorkPacket(slot, piece, titleBox.getValue(), lines));
         onClose();
     }
 
@@ -111,10 +125,10 @@ public class MakersMarkScreen extends WorkshopScreen {
     @Override
     protected void renderPanel(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         VanillaGui.panel(g, left, top, panelWidth, panelHeight);
-        g.drawString(font, VanillaGui.clipped(font, title, panelWidth - 16), left + 8, top + 7, VanillaGui.LABEL, false);
+        g.drawString(font, VanillaGui.clipped(font, title, panelWidth - 34), left + 8, top + 7, VanillaGui.LABEL, false);
         String smith = minecraft != null && minecraft.player != null ? minecraft.player.getGameProfile().getName() : "";
         Component subtitle = Component.translatable("screen.immersive_smithing.makers_mark.subtitle", smith);
-        g.drawString(font, VanillaGui.clipped(font, subtitle, panelWidth - 16), left + 8, top + 18, VanillaGui.LABEL_DIM, false);
+        g.drawString(font, VanillaGui.clipped(font, subtitle, panelWidth - 34), left + 8, top + 18, VanillaGui.LABEL_DIM, false);
 
         VanillaGui.slot(g, left + 7, top + 41);
         g.renderItem(piece, left + 8, top + 42);

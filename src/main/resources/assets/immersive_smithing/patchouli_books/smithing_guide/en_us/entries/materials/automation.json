@@ -1,0 +1,29 @@
+{
+  "name": "guide.immersive_smithing.automation.title",
+  "icon": "minecraft:hopper",
+  "category": "immersive_smithing:materials",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.automation.0.text",
+      "title": "book.immersive_smithing.materials.automation.0.title"
+    },
+    {
+      "type": "immersive_smithing:live_facts",
+      "topic": "automation",
+      "title": "book.immersive_smithing.materials.automation.1.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.automation.2.text",
+      "title": "book.immersive_smithing.materials.automation.2.title"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "automation_boundaries",
+      "entry": "immersive_smithing:materials/automation",
+      "text": "book.immersive_smithing.materials.automation.3.text"
+    }
+  ]
+}

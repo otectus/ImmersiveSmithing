@@ -29,10 +29,16 @@ com.otectus.immersivesmithing.block                  5 files
 com.otectus.immersivesmithing.blockentity            4 files
 com.otectus.immersivesmithing.client                 11 files
 com.otectus.immersivesmithing.client.compat.jei      2 files
+com.otectus.immersivesmithing.client.compat.ponder   11 files
+com.otectus.immersivesmithing.client.guide           18 files
 com.otectus.immersivesmithing.client.particle        1 file
+com.otectus.immersivesmithing.client.presentation    5 files
+com.otectus.immersivesmithing.client.presentation.anim 2 files
+com.otectus.immersivesmithing.client.presentation.geo 7 files
 com.otectus.immersivesmithing.client.renderer        7 files
-com.otectus.immersivesmithing.client.screen          6 files
-com.otectus.immersivesmithing.client.work            15 files
+com.otectus.immersivesmithing.client.screen          5 files
+com.otectus.immersivesmithing.client.station         5 files
+com.otectus.immersivesmithing.client.work            13 files
 com.otectus.immersivesmithing.command                1 file
 com.otectus.immersivesmithing.compat                 4 files
 com.otectus.immersivesmithing.compat.epicknights     10 files
@@ -41,7 +47,7 @@ com.otectus.immersivesmithing.compat.spartanweaponry 1 file
 com.otectus.immersivesmithing.compat.villager        1 file
 com.otectus.immersivesmithing.config                 3 files
 com.otectus.immersivesmithing.event                  2 files
-com.otectus.immersivesmithing.guide                  1 file
+com.otectus.immersivesmithing.guide                  2 files
 com.otectus.immersivesmithing.item                   7 files
 com.otectus.immersivesmithing.loot                   1 file
 com.otectus.immersivesmithing.material               12 files
@@ -49,12 +55,14 @@ com.otectus.immersivesmithing.minigame               8 files
 com.otectus.immersivesmithing.mixin                  20 files
 com.otectus.immersivesmithing.mixin.client           2 files
 com.otectus.immersivesmithing.network                1 file
-com.otectus.immersivesmithing.network.packet         15 files
+com.otectus.immersivesmithing.network.packet         16 files
 com.otectus.immersivesmithing.quality                11 files
 com.otectus.immersivesmithing.recipe                 16 files
 com.otectus.immersivesmithing.registry               10 files
 com.otectus.immersivesmithing.util                   3 files
 com.otectus.immersivesmithing.work                   22 files
+com.otectus.immersivesmithing.work.presentation      4 files
+com.otectus.immersivesmithing.work.station           3 files
 com.otectus.immersivesmithing.workpiece              4 files
 ```
 
@@ -180,14 +188,31 @@ Run `check_mod.py` for a full consistency check (missing models, lang keys, text
 <!-- MODMAP:AUTO:END — everything below is hand-maintained and preserved -->
 
 
+
 ## Current focus
 
-1.3.0 (unreleased, branch `update/1.3.0`) replaces the forge and anvil minigames with hands-on, in-world work: plan
+1.3.1 (unreleased, branch `update/1.3.0`) builds the stations' focused work views on Diegesis (`1.0.0-beta.10` up to 2.0, built against beta.12), now a
+required dependency on both sides: `work/station` (`SmithingStations`, `SmithingStationLogic`, `StationSceneOptions`) and
+`client/station` (`SmithingStationBehavior`, `StationFocus`, `SmithingStationsClient`, `StationScenes`, `ViewRay`); scenes
+in `assets/immersive_smithing/diegesis/stations/`. The native `FocusController`, `WorkCamera`, `WorkFocusScreen` and
+`CameraMixin` are gone, and so is Shoulder view; World view is unchanged. Tests: `DiegesisStationGameTests`;
+the smoke test opens a view with a real right click and the `SmithDriver` goes over between neighbouring stations.
+
+1.3.1 also integrates four presentation libraries (plan `docs/plans/2026-11-15-library-integration-plan.md`, evidence
+`docs/library-integration/REPORT.md`, coverage manifest `docs/library-integration/coverage.json`): Patchouli (the Smithing
+Guide replaces `GuideScreen`: `client/guide`, generated from `tools/guide/content.py`; live cards, Process Atlas,
+contextual help via `HelpTopics`/`GuideNavigator`), Ponder (26 catalog + 13 atlas demonstrations: `client/compat/ponder`,
+`guide/Lessons`; benches from `tools/generate_ponder_structures.py`, text merged by `tools/ponder_lang.py`), GeckoLib
+(bellows, wheel, tongs and hammers: `client/presentation/geo`) and playerAnimator (`client/presentation/anim`, layer
+`immersive_smithing:work`, priority 1200). Presentation events and holds: `WorkEvents`, `work/presentation`, protocol 8.
+Tests: `LibraryIntegrationGameTests`; the smoke test's `TutorialPackTest` pages every guide spread and plays every lesson.
+
+1.3.0 replaces the forge and anvil minigames with hands-on, in-world work: plan
 `docs/plans/2026-11-13-cinematic-overhaul-plan.md`, evidence and migration notes in `docs/cinematic-overhaul/`.
 Domain rules and server services are in `work/` (`ThermalRules`, `ShapingRules`, `QuenchRules`, `WorkQuality`,
 `ProcessState`, `ProcessProfiles`, `ForgeJob`, `WorkLeases`, `SmithingActionService`, `Forge/Anvil/Trough/GrindstoneActions`,
-`SmithingCompletionService`); the client is `client/work/` (`FocusController`, `WorkCamera` + `mixin/client/CameraMixin`,
-`WorkFocusScreen`, `WorkTargets`, `WorkHud`, `WorldViewInput`, `WorkpieceShape/Renderer`, `SceneTools`, `WorkEffects`).
+`SmithingCompletionService`); the client is `client/work/` (`WorkTargets`, `WorkHud`, `WorldViewInput`,
+`WorkpieceShape/Renderer`, `SceneTools`, `WorkEffects`; the focused view itself is `client/station` since 1.3.1).
 13 process profiles (data) and 13 workpiece profiles (assets) cover the 44 anvil patterns. The pack-test `SmithDriver`
 plays a whole piece through real client inputs (smoke test, store screenshots, showcase).
 
@@ -225,17 +250,39 @@ Next is in-game playtesting of feel and balance, and the sibling-repo hooks (Run
   is pinned (`SessionManager.selectRecipe`) and again at `ForgeActions.commit`, which charges the units and freezes them
   into the `ForgeJob` (so `ItemSmithedEvent.getMetalUnits()` is what was paid); the grindstone cost at
   `GrindstoneActions.finishPass`; `ISmithingAssistSource` (ANVIL only) divides blow recovery in `AnvilActions.recoveryTicks`.
-- 1.3.0 is a native Forge adapter, not Diegesis: Diegesis stations own library-persisted slots, it would be a hard runtime
-  dependency on a beta library, and it has no Maven artifact (plan, section 2).
+- 1.3.1 builds the work views on Diegesis (the user's choice on 2026-11-15, as Immersive Jewelry 1.2.0 did), reversing
+  1.3.0's native adapter. Diegesis is required on both sides (`diegesis_version_range`: beta.10 or any later 1.x), from
+  Modrinth `diegesis-api` (built against beta.12, `ISooMe8G`; beta.10 is `fqQpB2Zi`). On 2026-11-17 the range was
+  widened from beta.10 only: beta.11 and beta.12 only add API (the one changed signature, `PlacingOptions`'s constructor,
+  is unused here), so only API that beta.10 already has may be used. It owns
+  the camera, the station screen, neighbours, clear view, HUD slide and the hotbar drawer; Smithing keeps every rule, the
+  lease and all item custody: the stations have an empty schema (no library slots, so no second owner of a stack) and
+  every action stays a `WorkActionPacket`. Block entities and saves never refer to the library.
+- Opening: Diegesis opens a station only from the client's own block use (`MultiPlayerGameMode#useItemOn` mixin, then
+  the station's `openWhen`); server-side `Diegesis.open` only confirms a focus the client began, so it cannot open a view.
+  `WorldViewInput` marks the station as expected and lets a hands-on use go on to Diegesis; the focus key emulates that use
+  (`StationFocus.request`). The client gate also admits going over from any focused station, but not while another screen
+  (the pattern book) lies over the view. The server's condition only refuses spectators; `SmithingStationLogic.onOpen`
+  takes the lease (reach, sight, protection) and a refusal ends the view on the next server task.
+- Screens over a view (pattern book, Maker's Mark) are Forge GUI layers (`pushGuiLayer`; `Screen#onClose` pops back) and
+  Diegesis child screens. A station screen left on top with Diegesis idle (the view ended under a layer) is closed each tick.
+- Input: Smithing's handlers take the station screen's `ScreenEvent`s before Diegesis (`EventPriority.HIGH`); a movement
+  key Diegesis did not use to go over (`KeyPressed.Post`) leaves the view. Aiming uses the frame's projection and camera
+  rotation (`ViewRay`, captured at `RenderLevelStageEvent`), so it follows Diegesis's rig, glances and narrow-window FOV.
+  Actions wait until the camera has arrived (`StationFocus.ready`), like Diegesis's `interactive_at`.
+- Scenes: `diegesis/stations/<station>.json` with the player's options laid over (`StationSceneOptions`, clamped to
+  Diegesis's ranges: `neighbors.time` >= 0.05); `clear_view.particles` off (sparks and steam sit inside the clear cone),
+  `interface.hide_player` on (one hammer on screen), `inventory_drawer` `layout: hotbar` with `side: bottom`.
 - 1.3.0 state: workpiece schema 3 (`Process` compound) with explicit v1/v2 migration and deterministic legacy ids; an
   unreadable record is kept raw in its holder. Heat is integer 0..10000 with per-holder work clocks (no offline or
   unloaded cooling); `StrictMath` keeps client prediction and server results identical.
-- 1.3.0 authority: protocol 6. `WorkActionPacket` carries intents only; `SmithingActionService` validates action, finite
+- 1.3.0 authority: protocol 6 (7 since 1.3.1, without the focus packet and the focus and release actions).
+  `WorkActionPacket` carries intents only; `SmithingActionService` validates action, finite
   numbers, loaded station and instance id, reach and sight from the real eyes, the `WorkLeases` lease (permission via
   `mayInteract` + `ForgeHooks.onRightClickBlock`), sequence and token budget. Job ownership is a time window
   (`work.jobPrioritySeconds`), never online state, so fake players and offline owners behave the same.
-- 1.3.0 input: in `WorkFocusScreen` the work keys are handled before the movement keys, because the default action key
-  (Space) is also the default jump key; a key repeat is not another press.
+- 1.3.0 input: the work keys are handled before the movement keys, because the default action key (Space) is also the
+  default jump key; a key repeat is not another press (`SmithingStationBehavior` since 1.3.1).
 - Smithing recipes are a real `RecipeType` so they live in `data/<ns>/recipes/` (the plan suggested `data/<ns>/immersive_smithing/recipes/`, which the recipe manager would not load). Automatic recipes are inserted into the recipe manager so clients and JEI receive them.
 - `SmithingData.rebuild` runs on `ServerStartedEvent` and on `OnDatapackSyncEvent` (player == null), because tags are not bound while reload listeners run and that event fires before the recipe packet.
 - Durability quality converts incoming damage (1/multiplier with a stored fractional carry) instead of changing max durability, so arbitrary modded items, Unbreaking and Mending keep working.
@@ -280,6 +327,13 @@ Next is in-game playtesting of feel and balance, and the sibling-repo hooks (Run
 - A block entity's update tag must never be empty: `ClientboundBlockEntityDataPacket` turns an empty tag into null and the client then skips `load`, keeping stale contents (an anvil still showing a workpiece taken with tongs). The anvil always writes `Occupied` and loads even an empty packet; `StationSyncGameTests` replays the real packet into a detached copy for each station. Station messages are `StationNotices` (S2C `StationNoticePacket`), not the action bar.
 
 ## Known issues
+
+- Diegesis 1.0.0-beta.10, upstream, worked around here (the workarounds are harmless on beta.12, where the smoke test and
+  the Ultima gate pass). Seen in the smoke test: the pointer-edge neighbour hop keeps
+  running under a child screen (hence the gate's screen check). Read in its source: `interface.hide_hud: false` still
+  hides the whole HUD (`FocusController.hudLeaves` sets `hideGui`); an `inventory_drawer`'s `side` takes that neighbour
+  edge even with `layout: hotbar` (hence `side: bottom`); `neighbors.zone` cannot be 0, so edge hops cannot be turned off
+  without turning keys off too.
 
 - Sounds reuse vanilla sound events through `sounds.json`; no custom audio yet.
 - Ultima (CurseForge pack) on the NVIDIA GPU under Hyprland/Xwayland: Forge's early loading window fails its hand-off to the game window (reproduced 2/2 without this mod; the user saw a frozen loading screen). Fixed in that instance with `earlyWindowControl = false` in `config/fml.toml` (backup `fml.toml.bak`).

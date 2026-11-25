@@ -5,6 +5,13 @@ workpiece taken with tongs disappears on both clients.
 --extra-mods puts more (production, not dev-deobfuscated) mod jars into the server and both clients, and --expect
 passes the pack-test expectations to the clients, which then also compare their synced recipes with the server's:
   --extra-mods <epic-fight.jar> <epic-knights.jar> --expect epicfight,epicknights
+Required dependencies are added from the pinned production jars Gradle downloaded (versions from gradle.properties)
+unless --extra-mods already names one: the server gets only those required on both sides (Diegesis, Patchouli,
+GeckoLib), as a real dedicated server would, and the clients also get the client-only playerAnimator. Ponder and Flywheel
+come inside the mod's own jar (JarJar), on both sides.
+
+--server-only boots just that dedicated server with nothing but the mod and its both-sides dependencies (no test agent),
+waits for it to finish starting, stops it and checks the log for client-only class loading: the minimal-server check.
 """
 import argparse
 import hashlib
@@ -22,6 +29,41 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 INSTALL = pathlib.Path('/home/otectus/Documents/curseforge/minecraft/Install')
 FORGE_VERSION = 'forge-47.4.23'
 DEFAULT_XVFB = pathlib.Path('/tmp/jewelcraft-xvfb/usr/bin/Xvfb')
+GRADLE_FILES = pathlib.Path.home() / '.gradle' / 'caches' / 'modules-2' / 'files-2.1'
+
+
+# The mod's required dependencies: (name fragments, Gradle cache folder, file name, gradle.properties key, side). The
+# server gets the "both" ones only, as a real dedicated server would; the clients get every one.
+REQUIRED = [
+    (('diegesis',), 'maven.modrinth/diegesis-api/{v}', 'diegesis-api-{v}.jar', 'diegesis_modrinth_id', 'both'),
+    (('patchouli',), 'vazkii.patchouli/Patchouli/{v}', 'Patchouli-{v}.jar', 'patchouli_version', 'both'),
+    (('geckolib',), 'software.bernie.geckolib/geckolib-forge-1.20.1/{v}', 'geckolib-forge-1.20.1-{v}.jar', 'geckolib_version', 'both'),
+    (('player-animation-lib', 'playeranimator'), 'dev.kosmx.player-anim/player-animation-lib-forge/{v}',
+     'player-animation-lib-forge-{v}.jar', 'playeranimator_version', 'client'),
+]
+
+
+def gradle_property(name):
+    for line in (ROOT / 'gradle.properties').read_text().splitlines():
+        if line.startswith(name + '='):
+            return line.split('=', 1)[1].strip()
+    raise SystemExit(f'gradle.properties has no {name}')
+
+
+def required_jars(extra_mods):
+    """The required dependencies not among the extra jars, as the pinned production jars Gradle downloaded:
+    (both sides, clients only)."""
+    given = [jar.name.lower() for jar in extra_mods]
+    both, client = [], []
+    for fragments, folder, name, prop, side in REQUIRED:
+        if any(f in jar for jar in given for f in fragments):
+            continue
+        version = gradle_property(prop)
+        found = sorted((GRADLE_FILES / folder.format(v=version)).glob('*/' + name.format(v=version)))
+        if not found:
+            raise SystemExit(f'{name.format(v=version)} is required but the Gradle cache has no jar for it; build first')
+        (both if side == 'both' else client).append(found[0])
+    return both, client
 
 
 def allowed(rules):
@@ -80,6 +122,8 @@ def main():
     parser.add_argument('--extra-mods', type=pathlib.Path, nargs='*', default=[],
                         help='production mod jars loaded by the server and both clients')
     parser.add_argument('--expect', default='', help='pack-test expectations for the clients, e.g. epicfight,epicknights')
+    parser.add_argument('--server-only', action='store_true',
+                        help='boot a dedicated server with only the mod and its both-sides dependencies, then stop it')
     args = parser.parse_args()
     work = args.work_dir.resolve()
     if work.exists():
@@ -87,6 +131,7 @@ def main():
     missing = [str(jar) for jar in args.extra_mods if not jar.is_file()]
     if missing:
         raise SystemExit(f'Extra mod jars not found: {missing}')
+    both_sides, client_only = required_jars(args.extra_mods)
     if args.xvfb is not None and not args.xvfb.is_file():
         raise SystemExit(f'Headless X server not found: {args.xvfb}')
     server_libraries = args.server_libraries.resolve()
@@ -95,7 +140,7 @@ def main():
         raise SystemExit('A client installation does not contain dedicated-server libraries. '
                          'Pass --server-libraries from a Forge 47.4.23 server installation.')
     libs = ROOT / 'build' / 'libs'
-    mod = max((path for path in libs.glob('immersive-smithing-*.jar') if not path.stem.endswith('-packtest')),
+    mod = max((path for path in libs.glob('immersive-smithing-*.jar') if not path.stem.endswith(('-packtest', '-slim'))),
               key=lambda path: path.stat().st_mtime)
     agent = max(libs.glob('immersive-smithing-*-packtest.jar'), key=lambda path: path.stat().st_mtime)
     vanilla, forge, classpath = launcher_data()
@@ -106,14 +151,19 @@ def main():
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
 
-    def prepare(folder):
+    def prepare(folder, client):
         folder.mkdir()
         (folder / 'mods').mkdir()
-        for artifact in (mod, agent, *args.extra_mods):
+        artifacts = [mod, *args.extra_mods, *both_sides]
+        if not args.server_only:
+            artifacts.append(agent)
+        if client:
+            artifacts += client_only
+        for artifact in artifacts:
             shutil.copy2(artifact, folder / 'mods' / artifact.name)
 
     server = work / 'server'
-    prepare(server)
+    prepare(server, False)
     (server / 'libraries').symlink_to(server_libraries, target_is_directory=True)
     (server / 'natives').mkdir()
     (server / 'eula.txt').write_text('eula=true\n')
@@ -168,10 +218,27 @@ def main():
             wait_until(lambda: pathlib.Path('/tmp/.X11-unix', 'X' + display_number).exists(), 30)
         dedicated = spawn(server_command, server, server / 'console.log')
         wait_until(lambda: 'Done (' in (server / 'console.log').read_text(errors='replace'), 180)
+        if args.server_only:
+            dedicated.stdin.write('stop\n')
+            dedicated.stdin.flush()
+            code = dedicated.wait(timeout=60)
+            log = (server / 'console.log').read_text(errors='replace')
+            bad = [line for line in log.splitlines() if any(sign in line for sign in (
+                'NoClassDefFoundError', 'ClassNotFoundException', 'for invalid dist', 'Missing or unsupported mandatory dependencies',
+                'dev/kosmx/playerAnim', 'dev.kosmx.playerAnim'))]
+            mods = sorted(path.name for path in (server / 'mods').iterdir())
+            summary = {'pass': code == 0 and not bad, 'exit_code': code, 'mods': mods, 'problems': bad[:20],
+                       'artifacts': {artifact.name: hashlib.sha256(artifact.read_bytes()).hexdigest() for artifact in (mod, *both_sides)}}
+            (work / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+            if not summary['pass']:
+                raise RuntimeError(f'The minimal dedicated server failed; inspect {work / "summary.json"}')
+            print('PASS: the dedicated server started and stopped with only ' + ', '.join(mods))
+            print(f'Evidence: {work}')
+            return
 
         for role, name in [('leader', 'VisualLeader'), ('peer', 'VisualPeer')]:
             folder = work / role
-            prepare(folder)
+            prepare(folder, True)
             (folder / 'natives').mkdir()
             (folder / 'options.txt').write_text(
                 f'fullscreen:{str(args.fullscreen_clients).lower()}\n'
@@ -216,7 +283,7 @@ def main():
             passed = passed and (shared / 'upgrade-result').is_file() and 'pass=true' in (shared / 'upgrade-result').read_text()
         summary = {'pass': passed, 'results': results, 'screenshots': screenshots,
                    'artifacts': {artifact.name: hashlib.sha256(artifact.read_bytes()).hexdigest()
-                                 for artifact in (mod, agent, *args.extra_mods)}}
+                                 for artifact in (mod, agent, *args.extra_mods, *both_sides, *client_only)}}
         (work / 'summary.json').write_text(json.dumps(summary, indent=2) + '\n')
         if not passed:
             raise RuntimeError(f'Multiplayer visual assertions failed; inspect {work / "summary.json"}')

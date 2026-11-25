@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.armor_plate",
+  "icon": "minecraft:iron_chestplate",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:armor_plate"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:armor_plate"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.armor_plate.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_armor_plate",
+      "entry": "immersive_smithing:atlas/armor_plate",
+      "text": ""
+    }
+  ]
+}

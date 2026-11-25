@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.pick_head",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:pick_head"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:pick_head"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.pick_head.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_pick_head",
+      "entry": "immersive_smithing:atlas/pick_head",
+      "text": ""
+    }
+  ]
+}

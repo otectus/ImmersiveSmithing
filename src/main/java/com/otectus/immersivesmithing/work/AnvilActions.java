@@ -127,7 +127,7 @@ public final class AnvilActions {
         else WorkpieceCodec.clearHeld(holder);
         ServerLevel level = player.serverLevel();
         level.playSound(null, anvil.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
-        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.PLACE, player, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0);
+        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.PLACE, player, hand, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0, piece.get().id());
         WorkStage stage = piece.get().stage();
         if (stage.shapeable() && !piece.get().process().allComplete()) {
             boolean cold = !piece.get().process().thermal.workable(ThermalRules.coolest(anvil.currentHeat()));
@@ -158,7 +158,7 @@ public final class AnvilActions {
         WorkpieceCodec.setHeld(player.getItemInHand(hand), piece);
         ServerLevel level = player.serverLevel();
         level.playSound(null, anvil.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 0.9F);
-        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.TAKE, player, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0);
+        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.TAKE, player, hand, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0, piece.id());
     }
 
     /** Ticks between accepted blows for this hammer and smith; progression assistance shortens it (bounded by config). */
@@ -212,8 +212,8 @@ public final class AnvilActions {
         lease.lastBlow = anvil.clock(); // a swing that lands nowhere still takes its recovery time
         ServerLevel level = player.serverLevel();
         if (op < 0) {
-            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.REFUSED, player, sequence, u, v, current.flipped ? 1 : 0, 0F,
-                    ShapingRules.Outcome.NO_OPERATION.ordinal());
+            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.REFUSED, player, hand, sequence, u, v, current.flipped ? 1 : 0, 0F,
+                    ShapingRules.Outcome.NO_OPERATION.ordinal() | (heavy ? WorkEvents.HEAVY_BIT : 0), piece.id());
             hint(player, current);
             return;
         }
@@ -221,9 +221,9 @@ public final class AnvilActions {
         int heat = anvil.currentHeat()[o.zone()];
         ProcessState next = current.copy();
         ShapingRules.StrikeResult result = ShapingRules.strike(next, op, heavy ? ShapingRules.Strength.HEAVY : ShapingRules.Strength.NORMAL, heat);
-        int data = result.outcome().ordinal() | (op << 4) | (heavy ? 1 << 12 : 0);
+        int data = result.outcome().ordinal() | (op << 4) | (heavy ? WorkEvents.HEAVY_BIT : 0);
         if (!result.outcome().changed()) {
-            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.REFUSED, player, sequence, u, v, current.flipped ? 1 : 0, 0F, data);
+            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.REFUSED, player, hand, sequence, u, v, current.flipped ? 1 : 0, 0F, data, piece.id());
             switch (result.outcome()) {
                 case TOO_COLD -> Feedback.fail(player, "too_cold_reheat");
                 case WRONG_FACE -> Feedback.fail(player, "flip_to_reach", operationName(o));
@@ -236,14 +236,14 @@ public final class AnvilActions {
             return;
         }
         anvil.replaceWorkpiece(piece.withProcess(next));
-        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.STRIKE, player, sequence, u, v, current.flipped ? 1 : 0,
-                result.quality() / 1000F, data);
+        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.STRIKE, player, hand, sequence, u, v, current.flipped ? 1 : 0,
+                result.quality() / 1000F, data, piece.id());
         if (result.finishedAll() && current.stage != WorkStage.SHAPED) {
             ItemStack hammer = player.getItemInHand(hand);
             InteractionHand used = hand;
             hammer.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(used));
             ModAdvancements.award(player, ModAdvancements.HAMMER_AND_STEEL);
-            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.SHAPED, player, sequence, StationLayout.ANVIL_WORK_CENTER, 1F, 0);
+            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.SHAPED, player, hand, sequence, StationLayout.ANVIL_WORK_CENTER, 1F, 0, piece.id());
             Feedback.info(player, "shaped_quench_next", piece.target().getHoverName());
         } else if (result.outcome() == ShapingRules.Outcome.OVERWORKED) {
             Feedback.fail(player, "overworked", operationName(o));
@@ -292,7 +292,8 @@ public final class AnvilActions {
         next.flipped = !next.flipped;
         next.revision++;
         anvil.replaceWorkpiece(piece.withProcess(next));
-        WorkEvents.send(player.serverLevel(), anvil.getBlockPos(), WorkEvents.FLIP, player, sequence, StationLayout.ANVIL_WORK_CENTER, 1F, next.flipped ? 1 : 0);
+        WorkEvents.send(player.serverLevel(), anvil.getBlockPos(), WorkEvents.FLIP, player, WorkEvents.flipHand(player), sequence,
+                StationLayout.ANVIL_WORK_CENTER, 1F, next.flipped ? 1 : 0, piece.id());
     }
 
     /**
@@ -333,7 +334,8 @@ public final class AnvilActions {
                 }
             }
             level.playSound(null, anvil.getBlockPos(), ModSounds.FIT.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
-            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.FIT, player, sequence, StationLayout.ANVIL_WORK_CENTER, 1F, index);
+            WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.FIT, player, WorkEvents.freeHand(player), sequence, StationLayout.ANVIL_WORK_CENTER, 1F,
+                    index, piece.id());
         }
         if (next.needsFitting()) {
             anvil.replaceWorkpiece(piece.withProcess(next));
@@ -347,7 +349,8 @@ public final class AnvilActions {
         QualityData quality = QualityData.get(result).orElse(null);
         int grade = quality != null ? quality.quality().ordinal() : 0;
         level.playSound(null, anvil.getBlockPos(), ModSounds.ANVIL_FINISH.get(), SoundSource.BLOCKS, 0.8F, 1.1F);
-        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.COMPLETE, player, sequence, StationLayout.ANVIL_WORK_CENTER, 1F, grade);
+        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.COMPLETE, player, WorkEvents.freeHand(player), sequence, StationLayout.ANVIL_WORK_CENTER,
+                1F, grade, piece.id());
         Feedback.info(player, "finished_collect", result.getHoverName(),
                 quality != null ? quality.quality().displayName() : Component.empty());
     }
@@ -366,7 +369,8 @@ public final class AnvilActions {
         anvil.takeOutput();
         ItemStack finished = stack.copy();
         player.getInventory().add(stack);
-        WorkEvents.send(player.serverLevel(), anvil.getBlockPos(), WorkEvents.COLLECT, player, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0);
+        WorkEvents.send(player.serverLevel(), anvil.getBlockPos(), WorkEvents.COLLECT, player, WorkEvents.freeHand(player), 0,
+                StationLayout.ANVIL_WORK_CENTER, 1F, 0);
         if (ServerConfig.get(ServerConfig.OPEN_SIGNING_AFTER_QUENCH)) {
             int slot = player.getInventory().findSlotMatchingItem(finished);
             if (slot >= 0) SigningService.open(player, slot, anvil.getBlockPos());

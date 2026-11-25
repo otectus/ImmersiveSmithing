@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.digging_plate",
+  "icon": "minecraft:iron_shovel",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:digging_plate"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:digging_plate"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.digging_plate.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_digging_plate",
+      "entry": "immersive_smithing:atlas/digging_plate",
+      "text": ""
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "strike_light": {
+      "animation_length": 0.34,
+      "bones": {
+        "root": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "linear"
+            },
+            "0.11": {
+              "vector": [
+                36.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.18": {
+              "vector": [
+                -90.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.34": {
+              "vector": [
+                0.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        }
+      },
+      "timeline": {
+        "0.18": "contact"
+      }
+    },
+    "strike_heavy": {
+      "animation_length": 0.34,
+      "bones": {
+        "root": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "linear"
+            },
+            "0.11": {
+              "vector": [
+                54.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.18": {
+              "vector": [
+                -90.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.34": {
+              "vector": [
+                0.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        }
+      },
+      "timeline": {
+        "0.18": "contact"
+      }
+    },
+    "stamp": {
+      "animation_length": 0.3,
+      "bones": {
+        "root": {
+          "rotation": {
+            "0": {
+              "vector": [
+                0.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "linear"
+            },
+            "0.08": {
+              "vector": [
+                18.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.15": {
+              "vector": [
+                -90.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.3": {
+              "vector": [
+                0.0,
+                0.0,
+                -45.0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        }
+      },
+      "timeline": {
+        "0.15": "contact"
+      }
+    }
+  }
+}

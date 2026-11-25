@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.generic",
+  "icon": "immersive_smithing:hot_workpiece",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 12,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:generic"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:generic"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.generic.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_generic",
+      "entry": "immersive_smithing:atlas/generic",
+      "text": ""
+    }
+  ]
+}

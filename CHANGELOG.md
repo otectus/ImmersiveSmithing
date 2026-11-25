@@ -1,6 +1,153 @@
 # Changelog
 
-## 1.3.0 — Current update (unreleased)
+## 1.3.1 — Current update (unreleased)
+
+### Work views on Diegesis
+
+The stations' work views are now [Diegesis](https://modrinth.com/mod/diegesis-api) stations, the in-world interface
+library Hands-On Delight is built on. **Diegesis is required on clients and servers:** Forge, `1.0.0-beta.10` or any later
+1.x release (tested with beta.10 and beta.12; the range is `diegesis_version_range` in `gradle.properties`).
+Every rule, score, cost and save is unchanged, and World view never opens a work view.
+
+- **Flights.** Using a station for hands-on work flies the camera to its framed view and back when you leave, on
+  Diegesis's eased, slightly arcing flight. Your character never moves.
+- **Stations side by side.** A movement key, or resting the pointer at the edge of the screen, flies over to the forge,
+  anvil, trough or grindstone beside the one you work at (up to three blocks away) without leaving: draw the billet, go
+  over to the anvil, then to the trough. Your hold on the station goes with you. Where no station stands that way, a
+  movement key leaves, as before. Other mods' Diegesis stations beside a smithing station are reached the same way.
+- **Clear view.** Blocks between the camera and the work (a low ceiling, a shelf) are left out of the picture while you
+  work, and players or mobs in the way fade; sparks, flames and steam at the work stay. A cramped smithy no longer sends
+  you back to World view.
+- **HUD and hotbar.** The HUD slides away as the camera flies in and back as it leaves. The hotbar stays and takes
+  clicks (a click takes that tool in hand), and the tongs and hammers the station uses show over it from the rest of
+  your inventory (a click brings one into the hotbar and into your hand). A piece you take while working there (the
+  finished item from the anvil, a refined one from the grindstone) flies into its slot.
+- **Fitting close-up.** The anvil's view glides closer while components are fitted and back once the piece is collected.
+- **Pattern book and Maker's Mark** open over a work view and return to it.
+- **Compatibility** that Diegesis brings: shader packs (Oculus, Iris), Embeddium and Sodium, Real Camera and Leawind's
+  Third Person, the Blur mods, and InvMove (you stay standing while you work).
+- **Resource packs.** The scenes are `assets/immersive_smithing/diegesis/stations/<station>.json` in Diegesis's scene
+  format (the shot, the fitting close-up, neighbours, clear view, HUD); a pack may instead replace a scene with
+  `assets/immersive_smithing/diegesis/scenes/<station>.json`. Scenes are presentation only: reach, sight, the hold on a
+  station and every rule stay on the server.
+
+### The Smithing Guide, demonstrations and living stations
+
+Four libraries now carry the presentation; every rule, score, cost and save stays with Smithing on the server. Patchouli
+and GeckoLib are **required**; playerAnimator and Ponder are **optional**:
+
+| Library | Version (tested) | Install | What it does here |
+| --- | --- | --- | --- |
+| Patchouli | 1.20.1-85-FORGE | clients and servers | the Smithing Guide |
+| GeckoLib | 4.8.4 | clients and servers | the bellows, the grinding wheel, tongs and hammers |
+| playerAnimator | 1.0.2-rc1+1.20 | optional, clients | the smith's body (without it, the vanilla swing) |
+| Ponder | 1.0.91 | optional, clients: comes with Create 6.0.8 | the demonstrations (without it, Watch is off) |
+
+- **The Smithing Guide is a Patchouli book.** The same item (still given once, still crafted from a book and coal)
+  opens a searchable book with bookmarks, in seven categories: First Workshop, The Forge, Anvil and Quench, Finished
+  Equipment, Materials and Integrations, Help and Controls, and a **Process Atlas** with a page for every one of the 13
+  kinds of piece. All 25 chapters of the 1.3.0 guide are there (and their numbers still open the same subjects); translated
+  chapter titles and the passages that still say the same thing keep their translations; new text is English until
+  translated.
+- **Live pages.** Cards show what *this* server does, never a default it does not use: a recipe's metal, components and
+  process (cycling through every route that makes an item); a material's sources in units, its fuel rule and its heat
+  bands drawn as a bar; a process's parts, faces, order, fittings and quench; the items a process makes here; what the
+  scores do (multipliers, grades, refinement step and price); the forge, trough, tool, automation, signing, casting and
+  integration settings; and your own key bindings. Recipe, tag and process-list cards show only the server's own data;
+  cards that can fall back to the mod's bundled data while the server's has not arrived say "Example", else "This server".
+- **Watch.** Pages have a "Watch" button for their demonstration; Escape from it comes back to that page.
+- **Help while working.** A new key, **Smithing help** (H by default): tap it at a station, in a work view or in World
+  view, for the page about the last refusal on screen, the part you aim at or select, or the station (at the anvil, the
+  Process Atlas page of the piece you are shaping); hold it to watch the demonstration instead. It first ends a held
+  action (an edge on the wheel, a piece held in the water) through the ordinary intents and leaves the view; to work
+  again, use the station again. The pattern book and the Maker's Mark have a "?" (and the pattern book a ▶) that do the
+  same. The key legend shows the key as you bound it. While the guide is open after help, a line at the top says what
+  keeps going at the station (the fire and the billet's heat, a cooling piece, a piece in the water): the server never
+  pauses for reading.
+- **Demonstrations (Ponder).** 26 lessons (the first workshop, a whole iron sword in chapters, the forge's parts, fuel
+  and lava, metal and units, plan, commit and cancel, even heat, too cold / uneven / too hot, drawing and carrying, the
+  anvil, turning and reheating, marks and clean blows, the quench and interrupted quenches, fitting, the grindstone,
+  quality and the maker's mark, recycling and casting, tool tiers, work views and keys, two smiths at one workshop,
+  interrupted work, automation, recipe routes, netherite, Epic Knights upgrades) and the 13 Process Atlas lessons. They
+  play on the real stations with the real hot piece, tongs, hammer, bellows and wheel, in Ponder's own little world: a
+  demonstrating smith (the same body animations as players) works the piece, and every blow, turn, quench and fitting is
+  decided by the same rules as the game, so nothing is shown that the game would not do. Nothing in a demonstration
+  touches your world, inventory, experience or stations, and nothing is sent to the server. Open them from the guide,
+  from the help key, or with Ponder's own key over a station, tongs, a hammer, a hot workpiece or the guide; six topics
+  are in Ponder's index.
+- **Moving parts (GeckoLib).** The bellows' boards and handle pump with each stroke, the grinding wheel spins up and
+  down with contact, and tongs and hammers of every tier are 3D models in hand: the tongs' jaws open, close on the work
+  and hold a carried piece (its real shape and heat), and the hammer swings with the blow. Mechanisms are timed from the
+  game's clock, so a pause stops them and a player arriving late sees the right moment. Inventory icons are unchanged.
+- **The smith's body (playerAnimator).** Players at a station are seen working: pumping, turning and drawing the
+  billet, striking light and heavy blows, turning the piece, carrying, lowering and holding it in the water, fitting,
+  grinding, stamping, collecting, refusing. Both hands are handled (a left-handed or off-hand action is mirrored), legs
+  and walking stay the game's, a short arm correction aims at the actual contact point, and first person is never
+  animated (your own view keeps its hands). Other players see the same motions; one arriving mid-work sees the current
+  hold, not a replay of old blows. Better Combat's and other mods' animations are above or below by priority.
+- **Comfort.** New client options in `[presentation]`: `workAnimations` (FULL, REDUCED, DISABLED), `stationMotion` (FULL,
+  REDUCED), `tutorialMotion` (NORMAL, REDUCED: no camera turns in demonstrations). `reducedMotion` still reduces all.
+
+### Changed
+
+- **The old guide screen is gone**: the book replaced it (same item, same advancement, same numbered links).
+- **Shoulder view is gone:** Diegesis frames each station from a shot of its own. A client config set to `SHOULDER` is
+  read as `CINEMATIC`. `side` now mirrors the work view's shot as well as its status panel; `transitionSpeed` (0 cuts)
+  and `fov` apply to every flight (in and out, over to a neighbour, the fitting close-up); `reducedMotion` also keeps the
+  HUD from sliding.
+- In a work view, Escape, the inventory key or the Work at station key leaves, and the chat and command keys leave and
+  open the chat. Chat and the inventory no longer open over the view, as at every Diegesis station.
+- Network protocol 8: Diegesis opens and closes the work views, so the focus packet and the focus and release actions
+  are gone; presentation events now carry their identity (dimension, station instance, a server serial), the smith and
+  hand, the piece and the game time, and two new server-to-client packets carry a smith's hold on a station and the
+  server's reference for the guide. 1.3.0 and 1.3.1 refuse each other at login.
+- The mod's description no longer mentions the minigames 1.3.0 removed.
+
+### Technical
+
+- `work/station/SmithingStations` registers four Diegesis stations (`immersive_smithing:smiths_forge`, `smiths_anvil`,
+  `smiths_trough`, `smiths_grindstone`): server authority, no library slots, tanks, controls or outputs (every item
+  moves through Smithing's actions), turned with the block, reach 6 (the `maxStationDistance` default; the hold applies
+  the configured value). `SmithingStationLogic` takes the smith's hold on the station when the view opens (reach and
+  sight from the real eyes, protection, one smith per station) and gives it back when it closes; a hold the server ends
+  (damage, moving away, the station gone, idling) closes the view, with the reason where there is one. Only `com.pockyl.diegesis.api` types are
+  used, and only in `work/station` and `client/station`; block entities and saves never refer to the library.
+- The client side is `client/station`: one Diegesis behaviour per station (the 1.3.0 pointer and keyboard controls,
+  aiming through the frame's own projection), input routed from the station screen, and the scenes with the player's
+  options (`StationSceneOptions`). The native `FocusController`, `WorkCamera`, `WorkFocusScreen` and `CameraMixin` are
+  removed.
+- `DiegesisStationGameTests`: the registration, the server's open condition, the hold taken and given back, a refused
+  second smith, and every scene through Diegesis's own codec with every option set. The client pack test opens a work
+  view with a real right click, plays the whole piece through the station screen (going over between stations), and
+  photographs each view once its camera has arrived.
+
+- **Libraries.** Every library call stays in one adapter package: Patchouli in `client/guide` (the book's pages are
+  `GuideCard`s; `GuideNavigator` is every way in), Ponder in `client/compat/ponder` (reached only when it is loaded;
+  `SmithingPonderPlugin`, the storyboards, the demonstrating smith `TutorialActorElement`, `PonderNavigation`),
+  GeckoLib in `client/presentation/geo` (+ the block entities and tool items as animatables), playerAnimator in
+  `client/presentation/anim`. Common code knows only Smithing's own presentation data: `WorkEvents` and
+  `work/presentation` (`EventLedger`, `SmithPresence`, `SmithClip`, `SmithingKnowledge`).
+- **Presentation events.** One server event per accepted outcome (`WorkEvents`), delivered to players tracking the
+  station; the client takes each once (`EventLedger`, by dimension, station instance, piece and serial), waits a moment
+  for a station or smith not loaded yet (bounded) and drops stale ones. A refused action never plays a success. Sounds and
+  particles have one owner per event, poses another, rigs a third; mechanisms and poses read `PresentationClock`
+  (the world's time, or a demonstration's scene time), and every cache is keyed by the block entity or level itself, so
+  a demonstration's stations never share state with real ones at the same coordinates.
+- **Assets** have editable sources and generators with `--check` modes: `art/smithing_rigs.py` →
+  `tools/generate_gecko_assets.py` (rigs and clips), `art/smith_poses.py` → `tools/generate_player_animations.py`
+  (56 body clips: 28 motions, full and reduced), `tools/guide/content.py` → `tools/generate_guide.py` (the book and its
+  lang lines), `tools/generate_ponder_structures.py` (the demonstration benches), `tools/ponder_lang.py` (the
+  demonstrations' text, exported by the client pack test) and `tools/library_coverage.py`
+  (`docs/library-integration/coverage.json`: every lesson's entry, scene, profile, assets and evidence).
+- **Tests.** `LibraryIntegrationGameTests`: protocol 8 encoding and bounds, exactly version 8, the ledger (repeats,
+  replaced stations, bounded memory), the events of a real sword (unique rising serials, the smith and hand on every
+  event, one shaping and one completion, one piece identity, a full replay refused), the guide's coverage, the atlas's
+  coverage of every bundled profile and pattern, every body clip and rig bone, and the benches. The client pack test
+  pages through every spread of the book (no card may draw past its page), opens every lesson through the guide's own
+  Watch path, plays each to its end, requires every demonstrated beat to be valid under the rules and no packet to be
+  sent, exports the demonstrations' text and checks it is in the lang files, and checks help and Back.
+
+## 1.3.0
 
 ### Hands-on smithing: the work happens at the stations
 

@@ -1,6 +1,8 @@
 package com.otectus.immersivesmithing.client;
 
 import com.otectus.immersivesmithing.ImmersiveSmithing;
+import com.otectus.immersivesmithing.client.station.StationFocus;
+import com.otectus.immersivesmithing.client.work.WorkHud;
 import com.otectus.immersivesmithing.config.ClientConfig;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -59,6 +61,30 @@ public final class StationNotices {
         return NOTICES.size();
     }
 
+    /**
+     * The translation key of the newest failure still on screen (its notice time not yet over), or null: what the help key
+     * explains first. Only the key is kept, never the arguments.
+     */
+    @org.jetbrains.annotations.Nullable
+    public static String recentFailureKey() {
+        long lifetime = ClientConfig.get(ClientConfig.NOTICE_SECONDS) * 1000L;
+        long now = Util.getMillis();
+        for (java.util.Iterator<Notice> it = NOTICES.descendingIterator(); it.hasNext(); ) {
+            Notice notice = it.next();
+            if (now - notice.shownMs() > lifetime) break;
+            if (notice.failure() && notice.text().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents contents) {
+                return contents.getKey();
+            }
+        }
+        return null;
+    }
+
+    /** The newest notice's text, or empty. For the client smoke test's failure reports. */
+    public static String latest() {
+        Notice newest = NOTICES.peekLast();
+        return newest == null ? "" : newest.text().getString();
+    }
+
     static void register(RegisterGuiOverlaysEvent event) {
         event.registerAbove(VanillaGuiOverlay.RECORD_OVERLAY.id(), "station_notices", StationNotices::render);
     }
@@ -66,25 +92,34 @@ public final class StationNotices {
     private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
         if (NOTICES.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
+        // In a work view Diegesis takes the HUD away; the station screen draws them there (renderInWorkView).
+        if (mc.options.hideGui || mc.screen != null || StationFocus.active()) return;
+        // Above the action bar and whatever the HUD stacked above the hotbar (health, armour, air, mounts).
+        draw(g, width, height, height - Math.max(70, Math.max(gui.leftHeight, gui.rightHeight) + 24), false);
+    }
+
+    /** In a work view: the newest message, centred beside the status panel and above the hotbar and the key legend. */
+    public static void renderInWorkView(GuiGraphics g, int width, int height) {
+        if (NOTICES.isEmpty()) return;
+        draw(g, width, height, WorkHud.noticeBottom(width, height), true);
+    }
+
+    private static void draw(GuiGraphics g, int width, int height, int bottom, boolean focused) {
+        Minecraft mc = Minecraft.getInstance();
         long now = Util.getMillis();
         long lifetime = ClientConfig.get(ClientConfig.NOTICE_SECONDS) * 1000L;
         NOTICES.removeIf(n -> now - n.shownMs() > lifetime);
-        if (NOTICES.isEmpty() || mc.options.hideGui) return;
-        if (mc.screen != null && !(mc.screen instanceof com.otectus.immersivesmithing.client.work.WorkFocusScreen)) return;
+        if (NOTICES.isEmpty()) return;
         Font font = mc.font;
         // In a work view the status panel takes one side of the screen: centre the messages in the rest of it.
         int areaLeft = 0, areaRight = width;
-        if (com.otectus.immersivesmithing.client.work.FocusController.active()) {
-            int[] free = com.otectus.immersivesmithing.client.work.WorkHud.freeColumn(width);
+        if (focused) {
+            int[] free = WorkHud.freeColumn(width);
             areaLeft = free[0];
             areaRight = free[1];
         }
         int center = (areaLeft + areaRight) / 2;
         int wrap = Math.max(80, Math.min(areaRight - areaLeft - 16, 340));
-        // Above the action bar and whatever the HUD stacked above the hotbar (health, armour, air, mounts).
-        boolean focused = com.otectus.immersivesmithing.client.work.FocusController.active();
-        int bottom = height - Math.max(focused ? 58 : 70, Math.max(gui.leftHeight, gui.rightHeight) + 24);
-        if (focused) bottom = Math.min(bottom, com.otectus.immersivesmithing.client.work.WorkHud.noticeBottom(width, height));
         List<Notice> newestFirst = new ArrayList<>(NOTICES);
         java.util.Collections.reverse(newestFirst);
         // Older notices stop short of the crosshair; the newest is always drawn.

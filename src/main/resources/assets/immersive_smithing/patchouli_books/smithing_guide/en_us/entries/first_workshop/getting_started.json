@@ -1,0 +1,64 @@
+{
+  "name": "guide.immersive_smithing.getting_started.title",
+  "icon": "immersive_smithing:smiths_forge",
+  "category": "immersive_smithing:first_workshop",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.first_workshop.getting_started.0.text",
+      "title": "book.immersive_smithing.first_workshop.getting_started.0.title"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "name": "book.immersive_smithing.layout.name",
+      "enable_visualize": false,
+      "text": "book.immersive_smithing.first_workshop.getting_started.1.text",
+      "multiblock": {
+        "mapping": {
+          "F": "immersive_smithing:smiths_forge[facing=south]",
+          "A": "immersive_smithing:smiths_anvil[facing=south]",
+          "T": "immersive_smithing:smiths_trough[facing=south]",
+          "G": "immersive_smithing:smiths_grindstone[facing=south]",
+          "S": "minecraft:polished_andesite",
+          "0": "minecraft:polished_andesite"
+        },
+        "pattern": [
+          [
+            "F_A_T_G"
+          ],
+          [
+            "SSS0SSS"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.first_workshop.getting_started.2.text",
+      "title": "book.immersive_smithing.first_workshop.getting_started.2.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.first_workshop.getting_started.3.text",
+      "title": "book.immersive_smithing.first_workshop.getting_started.3.title"
+    },
+    {
+      "type": "immersive_smithing:recipe_card",
+      "item": "minecraft:iron_sword",
+      "recipe": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "first_workshop",
+      "entry": "immersive_smithing:first_workshop/getting_started",
+      "text": "book.immersive_smithing.first_workshop.getting_started.5.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "first_sword",
+      "entry": "immersive_smithing:first_workshop/getting_started",
+      "text": "book.immersive_smithing.first_workshop.getting_started.6.text"
+    }
+  ]
+}

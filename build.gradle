@@ -82,7 +82,22 @@ configurations {
 }
 
 repositories {
-    maven { url = 'https://maven.blamejared.com/' }
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei'; includeGroup 'vazkii.patchouli' }
+    }
+    maven {
+        url = 'https://maven.createmod.net/'
+        content { includeGroup 'net.createmod.ponder'; includeGroup 'dev.engine-room.flywheel' }
+    }
+    maven {
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup 'software.bernie.geckolib'; includeGroup 'com.eliotlash.mclib' }
+    }
+    maven {
+        url = 'https://maven.kosmx.dev/'
+        content { includeGroup 'dev.kosmx.player-anim' }
+    }
     maven {
         url = 'https://api.modrinth.com/maven'
         content { includeGroup 'maven.modrinth' }
@@ -95,9 +110,30 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    // Required on both sides: the stations' focused work views are Diegesis stations (work/station, client/station).
+    implementation fg.deobf("maven.modrinth:diegesis-api:${diegesis_modrinth_id}")
+    // Library integrations (1.3.1, gradle.properties). Patchouli: the documented compile-against-API arrangement.
+    compileOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}:api")
+    runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    // GeckoLib's keyframe values are mclib IValues. GeckoLib ships mclib 20 inside its jar (jar-in-jar), so it is needed
+    // to compile the rig sampler only, never bundled.
+    compileOnly "com.eliotlash.mclib:mclib:${geckolib_mclib_version}"
+    // Optional client libraries (mods.toml mandatory=false), compiled against and never bundled. Ponder (the
+    // demonstrations; players get it with Create) is reached only from client/compat/ponder, playerAnimator (the smith's
+    // body) only from client/presentation/anim, each after a ModList check.
+    compileOnly(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")) { transitive = false }
+    compileOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}")
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
     compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
-    runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+    // Dev runs load the optional mods; -PwithoutOptionalMods leaves them out to check the mod without any of them.
+    if (!project.hasProperty('withoutOptionalMods')) {
+        // Ponder's POM names an older Flywheel build as a runtime dependency; the tested Flywheel is pinned instead.
+        runtimeOnly(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")) { transitive = false }
+        runtimeOnly fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}")
+        runtimeOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}")
+        runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+    }
     // Station overlays (compat/jade). Jade discovers the plugin by annotation; nothing references it otherwise.
     compileOnly fg.deobf("curse.maven:jade-324717:${jade_curse_file}")
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
@@ -185,14 +221,14 @@ List<String> epicKnightsJars(String key) {
         case 'openhelms': return [curse(ek_open_helms_curse)]
         case 'swappable': return [curse(ek_swappable_helms_curse)]
         case 'artillery': return [curse(ek_artillery_curse)]
-        case 'boomsticks': return [curse(ek_boomsticks_curse), "maven.modrinth:geckolib:${geckolib_modrinth_id}".toString()]
-        case 'boomsticks-release': return [curse(ek_boomsticks_release_curse), "maven.modrinth:geckolib:${geckolib_modrinth_id}".toString()]
+        // GeckoLib, playerAnimator and Patchouli come from the main configuration (one copy per run, never a profile jar).
+        case 'boomsticks': return [curse(ek_boomsticks_curse)]
+        case 'boomsticks-release': return [curse(ek_boomsticks_release_curse)]
         case 'thirtyyearswar': return [curse(ek_thirty_years_war_curse)]
         case 'fletchery': return [curse(ek_fletchery_curse)]
         case 'japanese': return [curse(ek_japanese_armory_curse)]
         case 'ingots': return [curse(ek_ingots_addition_curse)]
-        case 'bettercombat': return ["maven.modrinth:better-combat:${better_combat_modrinth_id}".toString(),
-                                     "maven.modrinth:playeranimator:${playeranimator_modrinth_id}".toString()]
+        case 'bettercombat': return ["maven.modrinth:better-combat:${better_combat_modrinth_id}".toString()]
         case 'rework': return epicKnightsJars('bettercombat') + [curse(ek_better_combat_rework_curse)]
         case 'overgeared': return [curse(ek_overgeared_bridge_curse), "maven.modrinth:overgeared:${overgeared_modrinth_id}".toString()]
         case 'terrafirma': return [curse(ek_terrafirma_bridge_curse)] + epicKnightsTerrafirmaDependencies()
@@ -206,8 +242,7 @@ List<String> epicKnightsJars(String key) {
 }
 
 List<String> epicKnightsTerrafirmaDependencies() {
-    return epicKnightsJars('antique') + ["maven.modrinth:terrafirmacraft:${terrafirmacraft_modrinth_id}".toString(),
-                                        "maven.modrinth:patchouli:${patchouli_modrinth_id}".toString()]
+    return epicKnightsJars('antique') + ["maven.modrinth:terrafirmacraft:${terrafirmacraft_modrinth_id}".toString()]
 }
 
 // Dev runs only: rewrites the SRG member names that fg.deobf leaves in mixin annotations and access transformers.
@@ -242,7 +277,10 @@ tasks.matching { it.name.startsWith('prepareRun') }.configureEach {
 tasks.named('processResources', ProcessResources).configure {
     def properties = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license,
                       mod_authors: mod_authors, minecraft_version_range: minecraft_version_range,
-                      forge_version_range: forge_version_range, loader_version_range: loader_version_range]
+                      forge_version_range: forge_version_range, loader_version_range: loader_version_range,
+                      diegesis_version_range: diegesis_version_range, patchouli_version_range: patchouli_version_range,
+                      geckolib_version_range: geckolib_version_range, ponder_version_range: ponder_version_range,
+                      playeranimator_version_range: playeranimator_version_range]
     inputs.properties properties
     filesMatching('META-INF/mods.toml') { expand properties }
 }
@@ -270,10 +308,12 @@ reobf {
 
 tasks.named('packTestJar') { finalizedBy 'reobfPackTestJar' }
 
+def modManifest = ['Specification-Title': mod_id, 'Specification-Vendor': mod_authors,
+                   'Specification-Version': '1', 'Implementation-Title': project.name,
+                   'Implementation-Version': mod_version, 'Implementation-Vendor': mod_authors,
+                   'MixinConfigs': "${mod_id}.mixins.json"]
+
 tasks.named('jar', Jar).configure {
-    manifest.attributes('Specification-Title': mod_id, 'Specification-Vendor': mod_authors,
-                        'Specification-Version': '1', 'Implementation-Title': project.name,
-                        'Implementation-Version': mod_version, 'Implementation-Vendor': mod_authors,
-                        'MixinConfigs': "${mod_id}.mixins.json")
+    manifest.attributes(modManifest)
     finalizedBy 'reobfJar'
 }

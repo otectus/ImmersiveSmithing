@@ -1,0 +1,33 @@
+{
+  "name": "guide.immersive_smithing.equipment_quality.title",
+  "icon": "minecraft:iron_sword",
+  "category": "immersive_smithing:finished",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.equipment_quality.0.text",
+      "title": "book.immersive_smithing.finished.equipment_quality.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.equipment_quality.1.text",
+      "title": "book.immersive_smithing.finished.equipment_quality.1.title"
+    },
+    {
+      "type": "immersive_smithing:quality_card",
+      "aspect": "effects"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.equipment_quality.3.text",
+      "title": "book.immersive_smithing.finished.equipment_quality.3.title"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "quality_and_mark",
+      "entry": "immersive_smithing:finished/equipment_quality",
+      "text": "book.immersive_smithing.finished.equipment_quality.4.text"
+    }
+  ]
+}

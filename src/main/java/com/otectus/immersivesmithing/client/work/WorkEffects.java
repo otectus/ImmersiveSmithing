@@ -1,5 +1,6 @@
 package com.otectus.immersivesmithing.client.work;
 
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
@@ -35,11 +36,15 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Presentation of accepted station work: each {@link WorkEventPacket} becomes its sound and particles at the contact point,
- * once, on every client tracking the station (the acting client included; it only predicted the tool's motion). Particles
- * follow the client's particle and flash settings within a per-tick budget, sounds the work-sound volume. Continuous sounds
- * (the fire under air, the hiss of a quench, the scrape of the wheel) follow the stations' actual state and stop when it
- * ends, when the station is gone, and when the player leaves.
+ * The one effect dispatcher of station work (see the effect ownership ledger in {@code docs/library-integration/REPORT.md}):
+ * each accepted {@link WorkEventPacket} becomes its sound and particles at the contact point, once, on every client
+ * tracking the station. It is reached only through {@code client.presentation.SmithingPresentation}, after validation and
+ * deduplication. Impacts wait for the moment the tool visibly lands: the acting smith's predicted hammer in the work view,
+ * or an observer's view of the smith's body clip; waits are measured in presentation time (paused with the game), never
+ * on the wall clock. Particles follow the client's particle and flash settings within a per-tick budget, sounds the
+ * work-sound volume. Continuous sounds (the fire under air, the hiss of a quench, the scrape of the wheel) follow the
+ * stations' actual state in the player's own world only (a tutorial's stations never start one) and stop when it ends,
+ * when the station is gone, and when the player leaves.
  */
 public final class WorkEffects {
     private static long budgetTick = -1;
@@ -47,33 +52,49 @@ public final class WorkEffects {
     private static final Map<BlockPos, Long> SEEN = new HashMap<>();
     private static final Map<BlockPos, Loop> LOOPS = new HashMap<>();
     private static final Map<BlockPos, Boolean> READY = new HashMap<>();
-    private record Impact(WorkEventPacket event, long due) {}
+    /** A presentation waiting for its contact frame; {@code due} in presentation milliseconds (world ticks x 50). */
+    private record Impact(WorkEventPacket event, double due) {}
     private static final java.util.ArrayDeque<Impact> IMPACTS = new java.util.ArrayDeque<>();
 
-    public static void onEvent(WorkEventPacket e) {
+    /** Presentation milliseconds: the world's game time, so a paused game holds a waiting impact. */
+    static double nowMillis() {
+        return com.otectus.immersivesmithing.client.presentation.PresentationClock.worldTicks() * 50.0;
+    }
+
+    /**
+     * Presents one accepted event now, or after {@code contactDelayTicks} (an observer's view of the smith's clip), or when
+     * the local smith's predicted hammer reaches the metal.
+     */
+    public static void present(WorkEventPacket e, ClientLevel level, int contactDelayTicks) {
         Minecraft mc = Minecraft.getInstance();
-        ClientLevel level = mc.level;
-        if (level == null || mc.player == null || !level.hasChunkAt(e.pos())) return;
+        if (mc.player == null || !level.hasChunkAt(e.pos())) return;
         if (mc.player.distanceToSqr(Vec3.atCenterOf(e.pos())) > 40 * 40) return;
-        boolean mine = e.actor() == mc.player.getId();
-        if (mine && (e.type() == WorkEvents.STRIKE || e.type() == WorkEvents.REFUSED)) {
-            SceneTools.resolve(e.sequence());
-            long delay = SceneTools.millisUntilImpact(e.sequence());
-            if (delay > 0 && FocusController.focusedOn(e.pos())) {
-                if (IMPACTS.size() == 16) IMPACTS.removeFirst();
-                IMPACTS.addLast(new Impact(e, net.minecraft.Util.getMillis() + delay));
-                return;
-            }
+        boolean mine = e.actorId() == mc.player.getId();
+        double delay = 0;
+        if (mine && (e.type() == WorkEvents.STRIKE || e.type() == WorkEvents.REFUSED) && StationFocus.focusedOn(e.pos())) {
+            delay = SceneTools.millisUntilImpact(e.sequence());
+        } else if (contactDelayTicks > 0) {
+            delay = Math.min(8, contactDelayTicks) * 50.0;
         }
+        if (delay > 0) {
+            if (IMPACTS.size() == 16) IMPACTS.removeFirst();
+            IMPACTS.addLast(new Impact(e, nowMillis() + delay));
+            return;
+        }
+        play(e, level);
+    }
+
+    private static void play(WorkEventPacket e, ClientLevel level) {
+        if (!level.hasChunkAt(e.pos())) return;
         Direction facing = WorkTargets.facing(level, e.pos());
         RandomSource random = level.random;
-        float strength = Float.isFinite(e.strength()) ? Math.max(0F, Math.min(1F, e.strength())) : 0F;
+        float strength = e.clampedStrength();
         boolean reduced = ClientConfig.get(ClientConfig.REDUCED_FLASHES);
         switch (e.type()) {
             case WorkEvents.STRIKE, WorkEvents.REFUSED -> {
                 Vec3 at = anvilPoint(level, e.pos(), facing, e.x(), e.y());
                 boolean accepted = e.type() == WorkEvents.STRIKE;
-                boolean heavyBlow = (e.data() & (1 << 12)) != 0;
+                boolean heavyBlow = (e.data() & WorkEvents.HEAVY_BIT) != 0;
                 int outcome = e.data() & 15;
                 if (accepted) {
                     SoundEvent sound = heavyBlow ? ModSounds.ANVIL_STRIKE_HEAVY.get() : strength >= 0.95F ? ModSounds.ANVIL_STRIKE_PERFECT.get() : ModSounds.ANVIL_STRIKE.get();
@@ -188,9 +209,13 @@ public final class WorkEffects {
 
     // ------------------------------------------------------------------ continuous station sounds and ambient particles
 
-    /** Renderers report the stations they draw; only those nearby are considered for loops. */
+    /**
+     * Renderers report the stations they draw; only those nearby are considered for loops. Only stations of the player's
+     * own world count: a tutorial's station at the same coordinates must never start or keep a real loop.
+     */
     public static void seen(BlockEntity be) {
-        SEEN.put(be.getBlockPos().immutable(), be.getLevel() != null ? be.getLevel().getGameTime() : 0L);
+        if (!com.otectus.immersivesmithing.client.presentation.PresentationClock.isWorld(be.getLevel())) return;
+        SEEN.put(be.getBlockPos().immutable(), be.getLevel().getGameTime());
     }
 
     public static void tick() {
@@ -200,15 +225,16 @@ public final class WorkEffects {
             stopAll();
             return;
         }
-        while (!IMPACTS.isEmpty() && IMPACTS.peekFirst().due <= net.minecraft.Util.getMillis()) {
-            onEvent(IMPACTS.removeFirst().event);
+        double now = nowMillis();
+        while (!IMPACTS.isEmpty() && IMPACTS.peekFirst().due <= now) {
+            play(IMPACTS.removeFirst().event, level);
         }
-        long now = level.getGameTime();
+        long gameTime = level.getGameTime();
         Iterator<Map.Entry<BlockPos, Long>> it = SEEN.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<BlockPos, Long> entry = it.next();
             BlockPos pos = entry.getKey();
-            if (now - entry.getValue() > 100 || mc.player.distanceToSqr(Vec3.atCenterOf(pos)) > 24 * 24) {
+            if (gameTime - entry.getValue() > 100 || mc.player.distanceToSqr(Vec3.atCenterOf(pos)) > 24 * 24) {
                 it.remove();
                 continue;
             }
@@ -237,7 +263,7 @@ public final class WorkEffects {
      * produce a wall of cues.
      */
     private static void cue(BlockPos pos, BlockEntity be) {
-        boolean mine = FocusController.focusedOn(pos) || pos.equals(WorldViewInput.lookedAtStation());
+        boolean mine = StationFocus.focusedOn(pos) || pos.equals(WorldViewInput.lookedAtStation());
         Boolean state = null;
         if (be instanceof SmithsForgeBlockEntity forge && forge.job() != null) state = forge.job().drawable();
         else if (be instanceof SmithsAnvilBlockEntity anvil && anvil.workpiece() != null && anvil.workpiece().stage().shapeable()) {

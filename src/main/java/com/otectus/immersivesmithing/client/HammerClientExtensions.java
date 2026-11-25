@@ -17,6 +17,12 @@ import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 public final class HammerClientExtensions implements IClientItemExtensions {
     public static final HammerClientExtensions INSTANCE = new HammerClientExtensions();
 
+    /** The 3D GeckoLib hammer everywhere but inventories (the tier sprite there). */
+    @Override
+    public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+        return com.otectus.immersivesmithing.client.presentation.geo.SmithingToolRenderer.get();
+    }
+
     private static float smooth(float t) {
         t = Mth.clamp(t, 0F, 1F);
         return t * t * (3F - 2F * t);

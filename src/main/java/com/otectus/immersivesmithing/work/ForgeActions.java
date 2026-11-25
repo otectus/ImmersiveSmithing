@@ -202,7 +202,7 @@ public final class ForgeActions {
         forge.beginJob(job);
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.FORGE_CAST.get(), SoundSource.BLOCKS, 0.9F, 0.9F);
-        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.COMMIT, player, 0, StationLayout.TRAY_CENTER, 1F, 0);
+        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.COMMIT, player, WorkEvents.tongsHand(player), 0, StationLayout.TRAY_CENTER, 1F, 0, job.id);
         Feedback.info(player, "job_committed", target.getHoverName(), MaterialUnits.describe(units));
     }
 
@@ -221,7 +221,10 @@ public final class ForgeActions {
         if (!forge.pump()) return; // the previous stroke is still moving: not extra air
         forge.touchJob(player.level().getGameTime());
         ServerLevel level = player.serverLevel();
-        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.PUMP, player, sequence, StationLayout.BELLOWS_HANDLE, forge.air() / 1000F, 0);
+        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.PUMP, player,
+                WorkEvents.handToward(player, StationLayout.toWorld(forge.getBlockPos(), forge.getBlockState().getValue(
+                        com.otectus.immersivesmithing.block.SmithsForgeBlock.FACING), StationLayout.BELLOWS_HANDLE)), sequence, StationLayout.BELLOWS_HANDLE,
+                forge.air() / 1000F, 0);
         if (!forge.fireOn() && forge.job() != null) Feedback.info(player, "fire_out");
     }
 
@@ -232,7 +235,8 @@ public final class ForgeActions {
             return;
         }
         if (!checkOwner(player, job)) return;
-        if (findTongs(player, false) == null) {
+        InteractionHand tongsHand = findTongs(player, false);
+        if (tongsHand == null) {
             Feedback.fail(player, "tongs_needed");
             return;
         }
@@ -240,7 +244,8 @@ public final class ForgeActions {
                 : Math.max(0, Math.min(ThermalRules.TRAY_POSITIONS - 1, position));
         forge.turnBillet(next);
         forge.touchJob(player.level().getGameTime());
-        WorkEvents.send(player.serverLevel(), forge.getBlockPos(), WorkEvents.TURN, player, sequence, StationLayout.trayZone(next, 1), 1F, next);
+        WorkEvents.send(player.serverLevel(), forge.getBlockPos(), WorkEvents.TURN, player, tongsHand, sequence, StationLayout.trayZone(next, 1), 1F, next,
+                job.id);
     }
 
     /** Draws the billet with empty tongs, once its coolest zone is workable. Its heat preparation is recorded now. */
@@ -271,7 +276,8 @@ public final class ForgeActions {
         if (!player.getAbilities().instabuild) SmithingToolItem.wearWithoutBreaking(tongs);
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
-        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.DRAW, player, sequence, StationLayout.TRAY_CENTER, piece.process().heatPrep / 1000F, 0);
+        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.DRAW, player, hand, sequence, StationLayout.TRAY_CENTER, piece.process().heatPrep / 1000F, 0,
+                piece.id());
         ModAdvancements.award(player, ModAdvancements.INTO_SHAPE);
         Feedback.info(player, "billet_drawn", piece.target().getHoverName(),
                 Component.translatable("heat.immersive_smithing.prep." + prepBand(piece.process().heatPrep)));
@@ -306,7 +312,8 @@ public final class ForgeActions {
             else net.minecraft.world.Containers.dropItemStack(player.level(), forge.getBlockPos().getX() + 0.5,
                     forge.getBlockPos().getY() + 1.0, forge.getBlockPos().getZ() + 0.5, stack);
         }
-        WorkEvents.send(player.serverLevel(), forge.getBlockPos(), WorkEvents.CANCEL, player, 0, StationLayout.TRAY_CENTER, 1F, 0);
+        WorkEvents.send(player.serverLevel(), forge.getBlockPos(), WorkEvents.CANCEL, player, WorkEvents.freeHand(player), 0, StationLayout.TRAY_CENTER, 1F, 0,
+                job.id);
         Feedback.info(player, "job_cancelled");
     }
 
@@ -340,7 +347,7 @@ public final class ForgeActions {
         WorkpieceCodec.clearHeld(tongs);
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
-        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.PLACE, player, 0, StationLayout.REST_CENTER, 1F, 0);
+        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.PLACE, player, hand, 0, StationLayout.REST_CENTER, 1F, 0, piece.id());
         Feedback.info(player, forge.canHeat(piece.family()) ? "reheating" : "reheat_fire_out");
     }
 
@@ -359,7 +366,7 @@ public final class ForgeActions {
         WorkpieceCodec.setHeld(player.getItemInHand(hand), piece);
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 0.9F);
-        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.TAKE, player, 0, StationLayout.REST_CENTER, 1F, 0);
+        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.TAKE, player, hand, 0, StationLayout.REST_CENTER, 1F, 0, piece.id());
         ThermalProfile.HeatBand band = piece.process().thermal.band(ThermalRules.coolest(piece.process().heat));
         Feedback.info(player, "taken_from_rest", Component.translatable("heat.immersive_smithing." + band.key()));
     }
@@ -398,7 +405,7 @@ public final class ForgeActions {
         for (ItemStack component : piece.process().unattachedStacks()) ItemHandlerHelper.giveItemToPlayer(player, component);
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.0F, 1.0F);
-        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.RECYCLE, player, 0, StationLayout.TRAY_CENTER, 1F, 0);
+        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.RECYCLE, player, hand, 0, StationLayout.TRAY_CENTER, 1F, 0, piece.id());
         Feedback.info(player, "workpiece_melted", MaterialUnits.describe(piece.recoverableNow()));
     }
 

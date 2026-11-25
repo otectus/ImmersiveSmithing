@@ -6,7 +6,6 @@ import com.otectus.immersivesmithing.client.renderer.SmithsAnvilRenderer;
 import com.otectus.immersivesmithing.client.renderer.SmithsForgeRenderer;
 import com.otectus.immersivesmithing.client.renderer.SmithsTroughRenderer;
 import com.otectus.immersivesmithing.client.renderer.StationModels;
-import com.otectus.immersivesmithing.client.renderer.TongsItemRenderer;
 import com.otectus.immersivesmithing.item.SmithingTier;
 import com.otectus.immersivesmithing.registry.ModBlockEntities;
 import com.otectus.immersivesmithing.registry.ModItems;
@@ -29,16 +28,55 @@ public final class ClientSetup {
         modBus.addListener(StationNotices::register);
         modBus.addListener(ClientSetup::onRegisterParticles);
         modBus.addListener(ClientSetup::onRegisterModels);
-        modBus.addListener(TongsItemRenderer::modifyModels);
+        modBus.addListener(com.otectus.immersivesmithing.client.presentation.geo.SmithingToolRenderer::modifyModels);
         modBus.addListener(com.otectus.immersivesmithing.client.work.WorkKeys::register);
         modBus.addListener(ClientSetup::onRegisterReloadListeners);
         modBus.addListener(ClientSetup::onRegisterOverlays);
         MinecraftForge.EVENT_BUS.addListener(ClientConfigSync::onLoggingOut);
         MinecraftForge.EVENT_BUS.register(WorkClientEvents.class);
+        // The stations' work views are Diegesis stations.
+        com.otectus.immersivesmithing.client.station.SmithingStationsClient.init(modBus);
+        // The smith's body poses (optional playerAnimator): one layer per client player, registered before any player
+        // exists. Without it ActorPoses keeps SmithPoseDriver.NONE and players show the vanilla swing.
+        if (net.minecraftforge.fml.ModList.get().isLoaded("playeranimator")) PoseHook.init();
+        // The tutorials are Ponder scenes; every Ponder call stays in client.compat.ponder, reached only when it is loaded.
+        if (net.minecraftforge.fml.ModList.get().isLoaded("ponder")) PonderHook.init();
+    }
+
+    /** Keeps the playerAnimator classes out of class loading when playerAnimator is absent. */
+    private static final class PoseHook {
+        static void init() {
+            com.otectus.immersivesmithing.client.presentation.anim.PlayerAnimatorPoseDriver.register();
+            com.otectus.immersivesmithing.client.presentation.ActorPoses.setDriver(
+                    new com.otectus.immersivesmithing.client.presentation.anim.PlayerAnimatorPoseDriver());
+        }
+    }
+
+    /** Keeps the Ponder classes out of class loading when Ponder is absent. */
+    private static final class PonderHook {
+        static void init() {
+            com.otectus.immersivesmithing.client.compat.ponder.SmithingPonder.init();
+        }
+
+        static void reload() {
+            com.otectus.immersivesmithing.client.compat.ponder.SmithingPonder.reload();
+        }
     }
 
     private static void onRegisterReloadListeners(net.minecraftforge.client.event.RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(new com.otectus.immersivesmithing.client.work.WorkpieceVisuals());
+        event.registerReloadListener(new com.otectus.immersivesmithing.client.guide.LessonMappings());
+        // A resource reload replaces clips, models and animations: every pose and rig phase starts again from state.
+        event.registerReloadListener((net.minecraft.server.packs.resources.ResourceManagerReloadListener) manager -> {
+            com.otectus.immersivesmithing.client.presentation.ActorPoses.driver().reload();
+            com.otectus.immersivesmithing.client.presentation.ActorPoses.reset();
+            com.otectus.immersivesmithing.client.presentation.StationVisuals.reset();
+            com.otectus.immersivesmithing.client.presentation.geo.SmithingToolModel.reset();
+            com.otectus.immersivesmithing.client.presentation.geo.GeoClip.reloaded();
+            // A resource pack may rewrite a guide entry: its page anchors are read again.
+            com.otectus.immersivesmithing.client.guide.GuideAnchors.clear();
+            if (net.minecraftforge.fml.ModList.get().isLoaded("ponder")) PonderHook.reload();
+        });
     }
 
     /** The World-view work status, drawn under the crosshair while looking at a station with work on it. */

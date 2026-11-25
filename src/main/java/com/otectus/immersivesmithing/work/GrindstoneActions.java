@@ -58,7 +58,7 @@ public final class GrindstoneActions {
         if (WorkLeases.acquire(player, stone.getBlockPos(), WorkLeases.Station.GRINDSTONE, false) == null) return;
         stone.setPiece(held.split(1));
         player.level().playSound(null, stone.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.6F, 1.3F);
-        WorkEvents.send(player.serverLevel(), stone.getBlockPos(), WorkEvents.PLACE, player, 0, StationLayout.GRINDSTONE_REST, 1F, 0);
+        WorkEvents.send(player.serverLevel(), stone.getBlockPos(), WorkEvents.PLACE, player, hand, 0, StationLayout.GRINDSTONE_REST, 1F, 0);
         quote(player, stone);
     }
 
@@ -72,7 +72,8 @@ public final class GrindstoneActions {
             return;
         }
         ItemHandlerHelper.giveItemToPlayer(player, stone.takePiece());
-        WorkEvents.send(player.serverLevel(), stone.getBlockPos(), WorkEvents.TAKE, player, 0, StationLayout.GRINDSTONE_REST, 1F, 0);
+        WorkEvents.send(player.serverLevel(), stone.getBlockPos(), WorkEvents.TAKE, player, WorkEvents.freeHand(player), 0, StationLayout.GRINDSTONE_REST,
+                1F, 0);
     }
 
     public static void aspect(ServerPlayer player, SmithsGrindstoneBlockEntity stone, boolean efficacy) {
@@ -118,9 +119,12 @@ public final class GrindstoneActions {
         if (player.getUUID().equals(stone.contact())) stone.stopContact();
     }
 
-    /** Sparks and the scrape while an edge is on the wheel: only from accepted contact. */
+    /**
+     * Sparks and the scrape while an edge is on the wheel: only from accepted contact. The event names the smith holding
+     * the edge (the accepted contact), so observers never have to guess the grinding player.
+     */
     public static void contactEffects(ServerLevel level, SmithsGrindstoneBlockEntity stone) {
-        WorkEvents.send(level, stone.getBlockPos(), WorkEvents.GRIND, null, 0, StationLayout.WHEEL_CONTACT,
+        WorkEvents.send(level, stone.getBlockPos(), WorkEvents.GRIND, stone.contactPlayer(), null, 0, StationLayout.WHEEL_CONTACT,
                 Math.min(1F, stone.contactTicks() / (float) Math.max(1, stone.passTicks())), stone.efficacy() ? 1 : 0);
     }
 
@@ -156,7 +160,7 @@ public final class GrindstoneActions {
         refined.apply(piece);
         stone.pieceChanged();
         level.playSound(null, stone.getBlockPos(), ModSounds.GRINDSTONE_REFINE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        WorkEvents.send(level, stone.getBlockPos(), WorkEvents.REFINED, player, 0, StationLayout.WHEEL_CONTACT, 1F, efficacy ? 1 : 0);
+        WorkEvents.send(level, stone.getBlockPos(), WorkEvents.REFINED, player, null, 0, StationLayout.WHEEL_CONTACT, 1F, efficacy ? 1 : 0);
         Feedback.info(player, neutralStart ? "grindstone_refined_neutral" : "grindstone_refined", aspectName(efficacy),
                 (efficacy ? refined.efficacyQuality() : refined.durabilityQuality()).displayName());
     }

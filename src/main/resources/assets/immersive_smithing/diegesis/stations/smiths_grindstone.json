@@ -1,0 +1,24 @@
+{
+  "$comment": "Immersive Smithing work view (Diegesis scene format). Loaded from diegesis/stations/ and registered in code with the player's work-view options (fov, transitionSpeed, reducedMotion, side) applied; a file at diegesis/scenes/<station>.json replaces it as is. No nodes: the station's own renderers draw the work. Particles are not cleared, so sparks, flames and steam at the work stay visible; the drawer keeps the hotbar (side bottom keeps the left and right edges free for neighbouring stations).",
+  "camera": {
+    "position": [17.92, 22.8, -10.71],
+    "target": [8.0, 12.0, 8.0],
+    "fov": 55,
+    "transition": 0.4,
+    "neighbors": {
+      "enabled": true,
+      "range": 3
+    }
+  },
+  "idle_visible": false,
+  "interface": {
+    "hide_player": true
+  },
+  "inventory_drawer": {
+    "layout": "hotbar",
+    "side": "bottom"
+  },
+  "clear_view": {
+    "particles": false
+  }
+}

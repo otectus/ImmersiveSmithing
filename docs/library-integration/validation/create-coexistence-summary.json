@@ -1,0 +1,604 @@
+{
+  "pass": true,
+  "freeze": "OK",
+  "title_seconds": 63.68539834022522,
+  "elapsed_seconds": 372,
+  "exit_code": 0,
+  "agent_result": {
+    "pass": true,
+    "reason": "all visual, data and runtime checks passed",
+    "title_ms": 36862,
+    "world_ms": 98250,
+    "checks": {
+      "pack_screens_settled_ticks": 76,
+      "summary": "22 material families, 335 explicit and 199 automatic smithing recipes, 445 crafting recipes disabled, 27 kept, 51 equipment recipes skipped",
+      "smithing_data_built": true,
+      "vanilla_explicit_recipes": true,
+      "material_families": 22,
+      "iron_sword_crafting_disabled": true,
+      "spartan_iron_longsword": true,
+      "spartan_netherite_longsword": true,
+      "spartan_iron_javelin": true,
+      "spartan_shields_iron_basic": true,
+      "spartan_shields_netherite_upgrade": true,
+      "skipped_equipment": 51,
+      "mods_loaded": 382,
+      "empty_station_count": 32,
+      "gallery_station_count": 52,
+      "inventory_tool_variants": 12,
+      "anvil_pickup_1_server_client_tongs": "false/false/true",
+      "anvil_pickup_1": true,
+      "anvil_place_back_server_client_tongs": "true/true/false",
+      "anvil_place_back": true,
+      "anvil_pickup_2_server_client_tongs": "false/false/true",
+      "anvil_pickup_2": true,
+      "hands_on_flow": {
+        "plan_pinned": "immersive_smithing:smithing/iron_sword",
+        "job_units": 18,
+        "heating_ticks": 207,
+        "bellows_pumps": 16,
+        "billet_turns": 14,
+        "billet_heat": "[5962, 6394, 6003]",
+        "heat_preparation": 1000,
+        "hammer_blows": 19,
+        "turned_over": 1,
+        "reheats": 2,
+        "quench_control": 1000,
+        "fitting_glance": true,
+        "finished_item": "minecraft:iron_sword",
+        "finished_quality": "QualityData[forgeScore=100, anvilScore=100, faulty=false]",
+        "forge_score": 100,
+        "anvil_score": 100,
+        "faulty": false,
+        "refinement": "both aspects already 100; no pass possible",
+        "refined_quality": "QualityData[forgeScore=100, anvilScore=100, faulty=false]",
+        "focus_views_opened": 2,
+        "neighbor_hops": 7,
+        "client_ticks": 1351
+      },
+      "hands_on_flow_completed": true,
+      "hands_on_neighbor_hops": true,
+      "anvil_fitting_glance": true,
+      "world_view_staged": true,
+      "world_view_progress": "0 -> 61",
+      "world_view_strike_accepted": true,
+      "use_opens_work_view": true,
+      "work_view_station": "immersive_smithing:smiths_anvil",
+      "work_view_is_diegesis_station": true,
+      "grindstone_pass": {
+        "refined_forge_score": "94 -> 99",
+        "refined_quality": "QualityData[forgeScore=99, anvilScore=82, faulty=false]",
+        "focus_views_opened": 1,
+        "neighbor_hops": 0,
+        "client_ticks": 74
+      },
+      "grindstone_pass_refined": true,
+      "gui_scale_1": {
+        "scale": 1,
+        "width": 1280,
+        "height": 720
+      },
+      "gui_scale_2": {
+        "scale": 2,
+        "width": 480,
+        "height": 360
+      },
+      "gui_scale_3": {
+        "scale": 3,
+        "width": 427,
+        "height": 240
+      },
+      "gui_minimum_320x240": true,
+      "packtest_anvil_focus_scale_3_view_open": true,
+      "packtest_forge_focus_scale_3_view_open": true,
+      "packtest_trough_focus_scale_3_view_open": true,
+      "packtest_grindstone_focus_scale_3_view_open": true,
+      "gui_minimum_probe": {
+        "requested_framebuffer": "960x720",
+        "logical_width": 320,
+        "logical_height": 240,
+        "exact_320x240": true
+      },
+      "gui_fitted_minimum_viewport": true,
+      "inventory_quality_tooltip_rendered": true,
+      "packtest_anvil_focus_320x240_view_open": true,
+      "tool_over_hotbar_taken": true,
+      "tool_over_hotbar_item": "stone_smithing_hammer",
+      "chat_key_opens_chat": true,
+      "guide_chapter_count": 25,
+      "guide_every_chapter_opens": true,
+      "guide_help_anchors_and_lesson_entries_resolve": true,
+      "guide_datapack_process_falls_back_to_browser": true,
+      "guide_browser_lists_server_processes": true,
+      "accessibility_mode": "high contrast, colorblind-safe, large targets, reduced flash/shake/motion, expanded status, minimal particles",
+      "accessibility_mode_applied": true,
+      "packtest_forge_accessibility_view_open": true,
+      "packtest_anvil_accessibility_view_open": true,
+      "jei_status": "smithing category opened",
+      "resource_reload": true,
+      "jei_runtime_available": true,
+      "quench_effect_source": "real SmithsTroughBlock.use server action (lowering into the water)",
+      "grind_effect_source": "real SmithsGrindstoneBlock.use: rest the piece, then hold its edge to the wheel",
+      "anvil_effect_source": "server StationEffectPacket injection; blows themselves are tested in the hands-on run",
+      "frame_measurement_settings": {
+        "vsync": false,
+        "frame_limit": "260 (vanilla maximum/unlimited)",
+        "render_distance": 6,
+        "camera": "fixed spectator",
+        "gl_vendor": "Intel",
+        "gl_renderer": "Mesa Intel(R) UHD Graphics (ADL-S GT1)",
+        "gl_version": "4.6 (Core Profile) Mesa 26.2.6-arch3.1"
+      },
+      "frame_times_empty": {
+        "label": "empty",
+        "station_count": 32,
+        "warmup_frames": 60,
+        "minimum_sample_frames": 180,
+        "sample_frames": 247,
+        "elapsed_sample_ms": 3024.42,
+        "average_interval_ms": 12.32,
+        "p50_interval_ms": 11.79,
+        "p95_interval_ms": 22.0,
+        "average_render_tick_ms": 1.94,
+        "p50_render_tick_ms": 1.94,
+        "p95_render_tick_ms": 2.58,
+        "average_fps": 81.16
+      },
+      "active_station_count": 32,
+      "frame_times_32_active": {
+        "label": "active",
+        "station_count": 32,
+        "warmup_frames": 60,
+        "minimum_sample_frames": 180,
+        "sample_frames": 248,
+        "elapsed_sample_ms": 3024.82,
+        "average_interval_ms": 12.23,
+        "p50_interval_ms": 11.98,
+        "p95_interval_ms": 21.94,
+        "average_render_tick_ms": 2.04,
+        "p50_render_tick_ms": 2.03,
+        "p95_render_tick_ms": 2.49,
+        "average_fps": 81.75
+      },
+      "frame_measurement_real_render_frames": true,
+      "gui_scale_4": {
+        "scale": 4,
+        "width": 320,
+        "height": 240
+      },
+      "gui_scale_4_rendered": true,
+      "packtest_anvil_focus_scale_4_view_open": true,
+      "workpiece_surface_geometry_and_picking": true,
+      "target_blade_silhouettes_loaded": true,
+      "tongs_model_stone": true,
+      "tongs_model_iron": true,
+      "tongs_model_diamond": true,
+      "tongs_model_netherite": true,
+      "guide_open_on_entry": true,
+      "tutorials_compile_all_39": true,
+      "tutorial_lang_keys": 461,
+      "tutorial_lang_in_lang_files": true,
+      "tutorial_watch_opens_first_sword": true,
+      "tutorial_close_returns_to_guide_page": true,
+      "tutorial_deep_links_land_on_their_scene": true,
+      "tutorial_scenes_played_to_end": true,
+      "tutorial_scenes_played": 39,
+      "tutorials_send_no_packets": true,
+      "tutorial_packets_sent": 0,
+      "tutorial_beats_valid_under_rules": true,
+      "tutorial_invalid_beats": 0,
+      "help_opens_guide_page": true,
+      "guide_entries_paged": 40,
+      "guide_spreads_rendered": 119,
+      "guide_cards_fit_their_pages": true,
+      "accessibility_settings_restored": true
+    }
+  },
+  "own_stack_frames": [],
+  "own_error_lines": [],
+  "crash_reports": [],
+  "frames": [
+    [
+      25.1,
+      0.0,
+      "73bb644af531e5335a1b12a6145be558",
+      "0025.png"
+    ],
+    [
+      30.4,
+      0.0,
+      "73bb644af531e5335a1b12a6145be558",
+      "0030.png"
+    ],
+    [
+      35.5,
+      0.0,
+      "73bb644af531e5335a1b12a6145be558",
+      "0035.png"
+    ],
+    [
+      40.7,
+      0.0,
+      "73bb644af531e5335a1b12a6145be558",
+      "0040.png"
+    ],
+    [
+      45.9,
+      0.915,
+      "c51b3712ae8b509c7e817bc21515fc29",
+      "0045.png"
+    ],
+    [
+      51.1,
+      0.911,
+      "bc26ad1dff61d2a7cc67b171ee3d2f02",
+      "0051.png"
+    ],
+    [
+      56.3,
+      0.911,
+      "44b83f26c101dcd83a28a9a6cbbd25db",
+      "0056.png"
+    ],
+    [
+      61.5,
+      0.911,
+      "0d3b7720f615bbe0a60c84e987336fdb",
+      "0061.png"
+    ],
+    [
+      66.7,
+      0.0,
+      "df8d47f68e341ee636e57d6b1f6fbd9e",
+      "0066.png"
+    ],
+    [
+      71.9,
+      0.0,
+      "df8d47f68e341ee636e57d6b1f6fbd9e",
+      "0071.png"
+    ],
+    [
+      77.2,
+      0.0,
+      "4a7a07331c6882b890421898da52d530",
+      "0077.png"
+    ],
+    [
+      82.3,
+      0.0,
+      "5016bdaaac62a6dc961166fa16085719",
+      "0082.png"
+    ],
+    [
+      87.5,
+      0.0,
+      "250e41b6bff268b17adcb1bf3cc613a2",
+      "0087.png"
+    ],
+    [
+      92.6,
+      0.0,
+      "45f3c86c0c94d9baf622e95270fe6f60",
+      "0092.png"
+    ],
+    [
+      97.8,
+      0.0,
+      "45f3c86c0c94d9baf622e95270fe6f60",
+      "0097.png"
+    ],
+    [
+      102.9,
+      0.0,
+      "45f3c86c0c94d9baf622e95270fe6f60",
+      "0102.png"
+    ],
+    [
+      108.1,
+      0.0,
+      "45f3c86c0c94d9baf622e95270fe6f60",
+      "0108.png"
+    ],
+    [
+      113.3,
+      0.0,
+      "45f3c86c0c94d9baf622e95270fe6f60",
+      "0113.png"
+    ],
+    [
+      118.4,
+      0.0,
+      "adff5c6503a64f7cb0514d74aa288b4e",
+      "0118.png"
+    ],
+    [
+      123.6,
+      0.0,
+      "adff5c6503a64f7cb0514d74aa288b4e",
+      "0123.png"
+    ],
+    [
+      128.7,
+      0.0,
+      "18fba882630380ea88527e0fab8f8b9b",
+      "0128.png"
+    ],
+    [
+      133.9,
+      0.0,
+      "3a4466db99e12d3aafa4b2f54076ceb9",
+      "0133.png"
+    ],
+    [
+      139.1,
+      0.0,
+      "a1a32129684173ef7ae15eded01fd0a8",
+      "0139.png"
+    ],
+    [
+      144.3,
+      0.0,
+      "0839376af286bedcd97420a6e8f33140",
+      "0144.png"
+    ],
+    [
+      149.5,
+      0.0,
+      "6ae5657433b1ac41023ad411916c0a80",
+      "0149.png"
+    ],
+    [
+      154.7,
+      0.0,
+      "af23b8014d32bb75c546eb7ee796e704",
+      "0154.png"
+    ],
+    [
+      159.9,
+      0.0,
+      "1e48aa383cbb042cf261f50b7748a646",
+      "0159.png"
+    ],
+    [
+      165.1,
+      0.0,
+      "8b375b63ade196ea9d9a1f917c52165c",
+      "0165.png"
+    ],
+    [
+      170.2,
+      0.0,
+      "7360d5ff6c48c23027b9f00da946b77b",
+      "0170.png"
+    ],
+    [
+      175.4,
+      0.0,
+      "dfd0e9443f9f0a57198701f5ceb04ac2",
+      "0175.png"
+    ],
+    [
+      180.6,
+      0.0,
+      "93f5d02b9644fe4f9a718b6a529aeb30",
+      "0180.png"
+    ],
+    [
+      185.8,
+      0.0,
+      "0a903283e50de0f4caece0fa4235a674",
+      "0185.png"
+    ],
+    [
+      191.0,
+      0.0,
+      "be7d8964148d295735da6fbfaa391569",
+      "0190.png"
+    ],
+    [
+      196.2,
+      0.0,
+      "bcf208bfae5854def14f441234355edb",
+      "0196.png"
+    ],
+    [
+      201.3,
+      0.0,
+      "13cb927c82020b1affd2d6f5c9486bb6",
+      "0201.png"
+    ],
+    [
+      206.5,
+      0.0,
+      "fa24cbee43e82643584d00f232f3409a",
+      "0206.png"
+    ],
+    [
+      211.7,
+      0.0,
+      "b84e15bf50a2036816b3b755e621f169",
+      "0211.png"
+    ],
+    [
+      216.8,
+      0.0,
+      "7954b0e28056984a57fdfd8976fe4dd6",
+      "0216.png"
+    ],
+    [
+      222.0,
+      0.0,
+      "0f7baf056ed1972f13bfba5f9169b54d",
+      "0222.png"
+    ],
+    [
+      227.2,
+      0.0,
+      "cfb9ab1b4a5eff4270c60c54bffef1f3",
+      "0227.png"
+    ],
+    [
+      232.4,
+      0.0,
+      "1f28666620be17a1ced78ffb5798fd9d",
+      "0232.png"
+    ],
+    [
+      237.6,
+      0.0,
+      "241094d57faa68dcdefbdc17a08f3100",
+      "0237.png"
+    ],
+    [
+      242.9,
+      0.0,
+      "45fa30671ce2d8693cf7a1ae1c57e86e",
+      "0242.png"
+    ],
+    [
+      248.0,
+      0.909,
+      "91099084bf717102aaeacc35f22926b2",
+      "0247.png"
+    ],
+    [
+      253.2,
+      0.909,
+      "91099084bf717102aaeacc35f22926b2",
+      "0253.png"
+    ],
+    [
+      258.4,
+      0.909,
+      "aee40c3be3de344808e4a3d87828e46e",
+      "0258.png"
+    ],
+    [
+      263.5,
+      0.909,
+      "aee40c3be3de344808e4a3d87828e46e",
+      "0263.png"
+    ],
+    [
+      268.6,
+      0.0,
+      "753c5b0bbd1a24959e244f4481acde62",
+      "0268.png"
+    ],
+    [
+      273.8,
+      0.0,
+      "4944e81d1fdbd627cd9b264b47dfab58",
+      "0273.png"
+    ],
+    [
+      279.0,
+      0.0,
+      "5436719fd78c0a8821ace07b5e642db5",
+      "0278.png"
+    ],
+    [
+      284.1,
+      0.0,
+      "2ff4f48b21248f72f314849328c110bd",
+      "0284.png"
+    ],
+    [
+      289.3,
+      0.0,
+      "f1164087da6e59b662dd20b88f36f40d",
+      "0289.png"
+    ],
+    [
+      294.5,
+      0.0,
+      "2206d562b6aef0543cfc9e6f28920e73",
+      "0294.png"
+    ],
+    [
+      299.7,
+      0.0,
+      "f7e289694730d67a88f26a45f39c5201",
+      "0299.png"
+    ],
+    [
+      304.8,
+      0.0,
+      "305446ff129cb92fd3aea1cb7c16cb44",
+      "0304.png"
+    ],
+    [
+      310.0,
+      0.0,
+      "c7270d09b99dc2f50a6fb5526b084158",
+      "0309.png"
+    ],
+    [
+      315.2,
+      0.0,
+      "1e9763f060a013ce681d6db69f3243f5",
+      "0315.png"
+    ],
+    [
+      320.4,
+      0.0,
+      "e3758cc39dcbe6cd77f3f18c982a569f",
+      "0320.png"
+    ],
+    [
+      325.5,
+      0.0,
+      "e17ee47cde407c689e09932fd3d8dbe5",
+      "0325.png"
+    ],
+    [
+      330.7,
+      0.0,
+      "d84f147ba78d7b819063f413d530c76f",
+      "0330.png"
+    ],
+    [
+      335.9,
+      0.0,
+      "e1937a0c3ecdb019baeb3f582504f355",
+      "0335.png"
+    ],
+    [
+      341.1,
+      0.0,
+      "8a117de71847a538c9fb9a412e5089f4",
+      "0341.png"
+    ],
+    [
+      346.3,
+      0.0,
+      "f2fa5c791f006ad0089068f3304847c0",
+      "0346.png"
+    ],
+    [
+      351.6,
+      0.0,
+      "9f5945122cfa83a9d26a5189cd1ea658",
+      "0351.png"
+    ],
+    [
+      356.7,
+      0.0,
+      "7d2f0ddc242b28a04e8fec32dc1e7160",
+      "0356.png"
+    ],
+    [
+      361.9,
+      0.0,
+      "dcbc24971ee17cb4ad40fe1af5c93e1a",
+      "0361.png"
+    ],
+    [
+      367.1,
+      0.0,
+      "209b75a1fd1d6ce687100a8c4b7fc637",
+      "0367.png"
+    ]
+  ]
+}

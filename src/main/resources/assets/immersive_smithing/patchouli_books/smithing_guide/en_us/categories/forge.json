@@ -1,0 +1,6 @@
+{
+  "name": "book.immersive_smithing.category.forge",
+  "description": "book.immersive_smithing.category.forge.description",
+  "icon": "immersive_smithing:smiths_forge",
+  "sortnum": 1
+}

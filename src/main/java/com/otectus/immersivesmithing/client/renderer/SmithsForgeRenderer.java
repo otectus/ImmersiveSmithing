@@ -5,10 +5,9 @@ import com.mojang.math.Axis;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.block.SmithsForgeBlock;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
-import com.otectus.immersivesmithing.client.work.FocusController;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.client.work.HeatColors;
 import com.otectus.immersivesmithing.client.work.WorkEffects;
-import com.otectus.immersivesmithing.client.work.WorkFocusScreen;
 import com.otectus.immersivesmithing.client.work.WorkTargets;
 import com.otectus.immersivesmithing.client.work.WorkpieceRenderer;
 import com.otectus.immersivesmithing.client.work.WorkpieceShape;
@@ -42,8 +41,11 @@ import java.util.List;
 
 /**
  * The forge's working parts: fuel in the firebox, the molten basin (back of the hearth), unmelted stock, the billet on its
- * tray glowing zone by zone, the piece on the reheat rest, the bellows' board as it is pumped, the pattern book on the left
- * rim with the pinned drawing beside it, and the reserved components on the right rim. Staged, bounded, no entities.
+ * tray glowing zone by zone, the piece on the reheat rest, the pattern book on the left rim with the pinned drawing beside
+ * it, and the reserved components on the right rim, all procedural; and the bellows (bag, board and handle), a GeckoLib
+ * assembly posed from the forge's last accepted stroke ({@code client.presentation.geo.StationRigs}). The baked shell has
+ * no bellows of its own, so nothing is drawn twice. Staged, bounded, no entities. In a tutorial's level the forge is drawn
+ * the same way, but never as the station the player works at.
  */
 public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlockEntity> {
     private static final ResourceLocation LAVA = new ResourceLocation("block/lava_still");
@@ -57,6 +59,9 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
             {0.38F, 0.32F, 12F}, {0.6F, 0.34F, -10F}, {0.48F, 0.61F, 20F}, {0.5F, 0.44F, 5F}
     };
     private final ItemRenderer itemRenderer;
+    private final com.otectus.immersivesmithing.client.presentation.geo.StationRigRenderer<SmithsForgeBlockEntity> bellows =
+            new com.otectus.immersivesmithing.client.presentation.geo.StationRigRenderer<>(
+                    com.otectus.immersivesmithing.client.presentation.geo.StationRigs.FORGE);
 
     public SmithsForgeRenderer(BlockEntityRendererProvider.Context context) {
         itemRenderer = context.getItemRenderer();
@@ -90,7 +95,7 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
                     3 / 16F, 8 / 16F, 13 / 16F, 13 / 16F, poolY, 0xFF000000 | tint, LightTexture.FULL_BRIGHT);
         }
         renderDeposits(forge, lit, distant, poolY, pose, buffers, light);
-        renderBellows(forge, partialTick, pose, buffers, light);
+        bellows.renderInStationFrame(forge, partialTick, pose, buffers, light, overlay);
         if (!distant) {
             renderBookAndPlan(forge, pose, buffers, light);
             renderSupplies(forge, pose, buffers, light);
@@ -150,9 +155,8 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
         pose.scale(scale, scale, scale);
         WorkpieceRenderer.render(pose, buffers, shape, job.heat, HeatColors.coldColor(job.family.getPath()), light, null, -1, false);
         pose.popPose();
-        boolean focused = FocusController.focusedOn(forge.getBlockPos());
-        WorkFocusScreen screen = focused ? WorkFocusScreen.showing() : null;
-        WorkTargets.Target target = screen != null ? screen.hoveredTarget() : null;
+        WorkTargets.Target target = com.otectus.immersivesmithing.client.presentation.PresentationClock.isWorld(forge.getLevel())
+                ? StationFocus.target(forge.getBlockPos()) : null;
         if (target != null && (target.kind() == WorkTargets.Kind.BILLET || target.kind() == WorkTargets.Kind.DRAW)) {
             // The smith's tongs at the billet's end, ready to turn or draw it.
             com.otectus.immersivesmithing.client.work.SceneTools.renderTongs(pose, buffers,
@@ -173,23 +177,6 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
         pose.scale(scale, scale, scale);
         pose.translate(shape.length / 2F - 0.08F, 0, 0);
         WorkpieceRenderer.render(pose, buffers, shape, p.heat, HeatColors.coldColor(rest.family().getPath()), light, null, -1, false);
-        pose.popPose();
-    }
-
-    private void renderBellows(SmithsForgeBlockEntity forge, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        float since = forge.clock() - forge.lastPump() + partialTick;
-        float press = 0F;
-        if (since >= 0 && since < ThermalRules.PUMP_COOLDOWN_TICKS) {
-            float half = ThermalRules.PUMP_COOLDOWN_TICKS / 2F;
-            press = since < half ? since / half : 1F - (since - half) / half;
-            if (ClientConfig.get(ClientConfig.REDUCED_MOTION)) press *= 0.5F;
-        }
-        pose.pushPose();
-        // Hinged at the back of the bellows (z 9, y 5): the front of the board dips as it is pressed.
-        pose.translate(0, 5 / 16F, 9 / 16F);
-        pose.mulPose(Axis.XP.rotationDegrees(-11F * press));
-        pose.translate(0, -5 / 16F, -9 / 16F);
-        StationModels.render(StationModels.BELLOWS_BOARD, pose, buffers, light, 0xFFFFFF);
         pose.popPose();
     }
 

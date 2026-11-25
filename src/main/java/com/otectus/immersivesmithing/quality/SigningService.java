@@ -89,7 +89,8 @@ public final class SigningService {
         if (stamp != null && stamp.dimension().equals(player.level().dimension())
                 && player.distanceToSqr(stamp.pos().getCenter()) < 64 && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
             // A visible stamp at the anvil the piece was engraved on.
-            com.otectus.immersivesmithing.work.WorkEvents.send(level, stamp.pos(), com.otectus.immersivesmithing.work.WorkEvents.STAMP, player, 0,
+            com.otectus.immersivesmithing.work.WorkEvents.send(level, stamp.pos(), com.otectus.immersivesmithing.work.WorkEvents.STAMP, player,
+                    com.otectus.immersivesmithing.work.WorkEvents.hammerHand(player), 0,
                     com.otectus.immersivesmithing.work.StationLayout.ANVIL_WORK_CENTER, 1F, 0);
         } else {
             player.level().playSound(null, player.blockPosition(), ModSounds.STAMP.get(), SoundSource.PLAYERS, 0.6F, 1.2F);

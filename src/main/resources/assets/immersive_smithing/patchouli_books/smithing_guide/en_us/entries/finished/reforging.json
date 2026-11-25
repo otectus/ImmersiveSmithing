@@ -1,0 +1,30 @@
+{
+  "name": "guide.immersive_smithing.reforging.title",
+  "icon": "minecraft:lava_bucket",
+  "category": "immersive_smithing:finished",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.reforging.0.text",
+      "title": "book.immersive_smithing.finished.reforging.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.reforging.1.text",
+      "title": "book.immersive_smithing.finished.reforging.1.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.reforging.2.text",
+      "title": "book.immersive_smithing.finished.reforging.2.title",
+      "anchor": "two_steps"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "recycle_and_cast",
+      "entry": "immersive_smithing:finished/reforging",
+      "text": "book.immersive_smithing.finished.reforging.3.text"
+    }
+  ]
+}

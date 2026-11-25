@@ -4,12 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.otectus.immersivesmithing.block.SmithsAnvilBlock;
 import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
-import com.otectus.immersivesmithing.client.work.FocusController;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.client.work.BladeWorkpieceModel;
 import com.otectus.immersivesmithing.client.work.HeatColors;
 import com.otectus.immersivesmithing.client.work.SceneTools;
 import com.otectus.immersivesmithing.client.work.WorkEffects;
-import com.otectus.immersivesmithing.client.work.WorkFocusScreen;
 import com.otectus.immersivesmithing.client.work.WorkTargets;
 import com.otectus.immersivesmithing.client.work.WorkpieceRenderer;
 import com.otectus.immersivesmithing.client.work.WorkpieceShape;
@@ -33,7 +32,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The anvil's face: the piece as it is being worked (its shape from the shared work geometry, glowing by zone, chalk guides
  * for the smith working it), the reserved components on the fitting tray and fitted ones in their sockets, the finished
- * piece waiting to be collected (its real item model), and, for the focused smith only, their hammer at the work.
+ * piece waiting to be collected (its real item model), and, for the focused smith only, their hammer at the work (the
+ * work rig: the 3D tool on the authored swing curve, {@code SceneTools}). The anvil itself never moves. When the piece is
+ * turned over it rolls over about its length, and a component that was just fitted travels from the tray to its socket,
+ * over a few ticks ({@code StationVisuals}); the state they show changed at once.
  */
 public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlockEntity> {
     private final ItemRenderer itemRenderer;
@@ -50,15 +52,18 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
         BlockState state = anvil.getBlockState();
         Direction facing = state.getBlock() instanceof SmithsAnvilBlock ? state.getValue(SmithsAnvilBlock.FACING) : Direction.NORTH;
         WorkEffects.seen(anvil);
+        boolean world = com.otectus.immersivesmithing.client.presentation.PresentationClock.isWorld(anvil.getLevel());
+        double now = com.otectus.immersivesmithing.client.presentation.PresentationClock.ticks(anvil.getLevel(), partialTick);
         if (anvil.hasOutput()) renderOutput(anvil, anvil.output(), facing, pose, buffers, light);
         WorkpieceData piece = anvil.workpiece();
         if (piece != null) {
             ProcessState p = piece.process();
             WorkpieceShape shape = WorkpieceShape.of(piece);
             BladeWorkpieceModel blade = BladeWorkpieceModel.get(piece.target(), shape.visual);
-            boolean focused = FocusController.focusedOn(anvil.getBlockPos());
-            WorkFocusScreen screen = focused ? WorkFocusScreen.showing() : null;
-            WorkTargets.Target target = screen != null ? screen.hoveredTarget() : null;
+            boolean focused = world && StationFocus.focusedOn(anvil.getBlockPos());
+            WorkTargets.Target target = world ? StationFocus.target(anvil.getBlockPos()) : null;
+            float flip = com.otectus.immersivesmithing.client.presentation.StationVisuals.flip(anvil, piece, p.flipped, now);
+            if (ClientConfig.reducedStationMotion()) flip = 1F;
             int hover = target != null && target.kind() == WorkTargets.Kind.OPERATION ? target.index() : -1;
             boolean guides = ClientConfig.get(ClientConfig.SHOW_WORK_GUIDES) && (focused || p.stage.shapeable());
             pose.pushPose();
@@ -68,6 +73,14 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
             pose.pushPose();
             pose.translate(StationLayout.ANVIL_WORK_CENTER.x, StationLayout.ANVIL_FACE + 0.002, StationLayout.ANVIL_WORK_CENTER.z);
             pose.mulPose(Axis.YP.rotationDegrees(90F));
+            if (flip < 1F) {
+                // Turned over: the piece rolls a half turn about its length, lifting clear of the face mid-turn.
+                float e = flip * flip * (3F - 2F * flip);
+                float half = shape.maxThickness() * 0.5F;
+                pose.translate(0, half + Mth.sin(e * Mth.PI) * 0.07F, 0);
+                pose.mulPose(Axis.XP.rotationDegrees(180F * (1F - e)));
+                pose.translate(0, -half, 0);
+            }
             if (blade != null && (p.allComplete() || p.stage.quenched())) {
                 blade.render(pose, buffers, shape.visual, p, anvil.currentHeat(), HeatColors.coldColor(piece.family().getPath()), light);
             } else {
@@ -75,10 +88,10 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
                         p.stage.shapeable() ? p : null, hover, guides && p.stage.shapeable());
             }
             pose.popPose();
-            if (!p.sockets.isEmpty()) renderComponents(anvil, p, shape, blade != null, pose, buffers, light);
+            if (!p.sockets.isEmpty()) renderComponents(anvil, piece, p, shape, blade != null, now, pose, buffers, light);
             pose.popPose();
         }
-        if (FocusController.focusedOn(anvil.getBlockPos())) {
+        if (world && StationFocus.focusedOn(anvil.getBlockPos())) {
             pose.pushPose();
             SceneTools.renderHammer(pose, buffers, anvil.getBlockPos(), light);
             pose.popPose();
@@ -86,9 +99,18 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
     }
 
     /** Unfitted components wait on the tray beside the work; fitted ones sit in their sockets on the piece. */
-    private void renderComponents(SmithsAnvilBlockEntity anvil, ProcessState p, WorkpieceShape shape, boolean blade, PoseStack pose, MultiBufferSource buffers, int light) {
+    private void renderComponents(SmithsAnvilBlockEntity anvil, WorkpieceData piece, ProcessState p, WorkpieceShape shape, boolean blade,
+                                  double now, PoseStack pose, MultiBufferSource buffers, int light) {
         boolean quenched = p.stage.quenched();
         int waiting = 0;
+        int attached = 0, newest = -1;
+        for (int i = 0; i < p.sockets.size(); i++) if (p.sockets.get(i).attached()) {
+            attached++;
+            newest = i;
+        }
+        float seat = com.otectus.immersivesmithing.client.presentation.StationVisuals.fit(anvil, piece, attached, newest, now);
+        int seating = seat < 1F && !ClientConfig.reducedStationMotion()
+                ? com.otectus.immersivesmithing.client.presentation.StationVisuals.fitIndex(anvil) : -1;
         for (int i = 0; i < p.sockets.size(); i++) {
             ProcessState.Socket s = p.sockets.get(i);
             ItemStack shown = s.display();
@@ -102,6 +124,12 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
                 float[] uv = shape.visual.socket(s.name(), i);
                 at = WorkTargets.pieceToAnvil(shape.point(uv[0], WorkpieceShape.visibleV(uv[1], p.flipped)));
                 yaw = grip ? 90F : 0F;
+                if (i == seating) {
+                    // Just fitted: it travels from the tray to its socket in a low arc, then seats.
+                    float e = seat * seat * (3F - 2F * seat);
+                    at = StationLayout.ANVIL_SUPPLY.add(0, 0.004, 0).lerp(at, e).add(0, Mth.sin(e * Mth.PI) * 0.09, 0);
+                    yaw = Mth.lerp(e, 90F, yaw);
+                }
             } else {
                 // A blade's tang reaches over the supply strip. Keep its waiting grip alongside it, in view.
                 at = StationLayout.ANVIL_SUPPLY.add((blade ? 0.18 : 0) + (waiting - (p.socketsLeft() - 1) / 2.0) * 0.14, 0.004, 0);

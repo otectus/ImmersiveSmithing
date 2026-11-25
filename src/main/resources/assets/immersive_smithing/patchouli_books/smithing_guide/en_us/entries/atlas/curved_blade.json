@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.curved_blade",
+  "icon": "immersive_smithing:hot_workpiece",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:curved_blade"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:curved_blade"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.curved_blade.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_curved_blade",
+      "entry": "immersive_smithing:atlas/curved_blade",
+      "text": ""
+    }
+  ]
+}

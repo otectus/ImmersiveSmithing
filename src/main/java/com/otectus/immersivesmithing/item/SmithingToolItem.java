@@ -3,9 +3,15 @@ package com.otectus.immersivesmithing.item;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Shared behaviour of tongs and hammers: tiered, configurable durability, repairable with the tier material. */
-public abstract class SmithingToolItem extends Item {
+/**
+ * Shared behaviour of tongs and hammers: tiered, configurable durability, repairable with the tier material. Both are
+ * GeckoLib items for their 3D presentation (client.presentation.geo): one idle controller, no id written into a stack,
+ * no synced animation; the tools move only with the smith and the work rig.
+ */
+public abstract class SmithingToolItem extends Item implements software.bernie.geckolib.animatable.GeoItem {
     private final SmithingTier tier;
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache geoCache =
+            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     protected SmithingToolItem(SmithingTier tier, Properties properties) {
         super(properties);
@@ -29,6 +35,17 @@ public abstract class SmithingToolItem extends Item {
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
         return tier.repairIngredient().test(repair) || super.isValidRepairItem(stack, repair);
+    }
+
+    @Override
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "presentation", 0,
+                state -> software.bernie.geckolib.core.object.PlayState.STOP));
+    }
+
+    @Override
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
     }
 
     /**

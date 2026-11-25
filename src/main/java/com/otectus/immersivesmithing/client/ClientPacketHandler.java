@@ -2,17 +2,14 @@ package com.otectus.immersivesmithing.client;
 
 import com.otectus.immersivesmithing.client.screen.MakersMarkScreen;
 import com.otectus.immersivesmithing.client.screen.PatternBookScreen;
-import com.otectus.immersivesmithing.client.work.FocusController;
-import com.otectus.immersivesmithing.client.work.WorkEffects;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.network.packet.CastResultPacket;
 import com.otectus.immersivesmithing.network.packet.CloseSessionPacket;
-import com.otectus.immersivesmithing.network.packet.FocusPacket;
 import com.otectus.immersivesmithing.network.packet.OpenForgeScreenPacket;
 import com.otectus.immersivesmithing.network.packet.OpenMakersMarkPacket;
 import com.otectus.immersivesmithing.network.packet.StationEffectPacket;
 import com.otectus.immersivesmithing.network.packet.StationNoticePacket;
 import com.otectus.immersivesmithing.network.packet.WorkEventPacket;
-import com.otectus.immersivesmithing.client.work.WorkFocusScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -42,7 +39,7 @@ public final class ClientPacketHandler {
 
     public static void openMakersMark(OpenMakersMarkPacket packet) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen == null || mc.screen instanceof MakersMarkScreen || mc.screen instanceof WorkFocusScreen) {
+        if (mc.screen == null || mc.screen instanceof MakersMarkScreen || StationFocus.isStationScreen(mc.screen)) {
             show(new MakersMarkScreen(packet.slot(), packet.piece()));
         }
     }
@@ -51,17 +48,23 @@ public final class ClientPacketHandler {
         ClientEffects.spawn(packet.pos(), packet.type(), packet.strength());
     }
 
-    public static void focus(FocusPacket packet) {
-        FocusController.onPacket(packet);
-    }
-
     public static void workEvent(WorkEventPacket packet) {
-        WorkEffects.onEvent(packet);
+        com.otectus.immersivesmithing.client.presentation.SmithingPresentation.onWorkEvent(packet);
     }
 
+    public static void smithPose(com.otectus.immersivesmithing.network.packet.SmithPosePacket packet) {
+        com.otectus.immersivesmithing.client.presentation.SmithingPresentation.onSmithPose(packet);
+    }
+
+    public static void knowledge(com.otectus.immersivesmithing.network.packet.KnowledgePacket packet) {
+        com.otectus.immersivesmithing.client.guide.KnowledgeView.install(packet);
+    }
+
+    /** Over a smithing station's work view a screen opens as a layer, and closing it returns to the view. */
     private static void show(Screen screen) {
-        if (FocusController.active()) FocusController.openOverlay(screen);
-        else Minecraft.getInstance().setScreen(screen);
+        Minecraft mc = Minecraft.getInstance();
+        if (StationFocus.active() && StationFocus.isStationScreen(mc.screen)) mc.pushGuiLayer(screen);
+        else mc.setScreen(screen);
     }
 
     private ClientPacketHandler() {}

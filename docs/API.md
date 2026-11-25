@@ -509,7 +509,7 @@ and the Faulty restriction are unchanged. The piece on the rest belongs to the w
 
 Jade shows the server's per-player refinement quote, including cost modifiers. Quotes refresh while looking at the
 station and are matched to the dimension, station and piece; a pending or stale quote never falls back to the unmodified
-price. The current wire format is network protocol 6 on both sides.
+price. The current wire format is network protocol 7 on both sides.
 
 ## Item data
 
@@ -565,7 +565,99 @@ taking damage while focused, or when the station is removed; an idle World-view 
 A committed forge job belongs to its smith for `work.jobPrioritySeconds` after their last action on it; after that anyone in
 the workshop may work, draw or cancel it (a non-owner's cancel drops the escrow at the forge). Work keeps its own clock per
 holder: a station's piece changes only while its chunk is loaded, a piece in tongs cools as the item ticks, and nothing
-changes offline or unloaded. Network protocol is `6`; 1.2 clients cannot join a 1.3 server.
+changes offline or unloaded. Network protocol is `8` (1.3.1); clients and servers of other versions refuse each other at
+login.
+
+What the server tells clients is presentation only, never a score, an item or a permission:
+
+- `WorkEventPacket`: one per accepted outcome (`work/WorkEvents`: strike, refused, pump, turn, draw, place, take, flip,
+  fit, complete, lower, lift, grind, stamp, recycle, commit, cancel, collect, shaped, refined), sent to the players
+  tracking the station. It carries its identity (dimension, station position and instance, a serial unique for the
+  server's run), the smith (entity id and UUID) and the hand used, the client's sequence number when it answers an
+  intent, a station-local point, a strength, a small data field, a key of the piece or job, and the game time. Decoding is
+  bounded; a client shows each event once, waits up to a second for a station or smith it has not loaded yet, and drops
+  stale events.
+- `SmithPosePacket`: a smith's hold on a station (taken, moved, released), to the players tracking the smith and to a
+  player who starts tracking them, so someone arriving mid-work sees the current hold without a replay of old blows.
+- `KnowledgePacket`: the server's reference for the Smithing Guide (process profiles, the pattern-to-profile map,
+  material families with heat bands, fuel rules and example sources), at login, after a datapack reload and after
+  `/immersivesmithing reload`. Bounded in size.
+
+### The work view is a Diegesis station
+
+Since 1.3.1 the focused work view of each station is a [Diegesis](https://github.com/Pocky-l/diegesis) station
+(`1.0.0-beta.10` or any later 1.x, required on both sides): `immersive_smithing:smiths_forge`, `smiths_anvil`, `smiths_trough` and
+`smiths_grindstone`. They are server stations with an empty schema (no library slots, tanks, controls or outputs: every
+item moves through the actions above), turned with the block's facing, with a reach of 6 blocks. Opening one takes the
+smith's lease there, with the same reach, sight and protection checks as an action; leaving it (Escape, the inventory
+key, going over to a neighbouring station, walking off) gives the lease back, and a lease the server ends closes the view.
+A client opens a view only from its own use of the block: a use that asks for hands-on work in Cinematic mode, the Work at
+station key, or going over from a station already worked at. World view never opens one.
+
+The scenes are resources. Each is authored in Diegesis's scene format at
+`assets/immersive_smithing/diegesis/stations/<station>.json` (camera shot, the anvil's `fitting` glance, neighbours,
+clear view and the hotbar drawer) and registered with the player's client options laid over it (`fov`,
+`transitionSpeed`, `reducedMotion`, `side`). A resource pack can change those files, or replace a scene entirely with
+`assets/immersive_smithing/diegesis/scenes/<station>.json`, which Diegesis prefers (the client options then no longer
+apply to it). Scenes have no nodes and change presentation only; nothing in them widens what the server accepts.
+
+## The Smithing Guide (Patchouli)
+
+The guide is the Patchouli book `immersive_smithing:smithing_guide` (Patchouli is required on both sides). The book's
+data is `data/immersive_smithing/patchouli_books/smithing_guide/book.json`; its contents are resources
+(`use_resource_pack`), translated per language (`i18n`): `assets/immersive_smithing/patchouli_books/smithing_guide/<lang>/`
+holds `categories/`, `entries/<category>/<entry>.json` and `templates/`. A resource pack can change any entry, add
+entries to a category (`"category": "immersive_smithing:<category>"`) or add a category; the categories are
+`first_workshop`, `forge`, `anvil`, `finished`, `materials`, `atlas` and `help`. The book is generated from
+`tools/guide/content.py` by `tools/generate_guide.py`; edit the source, not the JSON.
+
+Other mods open it with Patchouli's API: `PatchouliAPI.get().openBookEntry(new ResourceLocation("immersive_smithing",
+"smithing_guide"), entry, page)`. Entry ids are stable: the 25 chapters of the 1.3.0 guide map to entries in
+`guide/GuideData.ENTRIES` (chapter numbers stay valid: `ClientHooks.openGuide(n)`), and help links name pages by their
+`anchor`, never by number (`client/guide/HelpTopics`, checked by the generator and the client pack test).
+
+Live page types (each a template of the same name; the values are page JSON fields):
+
+| Type | Fields | Shows |
+| --- | --- | --- |
+| `immersive_smithing:recipe_card` | `item`, optionally `recipe` (one recipe id) | the server's smithing routes to the item, cycling: metal, components, process, what it replaces |
+| `immersive_smithing:material_card` | `family` | the family's sources in units, fuel rule, heat bands |
+| `immersive_smithing:process_card` | `profile` (an id, or `selected`) | the parts, faces and order of a process |
+| `immersive_smithing:process_examples` | `profile` (an id, or `selected`) | fittings and quench, and the items made this way |
+| `immersive_smithing:process_browser` | `title` | every process on the server, one at a time, with its demonstration |
+| `immersive_smithing:quality_card` | `aspect`: `effects`, `refinement` or `all` | the score multipliers, grades, refinement step and price |
+| `immersive_smithing:live_facts` | `topic`, `title` | settings of `forge`, `trough`, `tools`, `work`, `automation`, `signing`, `casting`, `integrations` |
+| `immersive_smithing:controls_card` | `view`, `title` | the player's own key bindings: `work`, `work_more`, `world`, `world_more` |
+| `immersive_smithing:tag_strip` | `tag`, `label`, `text` | the items of an item tag, cycling |
+| `immersive_smithing:watch` | `lesson`, `entry`, `text` | a button that opens the lesson and comes back to this page |
+
+Every card draws only what fits its page. Recipe, tag and process-list cards show only the server's own data; the
+material, process, quality and settings cards say "This server", or "Example" while they show the mod's bundled data
+because the server's has not arrived. A card that cannot draw explains itself instead of breaking the page.
+
+## Demonstrations (Ponder)
+
+The demonstrations are Ponder scenes (Ponder 1.0.91, optional and client-only; players get it with Create, and without it
+the guide's Watch buttons are off): one per lesson in
+`guide/Lessons`, with the scene id `immersive_smithing:<lesson>`. They are listed under their items (stations, every tier
+of tongs and hammers, the hot workpiece, the guide) and in six topic tags (`immersive_smithing:first_workshop`, `forge`,
+`shaping`, `quenching_and_fitting`, `refinement`, `recovery`). Each lesson also has a tag
+`immersive_smithing:lesson/<lesson>` that is in no index: `PonderUI.of(item, tag)` with it opens the item's scenes at
+that lesson, which is how the guide and the help key open one (`client/compat/ponder/PonderNavigation`). Scene text is in
+the lang files under `immersive_smithing.ponder.`; the benches are `assets/immersive_smithing/ponder/<bench>.nbt`
+(generated by `tools/generate_ponder_structures.py`).
+
+The Process Atlas has a lesson for each bundled process (`atlas_<profile>`). A datapack's own process has no lesson of
+its own: the guide lists it with its live card in the Atlas (`process_browser`), and it is taught by the general anvil
+lesson unless a resource pack maps it to a lesson that does fit, with
+`assets/<namespace>/immersive_smithing/lessons/<name>.json`:
+
+```json
+{ "lesson": "atlas_polearm_head", "profiles": ["mymod:spear_head", "mymod:trident_head"] }
+```
+
+`lesson` is a lesson id (`guide/Lessons`); mapping a bundled process, or naming an unknown lesson, is ignored with a
+warning. The mapping changes which demonstration help and the browser offer; nothing about the work.
 
 ## Events
 

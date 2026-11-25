@@ -6,8 +6,7 @@ import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.client.screen.PatternBookScreen;
-import com.otectus.immersivesmithing.client.work.FocusController;
-import com.otectus.immersivesmithing.client.work.WorkFocusScreen;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.client.work.WorkKeys;
 import com.otectus.immersivesmithing.client.work.WorkTargets;
 import com.otectus.immersivesmithing.config.ClientConfig;
@@ -43,10 +42,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import com.pockyl.diegesis.api.client.DiegesisClient;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -78,16 +77,8 @@ final class SmithDriver {
     private static final int TONGS_SLOT = 0, HAMMER_SLOT = 1;
     /** Above the slowest hammer's recovery, so every blow lands (the server silently ignores early ones). */
     private static final int STRIKE_INTERVAL = 14;
-    private static final Field SELECTED;
-
-    static {
-        try {
-            SELECTED = WorkFocusScreen.class.getDeclaredField("selected");
-            SELECTED.setAccessible(true);
-        } catch (NoSuchFieldException e) {
-            throw new ExceptionInInitializerError(e);
-        }
-    }
+    /** Ticks a flight over to a neighbouring station may take before the driver leaves and walks over instead. */
+    private static final int GO_OVER_TICKS = 40;
 
     private final BlockPos forge, anvil, trough, grindstone;
     private final Map<BlockPos, Vec3> stands;
@@ -110,7 +101,12 @@ final class SmithDriver {
     @Nullable
     private Vec3 movingTo;
     private boolean keyDown;
-    private int pumps, turns, blows, flips, reheats, focusOpens;
+    private int pumps, turns, blows, flips, reheats, focusOpens, neighborHops;
+    @Nullable
+    private BlockPos goingTo;
+    private int goOverAt = -1000;
+    private String lastPressInfo = "none";
+    private int glanceAt = -1;
     private int refinedFrom = -1;
     /** The aspect the grindstone pass refines: the one still below 100 (durability first). */
     private boolean refineEfficacy;
@@ -198,7 +194,7 @@ final class SmithDriver {
     boolean tick(Minecraft mc) {
         if (step == Step.DONE) return true;
         if (mc.player == null || mc.level == null) throw fail("the client left the world");
-        if (FocusController.mode() == ClientConfig.CameraMode.WORLD) throw fail("the camera mode is World view; the driver works in a focused view");
+        if (ClientConfig.get(ClientConfig.CAMERA_MODE) == ClientConfig.CameraMode.WORLD) throw fail("the camera mode is World view; the driver works in a work view");
         total++;
         age++;
         if (total > 12_000) throw fail("the run took more than ten minutes");
@@ -350,6 +346,13 @@ final class SmithDriver {
                     moment("finished_on_anvil");
                     next(Step.COLLECT);
                 } else if (focused(mc, anvil) && a.workpiece() != null) {
+                    // The anvil's fitting close-up (a glance of its scene) glides in first; the shot and the fitting wait
+                    // for it, or for two seconds without it (then the check fails).
+                    var view = StationFocus.view();
+                    boolean close = view != null && view.currentGlance().filter("fitting"::equals).isPresent();
+                    if (close && glanceAt < 0) glanceAt = total;
+                    if (close) evidence.put("fitting_glance", true);
+                    if ((close && since(glanceAt) < 12) || (!close && age < 40)) break;
                     moment("fitting");
                     if (since(lastPress) >= 20) press(mc, WorkTargets.Kind.SOCKET, -1, true);
                 }
@@ -367,9 +370,10 @@ final class SmithDriver {
                 }
                 int slot = finishedSlot(mc);
                 if (slot < 0 || slot > 8) throw fail("the finished piece is not in the hotbar");
-                if (FocusController.active()) FocusController.exit(null, true);
+                if (DiegesisClient.isFocused()) StationFocus.leave();
                 hotbar(mc, slot);
-                if (!atStand(mc, grindstone) || !handReady() || mc.screen != null) break;
+                // Diegesis takes no use of a station block until the camera has flown back.
+                if (!atStand(mc, grindstone) || !handReady() || mc.screen != null || DiegesisClient.isFocused()) break;
                 if (since(lastPress) >= 40) {
                     QualityData quality = QualityData.get(mc.player.getMainHandItem()).orElseThrow(() -> fail("the finished piece has no quality"));
                     refineEfficacy = quality.forgeScore() >= 100 && quality.anvilScore() < 100;
@@ -557,26 +561,65 @@ final class SmithDriver {
     }
 
     private void complete() {
-        if (FocusController.active()) FocusController.exit(null, true);
+        if (DiegesisClient.isFocused()) StationFocus.leave();
         evidence.put("focus_views_opened", focusOpens);
+        evidence.put("neighbor_hops", neighborHops);
         evidence.put("client_ticks", total);
         step = Step.DONE;
     }
 
     // ------------------------------------------------------------------ inputs
 
-    /** True once the focused view of {@code pos} is open; moves the smith to its standing spot and asks for it otherwise. */
+    /**
+     * True once the work view of {@code pos} is open with its station screen on top. From the view of a station beside it
+     * the driver goes over with the movement key on that side, as a player does; otherwise it leaves, moves the smith to the
+     * station's standing spot and asks for the view with the focus key's request.
+     */
     private boolean focused(Minecraft mc, BlockPos pos) {
-        if (FocusController.focusedOn(pos)) return WorkFocusScreen.showing() != null;
-        if (FocusController.active()) FocusController.exit(null, true);
+        if (StationFocus.focusedOn(pos)) {
+            goingTo = null;
+            // The camera has arrived (actions wait for it) and the station screen is on top.
+            return StationFocus.ready() && mc.screen != null && DiegesisClient.isStationScreen(mc.screen);
+        }
+        BlockPos at = StationFocus.pos();
+        if (at != null && goOver(mc, at, pos)) return false;
+        if (pos.equals(goingTo) && since(goOverAt) < GO_OVER_TICKS) return false; // flying over
+        if (DiegesisClient.isFocused()) {
+            StationFocus.leave();
+            return false;
+        }
         if (mc.screen != null || !atStand(mc, pos)) return false;
         if (!pos.equals(requestedFor) || since(requestedAt) >= 40) {
-            FocusController.request(pos);
+            StationFocus.request(new BlockHitResult(Vec3.atCenterOf(pos).add(0, 0.45, 0), Direction.UP, pos, false));
             if (!pos.equals(requestedFor)) focusOpens++;
             requestedFor = pos;
             requestedAt = total;
         }
         return false;
+    }
+
+    /**
+     * Goes over from the station worked at to {@code to} when it stands to the left or right of it as the camera sees it:
+     * the movement key on that side. False when it does not stand there or a try did not get there.
+     */
+    private boolean goOver(Minecraft mc, BlockPos from, BlockPos to) {
+        if (to.equals(goingTo)) return since(goOverAt) < GO_OVER_TICKS;
+        if (mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return false;
+        Vec3 look = new Vec3(mc.gameRenderer.getMainCamera().getLookVector());
+        Vec3 forward = new Vec3(look.x, 0, look.z);
+        if (forward.lengthSqr() < 1e-6) return false;
+        forward = forward.normalize();
+        Vec3 right = new Vec3(-forward.z, 0, forward.x);
+        Vec3 away = Vec3.atCenterOf(to).subtract(Vec3.atCenterOf(from));
+        double across = away.dot(right), along = away.dot(forward);
+        if (Math.abs(across) < Math.abs(along) || away.horizontalDistance() > 3.01) return false;
+        var options = mc.options;
+        ScreenInput.tap(mc.screen, ScreenInput.key(across > 0 ? options.keyRight : options.keyLeft, across > 0 ? GLFW.GLFW_KEY_D : GLFW.GLFW_KEY_A));
+        goingTo = to.immutable();
+        goOverAt = total;
+        neighborHops++;
+        moment("neighbor_hop");
+        return true;
     }
 
     /** Whether the smith stands at the spot for this station; asks the server to move them there otherwise. */
@@ -600,22 +643,20 @@ final class SmithDriver {
         return false;
     }
 
-    /** Selects a part on the focused view and presses the action key on it, as the keyboard does. */
+    /** Selects a part in the work view and presses the action key on it, as the keyboard does. */
     private boolean press(Minecraft mc, WorkTargets.Kind kind, int index, boolean release) {
-        WorkFocusScreen screen = WorkFocusScreen.showing();
-        if (screen == null) return false;
-        List<WorkTargets.Target> targets = WorkTargets.list(mc.level, screen.focus().pos, screen.focus().kind);
+        BlockPos pos = StationFocus.pos();
+        var station = StationFocus.kind();
+        if (pos == null || station == null || mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return false;
+        List<WorkTargets.Target> targets = WorkTargets.list(mc.level, pos, station);
         for (int i = 0; i < targets.size(); i++) {
             WorkTargets.Target t = targets.get(i);
             if (t.kind() != kind || (index >= 0 && t.index() != index)) continue;
-            try {
-                SELECTED.setInt(screen, i);
-            } catch (IllegalAccessException e) {
-                throw new IllegalStateException(e);
-            }
-            int key = key(WorkKeys.ACT, GLFW.GLFW_KEY_ENTER);
-            screen.keyPressed(key, 0, 0);
-            if (release) screen.keyReleased(key, 0, 0);
+            if (!StationFocus.select(i)) return false;
+            int key = ScreenInput.key(WorkKeys.ACT, GLFW.GLFW_KEY_ENTER);
+            boolean taken = ScreenInput.press(mc.screen, key);
+            lastPressInfo = kind + "#" + i + " at tick " + total + " taken=" + taken;
+            if (release) ScreenInput.release(mc.screen, key);
             lastPress = total;
             return true;
         }
@@ -623,25 +664,20 @@ final class SmithDriver {
     }
 
     private void pressKey(Minecraft mc, KeyMapping mapping, int fallback) {
-        WorkFocusScreen screen = WorkFocusScreen.showing();
-        if (screen == null) return;
-        int key = key(mapping, fallback);
-        screen.keyPressed(key, 0, 0);
-        screen.keyReleased(key, 0, 0);
+        if (mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return;
+        ScreenInput.tap(mc.screen, ScreenInput.key(mapping, fallback));
         lastPress = total;
     }
 
-    /** The player's use binding on the focused view (the secondary action), mouse or key. */
+    /** The player's use binding in the work view (the secondary action), mouse or key. */
     private void pressUse(Minecraft mc) {
-        WorkFocusScreen screen = WorkFocusScreen.showing();
-        if (screen == null) return;
+        if (mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return;
         InputConstants.Key use = mc.options.keyUse.getKey();
         if (use.getType() == InputConstants.Type.MOUSE) {
-            screen.mouseClicked(screen.width / 2.0, screen.height / 2.0, use.getValue());
-            screen.mouseReleased(screen.width / 2.0, screen.height / 2.0, use.getValue());
+            ScreenInput.click(mc.screen, mc.screen.width / 2.0, mc.screen.height / 2.0, use.getValue());
+            ScreenInput.unclick(mc.screen, mc.screen.width / 2.0, mc.screen.height / 2.0, use.getValue());
         } else {
-            screen.keyPressed(use.getValue(), 0, 0);
-            screen.keyReleased(use.getValue(), 0, 0);
+            ScreenInput.tap(mc.screen, use.getValue());
         }
         lastPress = total;
     }
@@ -649,13 +685,7 @@ final class SmithDriver {
     private void releaseKey(Minecraft mc) {
         if (!keyDown) return;
         keyDown = false;
-        WorkFocusScreen screen = WorkFocusScreen.showing();
-        if (screen != null) screen.keyReleased(key(WorkKeys.ACT, GLFW.GLFW_KEY_ENTER), 0, 0);
-    }
-
-    private static int key(KeyMapping mapping, int fallback) {
-        InputConstants.Key key = mapping.getKey();
-        return key.getType() == InputConstants.Type.KEYSYM && key.getValue() > 0 ? key.getValue() : fallback;
+        if (mc.screen != null && DiegesisClient.isStationScreen(mc.screen)) ScreenInput.release(mc.screen, ScreenInput.key(WorkKeys.ACT, GLFW.GLFW_KEY_ENTER));
     }
 
     /** Hotbar selection as the number keys make it; the slot reaches the server on the next tick. */
@@ -713,6 +743,14 @@ final class SmithDriver {
     }
 
     private IllegalStateException fail(String reason) {
+        Minecraft mc = Minecraft.getInstance();
+        evidence.put("failed_screen", mc.screen == null ? "none" : mc.screen.getClass().getName());
+        evidence.put("failed_focus", "diegesis=" + DiegesisClient.isFocused() + " arrival=" + DiegesisClient.arrival() + " station="
+                + DiegesisClient.focusedStation().map(v -> v.type().id() + "@" + v.pos().toShortString() + " focused=" + v.isFocused()).orElse("none")
+                + " smithing=" + (StationFocus.pos() == null ? "none" : StationFocus.pos().toShortString()));
+        evidence.put("failed_last_notice", com.otectus.immersivesmithing.client.StationNotices.latest());
+        evidence.put("failed_last_press", lastPressInfo);
+        if (mc.player != null) evidence.put("failed_main_hand", mc.player.getMainHandItem().toString());
         return new IllegalStateException("Hands-on run failed at " + step + " (tick " + total + "): " + reason);
     }
 

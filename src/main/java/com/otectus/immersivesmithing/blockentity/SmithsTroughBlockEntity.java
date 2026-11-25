@@ -219,7 +219,20 @@ public class SmithsTroughBlockEntity extends BlockEntity {
 
     /** The piece reaches the water: the reserved water is charged (once) and the shaping phase is finalized (once). */
     private void crossBoundary(ServerLevel level) {
-        if (quench == null) return;
+        if (!enterWater()) return;
+        level.playSound(null, worldPosition, ModSounds.QUENCH.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, worldPosition, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.2F);
+        StationEffects.send(level, worldPosition, StationEffects.STEAM, 1.0F);
+        sync();
+    }
+
+    /**
+     * The piece crosses the waterline: from here it quenches, its reserved water is spent (once per quench), the dip is
+     * counted and the anvil score is settled as it leaves shaping. The state change alone, with no sound or packet: the
+     * server calls it at the boundary, and a tutorial's trough calls it in its own level. False with nothing lowered.
+     */
+    public boolean enterWater() {
+        if (quench == null) return false;
         immersed = true;
         water = Math.max(0, water - reservedWater);
         reservedWater = 0;
@@ -233,10 +246,7 @@ public class SmithsTroughBlockEntity extends BlockEntity {
             p.stage = WorkStage.QUENCHING;
         }
         quench = quench.withScores(quench.forgeScore(), anvil, faulty, p);
-        level.playSound(null, worldPosition, ModSounds.QUENCH.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        level.playSound(null, worldPosition, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.5F, 1.2F);
-        StationEffects.send(level, worldPosition, StationEffects.STEAM, 1.0F);
-        sync();
+        return true;
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, SmithsTroughBlockEntity be) {

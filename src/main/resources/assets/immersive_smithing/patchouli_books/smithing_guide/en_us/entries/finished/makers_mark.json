@@ -1,0 +1,30 @@
+{
+  "name": "guide.immersive_smithing.makers_mark.title",
+  "icon": "minecraft:name_tag",
+  "category": "immersive_smithing:finished",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.makers_mark.0.text",
+      "title": "book.immersive_smithing.finished.makers_mark.0.title",
+      "anchor": "mark"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.makers_mark.1.text",
+      "title": "book.immersive_smithing.finished.makers_mark.1.title",
+      "anchor": "engrave"
+    },
+    {
+      "type": "immersive_smithing:live_facts",
+      "topic": "signing",
+      "title": "book.immersive_smithing.finished.makers_mark.2.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.makers_mark.3.text",
+      "title": "book.immersive_smithing.finished.makers_mark.3.title"
+    }
+  ]
+}

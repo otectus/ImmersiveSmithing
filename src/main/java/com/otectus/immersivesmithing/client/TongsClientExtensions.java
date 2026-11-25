@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.otectus.immersivesmithing.registry.ModTags;
 import com.otectus.immersivesmithing.config.ClientConfig;
-import com.otectus.immersivesmithing.client.renderer.TongsItemRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
@@ -22,14 +21,12 @@ import net.minecraftforge.client.extensions.common.IClientItemExtensions;
  */
 public final class TongsClientExtensions implements IClientItemExtensions {
     public static final TongsClientExtensions INSTANCE = new TongsClientExtensions();
-    private TongsItemRenderer renderer;
-
     private TongsClientExtensions() {}
 
+    /** The 3D GeckoLib tongs everywhere but inventories (the tier sprite there), with the loaded piece at the jaws. */
     @Override
     public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-        if (renderer == null) renderer = new TongsItemRenderer();
-        return renderer;
+        return com.otectus.immersivesmithing.client.presentation.geo.SmithingToolRenderer.get();
     }
 
     @Override

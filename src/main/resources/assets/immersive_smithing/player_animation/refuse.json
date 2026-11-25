@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "name": "refuse",
+  "description": "Immersive Smithing: refuse",
+  "author": "Immersive Smithing",
+  "contact": 0,
+  "emote": {
+    "beginTick": 0,
+    "endTick": 5,
+    "stopTick": 8,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "linear",
+        "torso": {
+          "pitch": 8
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "rightArm": {
+          "pitch": -46,
+          "yaw": 2,
+          "roll": 6
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "leftArm": {
+          "pitch": -52,
+          "yaw": 18,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeOutQuad",
+        "torso": {
+          "pitch": 8
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeOutQuad",
+        "rightArm": {
+          "pitch": -72,
+          "yaw": 2,
+          "roll": 6
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeOutQuad",
+        "leftArm": {
+          "pitch": -52,
+          "yaw": 18,
+          "roll": -4
+        }
+      }
+    ]
+  }
+}

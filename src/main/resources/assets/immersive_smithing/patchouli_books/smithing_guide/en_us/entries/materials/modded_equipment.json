@@ -1,0 +1,60 @@
+{
+  "name": "guide.immersive_smithing.modded_equipment.title",
+  "icon": "minecraft:iron_axe",
+  "category": "immersive_smithing:materials",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.0.text",
+      "title": "book.immersive_smithing.materials.modded_equipment.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.1.text",
+      "title": "book.immersive_smithing.materials.modded_equipment.1.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.2.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.3.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.4.text",
+      "title": "book.immersive_smithing.materials.modded_equipment.4.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.5.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.6.text",
+      "title": "book.immersive_smithing.materials.modded_equipment.6.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.7.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.modded_equipment.8.text",
+      "title": "book.immersive_smithing.materials.modded_equipment.8.title"
+    },
+    {
+      "type": "immersive_smithing:live_facts",
+      "topic": "integrations",
+      "title": "book.immersive_smithing.materials.modded_equipment.9.title"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "recipe_routes",
+      "entry": "immersive_smithing:materials/modded_equipment",
+      "text": "book.immersive_smithing.materials.modded_equipment.10.text"
+    }
+  ]
+}

@@ -90,6 +90,8 @@ public final class CommonEvents {
         MinecraftServer server = event.getPlayerList().getServer();
         ServerPlayer joining = event.getPlayer();
         if (joining == null || SmithingData.isDirty()) SmithingData.rebuild(server);
+        // A joining player gets the current public reference (a rebuild above already sent it to everyone).
+        if (joining != null) com.otectus.immersivesmithing.work.presentation.SmithingKnowledge.sendTo(joining);
         byte[] toml = ServerConfigSource.effectiveToml();
         if (toml == null) return;
         for (ServerPlayer player : joining != null ? java.util.List.of(joining) : event.getPlayerList().getPlayers()) {
@@ -117,6 +119,15 @@ public final class CommonEvents {
     public static void onServerStopping(ServerStoppingEvent event) {
         SessionManager.onServerStopping(event.getServer());
         com.otectus.immersivesmithing.work.WorkLeases.onServerStopping();
+        com.otectus.immersivesmithing.work.presentation.SmithingKnowledge.onServerStopping();
+    }
+
+    /** A player who starts watching a smith learns which station the smith holds (presentation; no old blow is replayed). */
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof ServerPlayer tracker) {
+            com.otectus.immersivesmithing.work.presentation.SmithPresence.onStartTracking(tracker, event.getTarget());
+        }
     }
 
     @SubscribeEvent
@@ -149,6 +160,7 @@ public final class CommonEvents {
             SessionManager.onLogout(player);
             com.otectus.immersivesmithing.work.WorkLeases.onLogout(player);
             com.otectus.immersivesmithing.work.ForgeActions.onLogout(player.getUUID());
+            com.otectus.immersivesmithing.work.presentation.SmithPresence.onLogout(player);
         }
     }
 

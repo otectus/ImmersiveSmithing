@@ -1,0 +1,12 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "com.otectus.immersivesmithing.client.guide.RecipeCard",
+      "x": 0,
+      "y": 0,
+      "item": "#item",
+      "recipe": "#recipe"
+    }
+  ]
+}

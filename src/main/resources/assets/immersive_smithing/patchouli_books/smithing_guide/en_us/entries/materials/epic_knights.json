@@ -1,0 +1,31 @@
+{
+  "name": "guide.immersive_smithing.epic_knights.title",
+  "icon": "minecraft:iron_chestplate",
+  "category": "immersive_smithing:materials",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.epic_knights.0.text",
+      "title": "book.immersive_smithing.materials.epic_knights.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.epic_knights.1.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.epic_knights.2.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.epic_knights.3.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "epic_knights_upgrades",
+      "entry": "immersive_smithing:materials/epic_knights",
+      "text": "book.immersive_smithing.materials.epic_knights.4.text"
+    }
+  ]
+}

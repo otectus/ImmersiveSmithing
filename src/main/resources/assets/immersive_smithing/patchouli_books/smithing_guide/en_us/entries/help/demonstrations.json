@@ -1,0 +1,169 @@
+{
+  "name": "book.immersive_smithing.entry.demonstrations",
+  "icon": "minecraft:ender_eye",
+  "category": "immersive_smithing:help",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.help.demonstrations.0.text",
+      "title": "book.immersive_smithing.help.demonstrations.0.title"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "first_workshop",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "first_sword",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "forge_targets",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "fuel_and_ignition",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "materials_and_units",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "plan_commit_cancel",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "even_heat",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "overheat_and_scale",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "draw_and_transport",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "anvil_basics",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "turn_and_reheat",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "marks_and_recovery",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "quench",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "quench_interruptions",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "fitting",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "grindstone",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "quality_and_mark",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "recycle_and_cast",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "tool_tiers",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "work_views_and_controls",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "shared_workshop",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "interrupted_work",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "automation_boundaries",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "recipe_routes",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "netherite",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "epic_knights_upgrades",
+      "entry": "immersive_smithing:help/demonstrations",
+      "text": ""
+    }
+  ]
+}

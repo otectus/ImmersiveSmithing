@@ -21,7 +21,7 @@ public final class WorkClient {
         var be = mc.level.getBlockEntity(pos);
         if (SmithingActionService.stationOf(be) == null) return -1;
         int seq = ++sequence;
-        ModNetwork.CHANNEL.sendToServer(new WorkActionPacket(pos, SmithingActionService.instanceOf(be), action, seq, target,
+        ModNetwork.toServer(new WorkActionPacket(pos, SmithingActionService.instanceOf(be), action, seq, target,
                 Float.isFinite(u) ? u : 0F, Float.isFinite(v) ? v : 0F, flags));
         return seq;
     }

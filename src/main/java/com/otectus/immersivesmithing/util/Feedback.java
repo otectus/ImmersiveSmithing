@@ -34,6 +34,11 @@ public final class Feedback {
         player.playNotifySound(ModSounds.ACTION_FAIL.get(), SoundSource.BLOCKS, 0.5F, 1.0F);
     }
 
+    /** A failure notice without the failure sound: why a work view ended (damage, moving away, the station gone). */
+    public static void warn(Player player, Component message) {
+        send(player, message, true);
+    }
+
     private static void send(Player player, Component message, boolean failure) {
         if (player instanceof ServerPlayer sp && !(sp instanceof FakePlayer) && sp.connection != null) {
             ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new StationNoticePacket(message, failure));

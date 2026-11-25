@@ -1,0 +1,61 @@
+{
+  "name": "guide.immersive_smithing.work_views.title",
+  "icon": "minecraft:spyglass",
+  "category": "immersive_smithing:help",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.help.work_views.0.text",
+      "title": "book.immersive_smithing.help.work_views.0.title",
+      "anchor": "views"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.help.work_views.1.text",
+      "title": "book.immersive_smithing.help.work_views.1.title"
+    },
+    {
+      "type": "immersive_smithing:controls_card",
+      "view": "work",
+      "title": "book.immersive_smithing.help.work_views.2.title"
+    },
+    {
+      "type": "immersive_smithing:controls_card",
+      "view": "work_more",
+      "title": "book.immersive_smithing.help.work_views.3.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.help.work_views.4.text",
+      "title": "book.immersive_smithing.help.work_views.4.title"
+    },
+    {
+      "type": "immersive_smithing:controls_card",
+      "view": "world",
+      "title": "book.immersive_smithing.help.work_views.5.title"
+    },
+    {
+      "type": "immersive_smithing:controls_card",
+      "view": "world_more",
+      "title": "book.immersive_smithing.help.work_views.6.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.help.work_views.7.text",
+      "title": "book.immersive_smithing.help.work_views.7.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.help.work_views.8.text",
+      "title": "book.immersive_smithing.help.work_views.8.title",
+      "anchor": "help"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "work_views_and_controls",
+      "entry": "immersive_smithing:help/work_views",
+      "text": "book.immersive_smithing.help.work_views.9.text"
+    }
+  ]
+}

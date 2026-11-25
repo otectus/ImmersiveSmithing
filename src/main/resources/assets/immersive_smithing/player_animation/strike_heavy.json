@@ -1,0 +1,143 @@
+{
+  "version": 3,
+  "name": "strike_heavy",
+  "description": "Immersive Smithing: strike heavy",
+  "author": "Immersive Smithing",
+  "contact": 6,
+  "emote": {
+    "beginTick": 0,
+    "endTick": 12,
+    "stopTick": 15,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "linear",
+        "torso": {
+          "pitch": 8
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "rightArm": {
+          "pitch": -72,
+          "yaw": 2,
+          "roll": 6
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "leftArm": {
+          "pitch": -52,
+          "yaw": 18,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 3,
+        "easing": "easeOutQuad",
+        "torso": {
+          "pitch": -4
+        }
+      },
+      {
+        "tick": 3,
+        "easing": "easeOutQuad",
+        "rightArm": {
+          "pitch": -152,
+          "yaw": 2,
+          "roll": 12
+        }
+      },
+      {
+        "tick": 3,
+        "easing": "easeOutQuad",
+        "leftArm": {
+          "pitch": -48,
+          "yaw": 18,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeInCubic",
+        "torso": {
+          "pitch": 17
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeInCubic",
+        "rightArm": {
+          "pitch": -34,
+          "yaw": 2,
+          "roll": 4
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeInCubic",
+        "leftArm": {
+          "pitch": -54,
+          "yaw": 18,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 7,
+        "easing": "easeOutQuad",
+        "torso": {
+          "pitch": 15
+        }
+      },
+      {
+        "tick": 7,
+        "easing": "easeOutQuad",
+        "rightArm": {
+          "pitch": -40,
+          "yaw": 2,
+          "roll": 4
+        }
+      },
+      {
+        "tick": 7,
+        "easing": "easeOutQuad",
+        "leftArm": {
+          "pitch": -52,
+          "yaw": 18,
+          "roll": -4
+        }
+      },
+      {
+        "tick": 12,
+        "easing": "easeInOutSine",
+        "torso": {
+          "pitch": 8
+        }
+      },
+      {
+        "tick": 12,
+        "easing": "easeInOutSine",
+        "rightArm": {
+          "pitch": -72,
+          "yaw": 2,
+          "roll": 6
+        }
+      },
+      {
+        "tick": 12,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -52,
+          "yaw": 18,
+          "roll": -4
+        }
+      }
+    ]
+  }
+}

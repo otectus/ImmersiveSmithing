@@ -1,10 +1,13 @@
 package com.otectus.immersivesmithing.client.work;
 
+import com.otectus.immersivesmithing.client.guide.GuideNavigator;
+import com.otectus.immersivesmithing.client.guide.HelpTopics;
 import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.client.StationNotices;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.config.ClientConfig;
 import com.otectus.immersivesmithing.item.SmithingHammerItem;
 import com.otectus.immersivesmithing.item.SmithingTongsItem;
@@ -34,8 +37,9 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Station input without a work view. A physical input is resolved exactly once, before anything else happens: either it
  * becomes one station intent (and vanilla's attack or use is cancelled, so a hammer blow never also breaks the anvil or
- * hits a bystander), or it is left entirely to vanilla block use, which reaches the same server actions. In Cinematic and
- * Shoulder modes, using a station where hands-on work waits asks for the focused view instead.
+ * hits a bystander), or it is left entirely to vanilla block use, which reaches the same server actions. In Cinematic mode,
+ * using a station where hands-on work waits opens its work view instead: the use goes on to Diegesis, which opens the
+ * station ({@link StationFocus}).
  */
 public final class WorldViewInput {
 
@@ -43,11 +47,6 @@ public final class WorldViewInput {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) return;
-        if (FocusController.active()) {
-            event.setCanceled(true);
-            event.setSwingHand(false);
-            return;
-        }
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
         BlockPos pos = hit.getBlockPos();
         BlockEntity be = mc.level.getBlockEntity(pos);
@@ -73,10 +72,10 @@ public final class WorldViewInput {
             return;
         }
         if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
-        if (FocusController.mode() != ClientConfig.CameraMode.WORLD && focusWanted(player, be, local)) {
-            event.setCanceled(true);
+        if (ClientConfig.get(ClientConfig.CAMERA_MODE) != ClientConfig.CameraMode.WORLD && focusWanted(player, be, local)) {
+            // Not cancelled: the use goes on to Diegesis, whose open condition expects this station now.
+            StationFocus.expect(pos);
             event.setSwingHand(false);
-            FocusController.request(pos);
             return;
         }
         if (be instanceof SmithsGrindstoneBlockEntity stone && !stone.piece().isEmpty() && player.getMainHandItem().isEmpty() && !player.isShiftKeyDown()) {
@@ -149,19 +148,21 @@ public final class WorldViewInput {
         BlockPos looked = mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
         BlockEntity be = looked != null ? mc.level.getBlockEntity(looked) : null;
         while (WorkKeys.CAMERA.consumeClick()) {
-            ClientConfig.CameraMode next = ClientConfig.CameraMode.values()[(FocusController.mode().ordinal() + 1) % ClientConfig.CameraMode.values().length];
+            ClientConfig.CameraMode mode = ClientConfig.get(ClientConfig.CAMERA_MODE);
+            ClientConfig.CameraMode next = ClientConfig.CameraMode.values()[(mode.ordinal() + 1) % ClientConfig.CameraMode.values().length];
             ClientConfig.CAMERA_MODE.set(next);
             ClientConfig.SPEC.save();
             StationNotices.show(Component.translatable("message.immersive_smithing.camera_mode", Component.translatable("camera.immersive_smithing." + next.name().toLowerCase(java.util.Locale.ROOT))), false);
         }
         while (WorkKeys.FOCUS.consumeClick()) {
-            if (be == null || SmithingActionService.stationOf(be) == null) continue;
-            if (FocusController.mode() == ClientConfig.CameraMode.WORLD) {
+            if (be == null || SmithingActionService.stationOf(be) == null || !(mc.hitResult instanceof BlockHitResult hit)) continue;
+            if (ClientConfig.get(ClientConfig.CAMERA_MODE) == ClientConfig.CameraMode.WORLD) {
                 StationNotices.show(Component.translatable("message.immersive_smithing.world_view_selected", WorkKeys.name(WorkKeys.CAMERA)), false);
             } else {
-                FocusController.request(looked);
+                StationFocus.request(hit);
             }
         }
+        while (WorkKeys.HELP.consumeClick()) help(mc, player, looked, be);
         while (WorkKeys.FLIP.consumeClick()) {
             if (be instanceof SmithsAnvilBlockEntity anvil && anvil.workpiece() != null) WorkClient.send(looked, WorkAction.FLIP);
         }
@@ -175,6 +176,28 @@ public final class WorldViewInput {
                 WorkClient.send(looked, WorkAction.GRIND_ASPECT, stone.efficacy() ? 0 : 1, 0F, 0F, 0);
             }
         }
+    }
+
+    /**
+     * The help key in the World view: at a station, the page for the refusal on screen, the part aimed at or the station
+     * (held: its demonstration); elsewhere, only a refusal still on screen is explained. An edge held to the wheel comes
+     * off first, through the ordinary intent.
+     */
+    private static void help(Minecraft mc, LocalPlayer player, @Nullable BlockPos looked, @Nullable BlockEntity be) {
+        WorkLeases.Station kind = SmithingActionService.stationOf(be);
+        String failure = StationNotices.recentFailureKey();
+        if (kind == null || looked == null) {
+            HelpTopics.Topic topic = HelpTopics.forFailure(failure);
+            if (topic != null) GuideNavigator.help(topic, () -> {}, GuideNavigator.HelpMode.KEY, null);
+            return;
+        }
+        WorkTargets.Target target = WorkTargets.pick(mc.level, looked, kind, player.getEyePosition(), player.getViewVector(1F));
+        HelpTopics.Topic topic = HelpTopics.forStation(kind, be, target != null ? target.kind() : null, failure);
+        GuideNavigator.help(topic, () -> {
+            if (be instanceof SmithsGrindstoneBlockEntity stone && !stone.piece().isEmpty() && mc.options.keyUse.isDown()) {
+                WorkClient.send(looked, WorkAction.GRIND_STOP);
+            }
+        }, GuideNavigator.HelpMode.KEY, looked);
     }
 
     /** The station under the crosshair, for the World-view status readout. */

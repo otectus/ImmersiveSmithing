@@ -1,0 +1,36 @@
+{
+  "name": "guide.immersive_smithing.smiths_grindstone.title",
+  "icon": "immersive_smithing:smiths_grindstone",
+  "category": "immersive_smithing:finished",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.smiths_grindstone.0.text",
+      "title": "book.immersive_smithing.finished.smiths_grindstone.0.title",
+      "anchor": "rest"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.smiths_grindstone.1.text",
+      "title": "book.immersive_smithing.finished.smiths_grindstone.1.title",
+      "anchor": "wheel"
+    },
+    {
+      "type": "immersive_smithing:quality_card",
+      "aspect": "refinement"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.finished.smiths_grindstone.3.text",
+      "title": "book.immersive_smithing.finished.smiths_grindstone.3.title",
+      "anchor": "take"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "grindstone",
+      "entry": "immersive_smithing:finished/smiths_grindstone",
+      "text": "book.immersive_smithing.finished.smiths_grindstone.4.text"
+    }
+  ]
+}

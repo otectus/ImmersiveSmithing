@@ -1,0 +1,30 @@
+{
+  "name": "guide.immersive_smithing.tool_tiers.title",
+  "icon": "immersive_smithing:diamond_smithing_hammer",
+  "category": "immersive_smithing:first_workshop",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.first_workshop.tool_tiers.0.text",
+      "title": "book.immersive_smithing.first_workshop.tool_tiers.0.title",
+      "anchor": "tiers"
+    },
+    {
+      "type": "immersive_smithing:live_facts",
+      "topic": "tools",
+      "title": "book.immersive_smithing.first_workshop.tool_tiers.1.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.first_workshop.tool_tiers.2.text",
+      "title": "book.immersive_smithing.first_workshop.tool_tiers.2.title"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "tool_tiers",
+      "entry": "immersive_smithing:first_workshop/tool_tiers",
+      "text": "book.immersive_smithing.first_workshop.tool_tiers.3.text"
+    }
+  ]
+}

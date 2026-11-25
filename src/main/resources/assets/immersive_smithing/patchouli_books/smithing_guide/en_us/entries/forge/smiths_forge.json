@@ -1,0 +1,43 @@
+{
+  "name": "guide.immersive_smithing.smiths_forge.title",
+  "icon": "immersive_smithing:smiths_forge",
+  "category": "immersive_smithing:forge",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.forge.smiths_forge.0.text",
+      "title": "book.immersive_smithing.forge.smiths_forge.0.title",
+      "anchor": "load"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.forge.smiths_forge.1.text",
+      "title": "book.immersive_smithing.forge.smiths_forge.1.title",
+      "anchor": "parts"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.forge.smiths_forge.2.text",
+      "title": "book.immersive_smithing.forge.smiths_forge.2.title",
+      "anchor": "banked"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.forge.smiths_forge.3.text",
+      "title": "book.immersive_smithing.forge.smiths_forge.3.title",
+      "anchor": "breaking"
+    },
+    {
+      "type": "immersive_smithing:live_facts",
+      "topic": "forge",
+      "title": "book.immersive_smithing.forge.smiths_forge.4.title"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "forge_targets",
+      "entry": "immersive_smithing:forge/smiths_forge",
+      "text": "book.immersive_smithing.forge.smiths_forge.5.text"
+    }
+  ]
+}

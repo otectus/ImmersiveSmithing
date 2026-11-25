@@ -4,7 +4,6 @@ import com.google.gson.GsonBuilder;
 import com.otectus.immersivesmithing.block.SmithsForgeBlock;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
-import com.otectus.immersivesmithing.client.screen.GuideScreen;
 import com.otectus.immersivesmithing.config.ClientConfig;
 import com.otectus.immersivesmithing.item.SmithingTier;
 import com.otectus.immersivesmithing.quality.QualityData;
@@ -157,7 +156,7 @@ final class ShowcaseCapture {
                 }
             }
             case 13 -> {
-                if (age > 3300) { mc.setScreen(new GuideScreen(1)); advance(14, "guide"); }
+                if (age > 3300) { com.otectus.immersivesmithing.client.guide.GuideNavigator.openChapter(1); advance(14, "guide"); }
             }
             case 14 -> {
                 if (age > 4200) {

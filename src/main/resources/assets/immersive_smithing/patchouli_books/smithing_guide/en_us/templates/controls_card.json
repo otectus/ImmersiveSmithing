@@ -1,0 +1,17 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "com.otectus.immersivesmithing.client.guide.ControlsCard",
+      "x": 0,
+      "y": 14,
+      "view": "#view"
+    },
+    {
+      "type": "patchouli:header",
+      "text": "#title",
+      "x": -1,
+      "y": 0
+    }
+  ]
+}

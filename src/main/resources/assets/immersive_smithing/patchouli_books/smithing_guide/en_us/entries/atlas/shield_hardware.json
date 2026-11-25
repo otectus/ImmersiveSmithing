@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.shield_hardware",
+  "icon": "minecraft:shield",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:shield_hardware"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:shield_hardware"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.shield_hardware.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_shield_hardware",
+      "entry": "immersive_smithing:atlas/shield_hardware",
+      "text": ""
+    }
+  ]
+}

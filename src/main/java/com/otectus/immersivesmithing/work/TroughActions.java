@@ -111,7 +111,7 @@ public final class TroughActions {
         }
         WorkpieceCodec.clearHeld(tongs);
         ServerLevel level = player.serverLevel();
-        WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LOWER, player, 0, StationLayout.TROUGH_CENTER, 1F, 0);
+        WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LOWER, player, hand, 0, StationLayout.TROUGH_CENTER, 1F, 0, piece.id());
         Feedback.info(player, "lowering");
     }
 
@@ -140,7 +140,7 @@ public final class TroughActions {
         ProcessState p = piece.process();
         if (!wasImmersed || !QuenchRules.done(p, duration)) {
             WorkpieceCodec.setHeld(tongs, piece);
-            WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LIFT, player, 0, StationLayout.TROUGH_CENTER, 0F, 0);
+            WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LIFT, player, hand, 0, StationLayout.TROUGH_CENTER, 0F, 0, piece.id());
             Feedback.info(player, wasImmersed ? "lifted_early" : "lowering_cancelled");
             return;
         }
@@ -156,7 +156,7 @@ public final class TroughActions {
         level.playSound(null, trough.getBlockPos(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4F, 1.4F);
         if (next.needsFitting()) {
             WorkpieceCodec.setHeld(tongs, cooled);
-            WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LIFT, player, 0, StationLayout.TROUGH_CENTER, 1F, 0);
+            WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LIFT, player, hand, 0, StationLayout.TROUGH_CENTER, 1F, 0, piece.id());
             Feedback.info(player, "quenched_fit_next", cooled.target().getHoverName());
             return;
         }
@@ -170,8 +170,8 @@ public final class TroughActions {
         InteractionHand used = hand;
         tongs.hurtAndBreak(1, player, pl -> pl.broadcastBreakEvent(used));
         QualityData quality = QualityData.get(finished).orElse(null);
-        WorkEvents.send(level, trough.getBlockPos(), WorkEvents.COMPLETE, player, 0, StationLayout.TROUGH_CENTER, 1F,
-                quality != null ? quality.quality().ordinal() : 0);
+        WorkEvents.send(level, trough.getBlockPos(), WorkEvents.COMPLETE, player, hand, 0, StationLayout.TROUGH_CENTER, 1F,
+                quality != null ? quality.quality().ordinal() : 0, piece.id());
         Feedback.info(player, "quenched", quality != null ? quality.quality().displayName() : Component.empty());
         if (ServerConfig.get(ServerConfig.OPEN_SIGNING_AFTER_QUENCH)) {
             int slot = player.getInventory().findSlotMatchingItem(finished);

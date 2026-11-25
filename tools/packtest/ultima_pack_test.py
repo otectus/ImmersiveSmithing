@@ -10,6 +10,11 @@ stops presenting (for example stuck on Forge's early loading screen) is detected
 reaching the title screen. The immersive_smithing_packtest agent (build/libs/*-packtest.jar) then creates a flat world,
 checks the smithing data, takes framebuffer screenshots and quits.
 
+Required dependencies the pack lacks (Diegesis; Patchouli or GeckoLib if a pack lacks them) are added to the copy from
+the pinned production jars Gradle downloaded (versions from gradle.properties), so the copy can load the mod. Ponder and
+playerAnimator are optional and never added: the run uses whatever the pack has. The real instance is never changed.
+--extra-mods adds more jars (for example Create, to bring Ponder and play the demonstrations).
+
 Usage:
   python3 tools/packtest/ultima_pack_test.py [--label NAME] [--without-mod] [--mod-jar PATH]
          [--early-window-control true|false] [--no-world] [--expect spartan,shields,upgrades] [--timeout 900]
@@ -36,6 +41,38 @@ COPY_SKIP = {'mods', 'saves', 'logs', 'crash-reports', 'screenshots', 'downloads
 MOJANG_RED = (239, 50, 61)
 # Installed builds of this mod are left out of the copy; otes- names are builds from before the rename.
 OWN_JAR_PREFIXES = ('immersive-smithing', 'immersive_smithing', 'otes-smithing', 'otes_smithing')
+GRADLE_FILES = pathlib.Path.home() / '.gradle' / 'caches' / 'modules-2' / 'files-2.1'
+
+
+def gradle_property(name):
+    for line in (ROOT / 'gradle.properties').read_text().splitlines():
+        if line.startswith(name + '='):
+            return line.split('=', 1)[1].strip()
+    raise SystemExit(f'gradle.properties has no {name}')
+
+
+# The mod's required dependencies: (name fragments that identify a jar already in a pack, Gradle cache path, file name).
+# A pack without one gets the pinned production jar Gradle downloaded (versions from gradle.properties).
+REQUIRED = [
+    (('diegesis',), 'maven.modrinth/diegesis-api/{v}', 'diegesis-api-{v}.jar', 'diegesis_modrinth_id'),
+    (('patchouli',), 'vazkii.patchouli/Patchouli/{v}', 'Patchouli-{v}.jar', 'patchouli_version'),
+    (('geckolib',), 'software.bernie.geckolib/geckolib-forge-1.20.1/{v}', 'geckolib-forge-1.20.1-{v}.jar', 'geckolib_version'),
+]
+
+
+def required_jars():
+    """The mod's required dependencies the pack does not have: the pinned production jars Gradle downloaded."""
+    present = [jar.name.lower() for jar in (PACK / 'mods').iterdir() if jar.name.endswith('.jar')]
+    jars = []
+    for fragments, folder, name, prop in REQUIRED:
+        if any(f in jar for jar in present for f in fragments):
+            continue
+        version = gradle_property(prop)
+        found = sorted((GRADLE_FILES / folder.format(v=version)).glob('*/' + name.format(v=version)))
+        if not found:
+            raise SystemExit(f'{name.format(v=version)} is required but neither the pack nor the Gradle cache has it; build first')
+        jars.append(found[0])
+    return jars
 
 
 def allowed(rules):
@@ -194,7 +231,7 @@ def main():
     libs = ROOT / 'build' / 'libs'
     mod_jar = agent_jar = None
     if not args.without_mod:
-        mod_jar = args.mod_jar or max((p for p in libs.glob('immersive-smithing-*.jar') if not p.stem.endswith('-packtest')),
+        mod_jar = args.mod_jar or max((p for p in libs.glob('immersive-smithing-*.jar') if not p.stem.endswith(('-packtest', '-slim'))),
                                       key=lambda p: p.stat().st_mtime)
         agent_jar = max(libs.glob('immersive-smithing-*-packtest.jar'), key=lambda p: p.stat().st_mtime)
     work = ROOT / 'build' / 'packtest' / args.label
@@ -202,6 +239,9 @@ def main():
         raise SystemExit(f'Refusing to reuse {work}')
     work.mkdir(parents=True)
     linked = build_instance(work, mod_jar, agent_jar, args.early_window_control)
+    if mod_jar:
+        given = {extra.name.lower() for extra in args.extra_mods}
+        args.extra_mods += [jar for jar in required_jars() if jar.name.lower() not in given]
     for extra in args.extra_mods:
         destination = work / 'mods' / extra.name
         if destination.exists():

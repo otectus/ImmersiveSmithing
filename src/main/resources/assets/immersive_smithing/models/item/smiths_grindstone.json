@@ -6,7 +6,7 @@
       "parent": "immersive_smithing:block/smiths_grindstone"
     },
     "moving_part": {
-      "parent": "immersive_smithing:block/grindstone_wheel"
+      "parent": "immersive_smithing:block/grindstone_wheel_icon"
     }
   },
   "display": {

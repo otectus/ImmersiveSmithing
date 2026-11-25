@@ -2,9 +2,9 @@ package com.otectus.immersivesmithing.client.work;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.config.ClientConfig;
 import com.otectus.immersivesmithing.item.SmithingHammerItem;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The focused smith's own hammer, drawn at the anvil where the work is (the first-person hand is hidden while focused,
- * so there is exactly one hammer on screen). A blow is predicted at once: lift, a fast downswing, then it rests on the
+ * The focused smith's own hammer, drawn at the anvil where the work is (in the work view Diegesis hides the first-person
+ * hand and the scene hides the smith's own body, so there is exactly one hammer on screen). A blow is predicted at once: lift, a fast downswing, then it rests on the
  * metal until the server accepts or refuses the blow; only then does the material change, the sound play and the
  * hammer rebound. Observers do not see this tool; they see the smith's own arm swing and the accepted impact.
  */
@@ -28,26 +28,28 @@ public final class SceneTools {
     @Nullable
     private static BlockPos strikePos;
     private static int strikeSeq = -1;
-    private static long strikeStart;
+    /** Presentation milliseconds ({@link WorkEffects#nowMillis()}): paused with the game, never the wall clock. */
+    private static double strikeStart;
     private static Vec3 strikePoint = Vec3.ZERO;
-    private static long resolvedAt = -1;
+    private static double resolvedAt = -1;
     private static boolean heavy;
 
     public static void strike(BlockPos pos, int seq, Vec3 world, boolean heavyBlow) {
         strikePos = pos.immutable();
         strikeSeq = seq;
-        strikeStart = Util.getMillis();
+        strikeStart = WorkEffects.nowMillis();
         strikePoint = world;
         resolvedAt = -1;
         heavy = heavyBlow;
         LocalPlayer player = Minecraft.getInstance().player;
-        // The arm swing is broadcast by vanilla, so other players see the blow from the smith's body.
+        // The arm swing is broadcast by vanilla: observers whose body animations are off still see the blow; where
+        // Smithing's body layer plays the accepted strike clip, that clip owns the arm and the swing does not show.
         if (player != null) player.swing(player.getMainHandItem().getItem() instanceof SmithingHammerItem ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
     }
 
     /** The server answered this blow (accepted or not): rebound now. */
     public static void resolve(int seq) {
-        if (seq == strikeSeq && resolvedAt < 0) resolvedAt = Util.getMillis();
+        if (seq == strikeSeq && resolvedAt < 0) resolvedAt = WorkEffects.nowMillis();
     }
 
     public static boolean pending(int seq) {
@@ -55,8 +57,8 @@ public final class SceneTools {
     }
 
     /** Accepted impact effects wait for the predicted head to reach the metal, even on a fast local server. */
-    public static long millisUntilImpact(int seq) {
-        return seq == strikeSeq ? Math.max(0, strikeStart + WIND_UP + DOWN - Util.getMillis()) : 0;
+    public static double millisUntilImpact(int seq) {
+        return seq == strikeSeq ? Math.max(0, strikeStart + WIND_UP + DOWN - WorkEffects.nowMillis()) : 0;
     }
 
     /**
@@ -66,26 +68,28 @@ public final class SceneTools {
     public static void renderHammer(PoseStack pose, MultiBufferSource buffers, BlockPos pos, int light) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || !FocusController.focusedOn(pos)) return;
+        if (player == null || !StationFocus.focusedOn(pos)) return;
         ItemStack hammer = hammer(player);
         if (hammer.isEmpty()) return;
-        WorkFocusScreen screen = WorkFocusScreen.showing();
-        WorkTargets.Target target = screen != null ? screen.hoveredTarget() : null;
-        long now = Util.getMillis();
+        WorkTargets.Target target = StationFocus.target(pos);
+        double now = WorkEffects.nowMillis();
         Vec3 point;
         float swing; // 0 = resting above the work, 1 = head on the metal, negative = lifted back
         boolean striking = strikePos != null && strikePos.equals(pos) && now - strikeStart < WIND_UP + DOWN + HOLD_MAX + REBOUND;
         boolean reduced = ClientConfig.get(ClientConfig.REDUCED_MOTION);
         if (striking) {
             point = strikePoint;
-            long t = now - strikeStart;
-            if (t < WIND_UP) swing = -smooth(t / (float) WIND_UP) * (heavy ? 0.6F : 0.4F);
-            else if (t < WIND_UP + DOWN) swing = -(heavy ? 0.6F : 0.4F) + (1F + (heavy ? 0.6F : 0.4F)) * smooth((t - WIND_UP) / (float) DOWN);
-            else if (resolvedAt < 0 && t < WIND_UP + DOWN + HOLD_MAX) swing = 1F;
+            double t = now - strikeStart;
+            // The authored swing curve (GeckoLib clip smithing_hammer/strike_*): wind-up and downstroke up to contact, a
+            // hold on the metal until the server answers, then the rebound from contact. Same timing as 1.3.0's blow.
+            double clipTick;
+            if (t < WIND_UP + DOWN) clipTick = t / 50.0;
+            else if (resolvedAt < 0 && t < WIND_UP + DOWN + HOLD_MAX) clipTick = CONTACT_TICK;
             else {
-                long since = resolvedAt < 0 ? t - WIND_UP - DOWN - HOLD_MAX : now - Math.max(resolvedAt, strikeStart + WIND_UP + DOWN);
-                swing = 1F - smooth(Math.min(1F, since / (float) REBOUND));
+                double since = resolvedAt < 0 ? t - WIND_UP - DOWN - HOLD_MAX : now - Math.max(resolvedAt, strikeStart + WIND_UP + DOWN);
+                clipTick = CONTACT_TICK + since / 50.0;
             }
+            swing = swingAt(clipTick, t, since(t, now));
             if (reduced) swing = Math.max(0F, swing);
         } else {
             if (target == null || target.kind() != WorkTargets.Kind.OPERATION) return;
@@ -119,6 +123,30 @@ public final class SceneTools {
         pose.popPose();
     }
 
+    /** The contact frame of the hammer clips, in ticks (110 ms wind-up + 70 ms downstroke). */
+    private static final double CONTACT_TICK = (WIND_UP + DOWN) / 50.0;
+    private static final net.minecraft.resources.ResourceLocation HAMMER_CLIPS =
+            com.otectus.immersivesmithing.client.presentation.geo.SmithingToolModel.HAMMER_ANIMATIONS;
+
+    private static double since(double t, double now) {
+        return resolvedAt < 0 ? t - WIND_UP - DOWN - HOLD_MAX : now - Math.max(resolvedAt, strikeStart + WIND_UP + DOWN);
+    }
+
+    /**
+     * The swing (0 ready beside the work, 1 head on the metal, negative lifted back) at a time on the authored clip; the
+     * root's X rotation in degrees / 90. Without the clip (a broken resource pack) the 1.3.0 curve is used.
+     */
+    private static float swingAt(double clipTick, double t, double since) {
+        double[] rotation = com.otectus.immersivesmithing.client.presentation.geo.GeoClip.sample(HAMMER_CLIPS,
+                heavy ? "strike_heavy" : "strike_light", "root", "rotation", clipTick);
+        if (rotation != null) return (float) (Math.toDegrees(rotation[0]) / 90.0);
+        float lift = heavy ? 0.6F : 0.4F;
+        if (t < WIND_UP) return -smooth((float) (t / WIND_UP)) * lift;
+        if (t < WIND_UP + DOWN) return -lift + (1F + lift) * smooth((float) ((t - WIND_UP) / DOWN));
+        if (resolvedAt < 0 && t < WIND_UP + DOWN + HOLD_MAX) return 1F;
+        return 1F - smooth((float) Math.min(1.0, since / REBOUND));
+    }
+
     private static ItemStack hammer(LocalPlayer player) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
@@ -127,9 +155,16 @@ public final class SceneTools {
         return ItemStack.EMPTY;
     }
 
-    /** The bare tongs' jaws meet the supplied point. Loading is represented by the station's real piece, never by
-     * the inventory overlay as well. Use the smith's material tier when it is available. */
+    /**
+     * The smith's tongs as a station rig: the 3D tongs of the smith's tier, jaws closed on the work at {@code x, y, z}.
+     * The piece itself is the station's real one, drawn by the station; the tongs carry no copy of it.
+     */
     public static void renderTongs(PoseStack pose, MultiBufferSource buffers, double x, double y, double z, int light) {
+        renderTongs(pose, buffers, x, y, z, light, 1.5F);
+    }
+
+    /** As {@link #renderTongs(PoseStack, MultiBufferSource, double, double, double, int)}, with the jaws' opening per lever. */
+    public static void renderTongs(PoseStack pose, MultiBufferSource buffers, double x, double y, double z, int light, float opening) {
         Minecraft mc = Minecraft.getInstance();
         ItemStack tool = new ItemStack(com.otectus.immersivesmithing.registry.ModItems.tongs(com.otectus.immersivesmithing.item.SmithingTier.IRON));
         if (mc.player != null) {
@@ -149,7 +184,9 @@ public final class SceneTools {
         pose.mulPose(Axis.ZP.rotationDegrees(45F));
         pose.scale(0.4F, 0.4F, 0.4F);
         pose.translate(-3.5 / 16F, -3.5 / 16F, 0);
-        mc.getItemRenderer().renderStatic(tool, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0);
+        ItemStack drawn = tool;
+        com.otectus.immersivesmithing.client.presentation.geo.ToolRenderContext.withRig(opening, () ->
+                mc.getItemRenderer().renderStatic(drawn, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers, mc.level, 0));
         pose.popPose();
     }
 

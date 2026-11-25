@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "name": "ready_forge",
+  "description": "Immersive Smithing: ready forge",
+  "author": "Immersive Smithing",
+  "contact": 0,
+  "emote": {
+    "beginTick": 0,
+    "endTick": 40,
+    "stopTick": 40,
+    "isLoop": true,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "linear",
+        "torso": {
+          "pitch": 8
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "rightArm": {
+          "pitch": -47,
+          "yaw": 8,
+          "roll": 4
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "leftArm": {
+          "pitch": -22,
+          "yaw": -6,
+          "roll": -6
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "easeInOutSine",
+        "torso": {
+          "pitch": 9
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "easeInOutSine",
+        "rightArm": {
+          "pitch": -47,
+          "yaw": 8,
+          "roll": 4
+        }
+      },
+      {
+        "tick": 20,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -22,
+          "yaw": -6,
+          "roll": -6
+        }
+      },
+      {
+        "tick": 40,
+        "easing": "easeInOutSine",
+        "torso": {
+          "pitch": 8
+        }
+      },
+      {
+        "tick": 40,
+        "easing": "easeInOutSine",
+        "rightArm": {
+          "pitch": -47,
+          "yaw": 8,
+          "roll": 4
+        }
+      },
+      {
+        "tick": 40,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -22,
+          "yaw": -6,
+          "roll": -6
+        }
+      }
+    ]
+  }
+}

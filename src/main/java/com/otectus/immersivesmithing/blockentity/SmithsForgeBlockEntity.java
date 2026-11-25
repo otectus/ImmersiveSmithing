@@ -57,7 +57,7 @@ import java.util.UUID;
  * committed {@link ForgeJob} (reserved metal, escrowed components and the billet on the tray) and the piece on the reheat
  * rest. Conservation: {@code moltenUnits} always includes the job's reserved units until the billet is drawn.
  */
-public class SmithsForgeBlockEntity extends BlockEntity {
+public class SmithsForgeBlockEntity extends BlockEntity implements software.bernie.geckolib.animatable.GeoBlockEntity {
     public static final ItemStack LAVA_HEAT_SOURCE = new ItemStack(Items.LAVA_BUCKET);
     private static final int SYNC_INTERVAL = 20;
 
@@ -959,5 +959,31 @@ public class SmithsForgeBlockEntity extends BlockEntity {
             if (!metal) return isFuel(stack) && !stack.is(Items.LAVA_BUCKET);
             return MaterialResolver.resolve(stack).isPresent() && ImmersiveSmithingAPI.meltVeto(stack).isEmpty();
         }
+    }
+
+    // ---------------------------------------------------------------- GeckoLib (presentation only)
+
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache geoCache =
+            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+
+    /**
+     * One idle controller: the {@code client.presentation.geo} rig sets the assembly's bones itself, every frame, from this
+     * block entity's synchronised state ({@code GeoClip}), so nothing here is ever triggered and nothing is saved.
+     */
+    @Override
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "presentation", 0,
+                state -> software.bernie.geckolib.core.object.PlayState.STOP));
+    }
+
+    @Override
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    /** The station's own clock: paused with the game, and advanced by a tutorial's scene in a demonstration level. */
+    @Override
+    public double getTick(Object blockEntity) {
+        return clock;
     }
 }

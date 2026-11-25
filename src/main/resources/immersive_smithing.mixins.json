@@ -28,7 +28,7 @@
   ],
   "client": [
     "client.HumanoidModelMixin",
-    "client.CameraMixin"
+    "client.ItemInHandLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

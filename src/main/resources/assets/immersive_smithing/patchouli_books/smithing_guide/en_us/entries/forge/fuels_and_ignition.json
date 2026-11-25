@@ -1,0 +1,44 @@
+{
+  "name": "guide.immersive_smithing.fuels_and_ignition.title",
+  "icon": "minecraft:flint_and_steel",
+  "category": "immersive_smithing:forge",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.forge.fuels_and_ignition.0.text",
+      "title": "book.immersive_smithing.forge.fuels_and_ignition.0.title",
+      "anchor": "fuel"
+    },
+    {
+      "type": "immersive_smithing:tag_strip",
+      "tag": "immersive_smithing:forge_fuels",
+      "label": "book.immersive_smithing.tag.fuels",
+      "text": "book.immersive_smithing.forge.fuels_and_ignition.1.text"
+    },
+    {
+      "type": "immersive_smithing:tag_strip",
+      "tag": "immersive_smithing:forge_igniters",
+      "label": "book.immersive_smithing.tag.igniters",
+      "text": "book.immersive_smithing.forge.fuels_and_ignition.2.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.forge.fuels_and_ignition.3.text",
+      "title": "book.immersive_smithing.forge.fuels_and_ignition.3.title",
+      "anchor": "lava"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.forge.fuels_and_ignition.4.text",
+      "title": "book.immersive_smithing.forge.fuels_and_ignition.4.title",
+      "anchor": "recover"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "fuel_and_ignition",
+      "entry": "immersive_smithing:forge/fuels_and_ignition",
+      "text": "book.immersive_smithing.forge.fuels_and_ignition.5.text"
+    }
+  ]
+}

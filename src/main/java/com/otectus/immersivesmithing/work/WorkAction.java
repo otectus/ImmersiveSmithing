@@ -1,15 +1,12 @@
 package com.otectus.immersivesmithing.work;
 
 /**
- * Every intent a client may report for station work. The same actions come from the focused scene and from World view;
+ * Every intent a client may report for station work. The same actions come from the focused work view and from World view;
  * the server re-validates each against the station, the piece, the tool and the smith. None of them carries an item, a
- * score, a temperature or a result.
+ * score, a temperature or a result. Opening and leaving the focused view are Diegesis's own messages; the lease follows them
+ * ({@code work.station.SmithingStationLogic}). The ids are the ordinals: a change here is a protocol change.
  */
 public enum WorkAction {
-    /** Ask to work at the station in a focused view (a control lease). */
-    FOCUS,
-    /** Leave the focused view; the work itself stays where it is. */
-    RELEASE,
     /** One stroke of the forge's bellows. */
     PUMP,
     /** Move the billet along the tray; target = position, or -1 for the next one. */

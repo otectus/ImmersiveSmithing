@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "name": "grind_exit_reduced",
+  "description": "Immersive Smithing: grind exit (reduced motion)",
+  "author": "Immersive Smithing",
+  "contact": 0,
+  "emote": {
+    "beginTick": 0,
+    "endTick": 5,
+    "stopTick": 8,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "linear",
+        "torso": {
+          "pitch": 12.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "rightArm": {
+          "pitch": -58.0,
+          "yaw": -16.0,
+          "roll": 1.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "leftArm": {
+          "pitch": -58.0,
+          "yaw": 16.0,
+          "roll": -1.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeInOutSine",
+        "torso": {
+          "pitch": 8.0
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeInOutSine",
+        "rightArm": {
+          "pitch": -52.0,
+          "yaw": -14.0,
+          "roll": 1.5
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -52.0,
+          "yaw": 14.0,
+          "roll": -1.5
+        }
+      }
+    ]
+  }
+}

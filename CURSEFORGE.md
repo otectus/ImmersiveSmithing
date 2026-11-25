@@ -14,7 +14,9 @@ You can start with **stone Smithing Tongs**, a **stone Smithing Hammer** and thr
 
 The optional **Smith's Grindstone** refines finished gear using experience levels. Its recipe uses a regular grindstone, two iron ingots and a diamond. Tongs and hammers come in stone, iron, diamond and netherite versions. Stone tools are enough to begin; better hammers recover faster between blows and better tools last longer, but they never grant a free quality bonus.
 
-You'll receive the **Smithing Guide** when you first obtain smithing tools. It explains the stations, metals, the work at each station and common problems in game, and it reads like a written book. Every Immersive Smithing screen uses Minecraft's own look. You can also craft another guide with a book and coal or charcoal.
+You'll receive the **Smithing Guide** when you first obtain smithing tools: a book that explains the stations, metals, the work at each station and common problems, with live pages showing what *your* server actually does (recipes, metals and their heat, every kind of piece in the **Process Atlas**, quality and refinement, settings, and your own key bindings). Each subject has a **Watch** button that plays a short demonstration on real stations, and the **help key** (H) at a station opens the page about what you are doing, or the reason something was refused. You can also craft another guide with a book and coal or charcoal.
+
+At the stations, the bellows pump, the grinding wheel spins, tongs and hammers of every tier are 3D tools in your hands, and players at work are seen working, with both hands. All of it is presentation: the server decides every outcome.
 
 ## From ingot to equipment
 
@@ -24,7 +26,7 @@ You'll receive the **Smithing Guide** when you first obtain smithing tools. It e
 4. **Shape it.** Set the billet on the Smith's Anvil and strike the marked parts with a Smithing Hammer. The metal deforms where your blows land; some work needs the piece turned over, and blows on cooling metal do less. When it cools, rest it in the mouth of the forge to reheat it. Nothing is lost, and there is no timer. Good blows at the right heat make a good Anvil score.
 5. **Quench and finish.** Lower the shaped piece into a Smith's Trough filled with water (one bucket gives four quenches by default), hold it under until the hiss fades, and lift it out. Fit its handle or other components at the anvil and collect your finished item.
 
-Using a station brings up a framed **cinematic** close-up of the work, with the station's status (heat in words and bands, the work left and the next part) beside it. Prefer to stay in your own eyes? Switch to the **shoulder** view or to **world** view in the options. You can leave at any moment with Escape or a movement key, and every action works with the mouse or from the keyboard.
+Using a station brings up a framed **cinematic** close-up of the work, with the station's status (heat in words and bands, the work left and the next part) beside it. The camera flies there and back with [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis), and stations side by side are one workshop: a movement key flies over to the forge, anvil, trough or grindstone beside you. Prefer to stay in your own eyes? Switch to **world** view in the options. You can leave at any moment with Escape, and every action works with the mouse or from the keyboard.
 
 ![Heating the billet at the forge](https://raw.githubusercontent.com/otectus/ImmersiveSmithing/main/docs/cinematic-overhaul/screenshots/forge_heating.png)
 
@@ -73,13 +75,17 @@ Toolsmiths and Weaponsmiths can sell smithing tools, and they and Armorers can s
 
 The server checks every action and calculates the results; players only send what they do. One player works a station at a time, and a committed billet stays its smith's for a few minutes after they last touch it. Hoppers and pipes can feed metal and fuel into a forge and water into a trough, and comparators can read the forge and trough. Choosing a recipe, shaping the item and quenching it are jobs for a player.
 
-Server settings cover recipe replacement, which items are detected, melting, fuel, station capacity, heating and cooling, blow recovery, quality, recycling, trades and more. Client settings offer the camera mode (cinematic, shoulder or world), reduced motion, hold or toggle for held actions, expanded numeric status, reduced screen shake and flashes, fewer particles, higher contrast, larger or colorblind-friendly guides, cue sounds and numeric quality scores. Visual options never change the scoring. Server operators can use `/immersivesmithing report` and `/immersivesmithing recipe <item>` to investigate a missing modded recipe.
+Server settings cover recipe replacement, which items are detected, melting, fuel, station capacity, heating and cooling, blow recovery, quality, recycling, trades and more. Client settings offer the camera mode (cinematic or world), reduced motion, hold or toggle for held actions, expanded numeric status, reduced screen shake and flashes, fewer particles, higher contrast, larger or colorblind-friendly guides, cue sounds and numeric quality scores. Visual options never change the scoring. Server operators can use `/immersivesmithing report` and `/immersivesmithing recipe <item>` to investigate a missing modded recipe.
 
 ## Requirements and upgrading
 
 - **Minecraft 1.20.1**, **Forge 47 or later** and **Java 17**.
+- **[Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.10 or any later 1.x (Forge; tested up to beta.12)** is required, on the client and the server.
+- **[Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)** and **[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4** are required on the client and the server.
 - Install Immersive Smithing on **both the client and server** for multiplayer.
 - **JEI** and **Jade** are optional. Compatibility features for other mods apply when those mods are installed.
+- **[playerAnimator](https://www.curseforge.com/minecraft/mc-mods/playeranimator)** is optional, on the client: with it, smiths are seen working with their whole body.
+- **Ponder** is optional, on the client: it comes with **Create**, and with it the guide's Watch buttons open the demonstrations.
 
 **Coming from Ote's Smithing?** Immersive Smithing uses a new mod ID and is not compatible with Ote's Smithing world data or datapacks. Old stations, tools, workpieces and quality data do not carry over. Back up your world before switching, and remove the old Ote's Smithing jar so the two mods do not load together.
 

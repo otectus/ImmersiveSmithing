@@ -10,10 +10,11 @@ block, which has no geometry). Faces are drawn with Minecraft-like directional s
 east/west 0.6, bottom 0.5) in back-to-front order. This is a preview for reviewing silhouettes and texture placement,
 not a replacement for the in-game screenshots the pack-test agent takes.
 
---check enforces the station geometry budgets (per model and for all four stations including moving meshes) and
-that every blockstate variant, model parent and face texture resolves: model files exist, the variants cover every
-combination of their properties, element bounds, rotations and UVs are legal, and textures exist (vanilla ones are
-looked up in the Forge Gradle client jar when it is in the Gradle cache).
+--check enforces the station geometry budgets (per model, and for all four stations including their moving parts, which
+are GeckoLib assemblies since 1.3.1 and are counted from geo/*.geo.json) and that every blockstate variant, model parent
+and face texture resolves: model files exist, the variants cover every combination of their properties, element bounds,
+rotations and UVs are legal, and textures exist (vanilla ones are looked up in the Forge Gradle client jar when it is in
+the Gradle cache). The inventory icons' baked copies of the moving parts are checked for resolution, not budgeted.
 """
 import argparse
 import itertools
@@ -26,12 +27,16 @@ from PIL import Image, ImageDraw
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ASSETS = ROOT / 'src/main/resources/assets/immersive_smithing'
 STATIONS = ['smiths_forge', 'smiths_forge_lit', 'smiths_anvil', 'smiths_trough', 'smiths_grindstone']
-MOVING = ['forge_bellows_board', 'grindstone_wheel']
+# Baked copies of the moving parts used only by the station items' inventory icons (resolution checked, not budgeted).
+ICONS = ['forge_bellows_icon', 'grindstone_wheel_icon']
+MOVING = []
+# The moving parts in the world: GeckoLib assemblies, (cubes, faces) each, counted from their geometry files.
+GECKO = {'forge_bellows': (3, 18), 'grindstone_wheel': (5, 30)}
 # (cuboids, faces) per model; the lit forge replaces the forge model and is counted only once in the total.
 BUDGETS = {'smiths_forge': (14, 84), 'smiths_forge_lit': (14, 84), 'smiths_anvil': (10, 60),
            'smiths_trough': (7, 42), 'smiths_grindstone': (7, 42),
-           'forge_bellows_board': (2, 12), 'grindstone_wheel': (5, 30)}
-# Include the moving meshes: two additional wheel courses buy a rounded outline, within the original face ceiling.
+           'forge_bellows_icon': (3, 18), 'grindstone_wheel_icon': (5, 30)}
+# The four stations' shells and their GeckoLib moving parts together.
 TOTAL_BUDGET = (40, 228)
 BLOCKS = ['smiths_forge', 'smiths_anvil', 'smiths_trough', 'smiths_grindstone']
 VANILLA_JAR = pathlib.Path.home() / '.gradle/caches/forge_gradle/minecraft_repo/versions/1.20.1/client-extra.jar'
@@ -172,13 +177,24 @@ def check():
         return vanilla is None or f'assets/{ns}/models/{path}.json' in vanilla
 
     totals = [0, 0]
-    for name in STATIONS + MOVING:
+    for name, (max_cubes, max_faces) in GECKO.items():
+        geo = ASSETS / 'geo' / f'{name}.geo.json'
+        if not geo.exists():
+            problems.append(f'{name}: GeckoLib geometry {geo.name} is missing')
+            continue
+        bones = json.loads(geo.read_text())['minecraft:geometry'][0]['bones']
+        cubes = sum(len(b.get('cubes', [])) for b in bones)
+        if cubes > max_cubes or cubes * 6 > max_faces:
+            problems.append(f'{name}: {cubes} cubes / {cubes * 6} faces exceeds {max_cubes} / {max_faces}')
+        totals[0] += cubes
+        totals[1] += cubes * 6
+    for name in STATIONS + MOVING + ICONS:
         elements, textures = load_model(name)
         cuboids, faces = len(elements), sum(len(e.get('faces', {})) for e in elements)
         max_cuboids, max_faces = BUDGETS[name]
         if cuboids > max_cuboids or faces > max_faces:
             problems.append(f'{name}: {cuboids} cuboids / {faces} faces exceeds {max_cuboids} / {max_faces}')
-        if name in BLOCKS + MOVING:
+        if name in BLOCKS:
             totals[0] += cuboids
             totals[1] += faces
         for i, e in enumerate(elements):

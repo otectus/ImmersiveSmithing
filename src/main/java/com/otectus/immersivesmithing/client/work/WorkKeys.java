@@ -30,6 +30,9 @@ public final class WorkKeys {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
     public static final KeyMapping CAMERA = new KeyMapping("key.immersive_smithing.camera_mode", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
+    /** Smithing help: the guide entry for what the player is doing at a station (also from a work view and its screens). */
+    public static final KeyMapping HELP = new KeyMapping("key.immersive_smithing.help", KeyConflictContext.UNIVERSAL,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
 
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(FOCUS);
@@ -39,6 +42,7 @@ public final class WorkKeys {
         event.register(FLIP);
         event.register(HEAVY);
         event.register(CAMERA);
+        event.register(HELP);
     }
 
     /** Whether a key mapping is physically held right now (works inside screens, where mappings do not update). */

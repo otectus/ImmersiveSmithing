@@ -23,9 +23,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The trough's water surface (its height follows the quenches left) and a piece being quenched: held in tongs, lowered from
- * above the rim through the waterline and kept under it while it hisses. The real piece is in the trough's block entity
- * only; these tongs are a drawn tool, not an item.
+ * The trough's water surface (its height follows the quenches left) and a piece being quenched: held in the trough's rig
+ * tongs (the 3D tongs, jaws closed on the piece's tang), lowered from above the rim through the actual waterline and kept
+ * under it while it hisses, with a restrained settle. The real piece is in the trough's block entity only; the rig's tongs
+ * are a drawn tool, and while they hold the piece the smith's own empty tongs are not drawn in their hand, so there is one
+ * pair of tongs. When the piece is lifted out it rises clear of the water for a few ticks ({@code StationVisuals}) before
+ * it shows in the smith's tongs again.
  */
 public class SmithsTroughRenderer implements BlockEntityRenderer<SmithsTroughBlockEntity> {
     private static final ResourceLocation WATER = new ResourceLocation("block/water_still");
@@ -44,7 +47,13 @@ public class SmithsTroughRenderer implements BlockEntityRenderer<SmithsTroughBlo
         Direction facing = state.getBlock() instanceof SmithsTroughBlock ? state.getValue(SmithsTroughBlock.FACING) : Direction.NORTH;
         float surface = surfaceHeight(fill);
         WorkpieceData piece = trough.quenchPiece();
-        if (piece != null) renderPiece(trough, piece, facing, surface, partialTick, pose, buffers, light);
+        double now = com.otectus.immersivesmithing.client.presentation.PresentationClock.ticks(trough.getLevel(), partialTick);
+        if (piece != null) {
+            renderPiece(trough, piece, facing, surface, partialTick, now, pose, buffers, light);
+        } else {
+            WorkpieceData rising = com.otectus.immersivesmithing.client.presentation.StationVisuals.lift(trough, null, 0F, now);
+            if (rising != null) renderLift(trough, rising, facing, surface, now, pose, buffers, light);
+        }
         if (fill <= 0F) return;
         boolean alongX = !(state.getBlock() instanceof SmithsTroughBlock) || facing.getAxis() == Direction.Axis.Z;
         int color = trough.getLevel() != null ? BiomeColors.getAverageWaterColor(trough.getLevel(), trough.getBlockPos()) : 0x3F76E4;
@@ -57,14 +66,34 @@ public class SmithsTroughRenderer implements BlockEntityRenderer<SmithsTroughBlo
     }
 
     private void renderPiece(SmithsTroughBlockEntity trough, WorkpieceData piece, Direction facing, float surface, float partialTick,
-                             PoseStack pose, MultiBufferSource buffers, int light) {
+                             double now, PoseStack pose, MultiBufferSource buffers, int light) {
         ProcessState p = piece.process();
-        WorkpieceShape shape = WorkpieceShape.of(piece);
         float above = surface + 0.42F;
         float under = Math.max(3.4F / 16F, surface - 0.06F - 0.08F * p.profile.immersionMin() / 1000F);
         float lowering = trough.immersed() ? 1F : Math.min(1F, (trough.lowerTicks() + partialTick) / QuenchRules.BOUNDARY_TICKS);
         float eased = lowering * lowering * (3F - 2F * lowering);
         float y = above + (under - above) * eased;
+        if (trough.immersed() && !com.otectus.immersivesmithing.config.ClientConfig.reducedStationMotion()) {
+            // A held piece settles very slightly in the water; never enough to cross back over the waterline.
+            y += 0.004F * net.minecraft.util.Mth.sin((float) now * 0.25F);
+        }
+        com.otectus.immersivesmithing.client.presentation.StationVisuals.lift(trough, piece, y, now);
+        drawHeld(trough, piece, facing, y, pose, buffers, light);
+    }
+
+    /** A piece just lifted out: it rises from where it was held to above the rim, then the smith's tongs show it. */
+    private void renderLift(SmithsTroughBlockEntity trough, WorkpieceData piece, Direction facing, float surface, double now,
+                            PoseStack pose, MultiBufferSource buffers, int light) {
+        float t = com.otectus.immersivesmithing.client.presentation.StationVisuals.liftProgress(trough, now);
+        float e = t * t * (3F - 2F * t);
+        float from = com.otectus.immersivesmithing.client.presentation.StationVisuals.of(trough).liftFromY;
+        drawHeld(trough, piece, facing, from + (surface + 0.42F - from) * e, pose, buffers, light);
+    }
+
+    private void drawHeld(SmithsTroughBlockEntity trough, WorkpieceData piece, Direction facing, float y, PoseStack pose,
+                          MultiBufferSource buffers, int light) {
+        ProcessState p = piece.process();
+        WorkpieceShape shape = WorkpieceShape.of(piece);
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(StationLayout.yaw(facing)));
@@ -75,9 +104,10 @@ public class SmithsTroughRenderer implements BlockEntityRenderer<SmithsTroughBlo
         pose.scale(scale, scale, scale);
         WorkpieceRenderer.render(pose, buffers, shape, p.heat, HeatColors.coldColor(piece.family().getPath()), light, null, -1, false);
         pose.popPose();
-        // The tongs grip the tang end and rise out of the water toward the smith's side.
+        // The rig's tongs grip the tang end, jaws closed on the piece's thickness, and rise toward the smith's side.
         com.otectus.immersivesmithing.client.work.SceneTools.renderTongs(pose, buffers,
-                0.5 - shape.length * scale / 2F + Math.min(0.1, shape.length * scale / 4F), y + shape.thickness[0] * scale / 2F, 0.5, light);
+                0.5 - shape.length * scale / 2F + Math.min(0.1, shape.length * scale / 4F), y + shape.thickness[0] * scale / 2F, 0.5, light,
+                net.minecraft.util.Mth.clamp(shape.maxThickness() * scale * 40F, 0.8F, 5F));
         pose.popPose();
     }
 

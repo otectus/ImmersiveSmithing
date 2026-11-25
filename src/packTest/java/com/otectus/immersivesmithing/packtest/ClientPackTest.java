@@ -2,6 +2,7 @@ package com.otectus.immersivesmithing.packtest;
 
 import com.google.gson.GsonBuilder;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
+import com.otectus.immersivesmithing.client.guide.GuideNavigator;
 import com.otectus.immersivesmithing.network.ModNetwork;
 import com.otectus.immersivesmithing.material.MaterialResolver;
 import com.otectus.immersivesmithing.block.SmithsAnvilBlock;
@@ -12,9 +13,9 @@ import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.client.screen.PatternBookScreen;
-import com.otectus.immersivesmithing.client.work.FocusController;
+import com.otectus.immersivesmithing.client.station.StationFocus;
+import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.otectus.immersivesmithing.client.work.WorkClient;
-import com.otectus.immersivesmithing.client.screen.GuideScreen;
 import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.registry.ModLootModifiers;
 import com.otectus.immersivesmithing.recipe.SmithingRecipe;
@@ -145,6 +146,8 @@ public final class ClientPackTest {
     private static boolean remoteSwingObserved;
     private static boolean remoteHammerSwingObserved;
     private static int multiplayerJoinedAt = -1;
+    /** The joined tick at which this client first saw both players and the server's ready marker, or -1. */
+    private static int stagedSeenAt = -1;
     private static int multiplayerHammerReadyAt = -1;
     private static boolean multiplayerReady;
     private static BlockPos galleryBase;
@@ -169,6 +172,14 @@ public final class ClientPackTest {
     private static boolean originalReducedMotion;
     private static boolean originalExpandedStatus;
     private static int worldViewProgress = -1;
+    /** A work view asked for while another still flew back, and a shot of a work view waiting for its camera to arrive. */
+    @org.jetbrains.annotations.Nullable
+    private static BlockPos pendingFocus, pendingShotPos;
+    @org.jetbrains.annotations.Nullable
+    private static String pendingShot;
+    private static boolean leaveAfterShot;
+    private static ItemStack toolOverHotbar = ItemStack.EMPTY;
+    private static int pendingSince;
     private static final ResourceLocation IRON_SWORD = ImmersiveSmithing.id("smithing/iron_sword");
 
     @SubscribeEvent
@@ -220,6 +231,10 @@ public final class ClientPackTest {
             if (smithDriver != null && !smithDriver.done()) {
                 pausedTicks++;
                 if (smithDriver.tick(mc)) finishHandsOn(mc);
+                return;
+            }
+            if (waitForWorkView(mc)) {
+                pausedTicks++;
                 return;
             }
             step(mc, worldTicks - settledAt + 40 - pausedTicks);
@@ -333,14 +348,18 @@ public final class ClientPackTest {
                 int after = anvilProgress(mc);
                 checks.put("world_view_progress", worldViewProgress + " -> " + after);
                 checks.put("world_view_strike_accepted", worldViewProgress >= 0 && after > worldViewProgress);
-                converge(ClientConfig.CAMERA_MODE, ClientConfig.CameraMode.SHOULDER);
-                FocusController.request(workAnvil);
+                // Cinematic again: a real right click with the hammer on the anvil's waiting piece opens its work view,
+                // through Diegesis's own use of the block.
+                converge(ClientConfig.CAMERA_MODE, ClientConfig.CameraMode.CINEMATIC);
+                KeyMapping.click(mc.options.keyUse.getKey());
             }
             case 340 -> {
-                checks.put("shoulder_view_opened", FocusController.focusedOn(workAnvil));
-                shot(mc, "packtest_anvil_shoulder_view");
-                FocusController.exit(null, true);
-                converge(ClientConfig.CAMERA_MODE, ClientConfig.CameraMode.CINEMATIC);
+                checks.put("use_opens_work_view", StationFocus.focusedOn(workAnvil));
+                checks.put("work_view_station", DiegesisClient.focusedStation().map(v -> v.type().id().toString()).orElse("none"));
+                checks.put("work_view_is_diegesis_station", DiegesisClient.focusedStation()
+                        .map(v -> v.type().id().equals(ImmersiveSmithing.id("smiths_anvil"))).orElse(false));
+                shot(mc, "packtest_anvil_work_view");
+                StationFocus.leave();
             }
             case 345 -> restoreInventory(mc);
             // A real grindstone pass on the staged graded sword (94/82): the hands-on sword above came out perfect.
@@ -351,7 +370,7 @@ public final class ClientPackTest {
             case 351 -> {
                 checks.put("grindstone_pass", smithDriver.evidence);
                 checks.put("grindstone_pass_refined", smithDriver.evidence.keySet().stream().anyMatch(k -> k.startsWith("refined_")));
-                mc.setScreen(new GuideScreen(2));
+                GuideNavigator.openChapter(2);
             }
             case 370 -> shot(mc, "packtest_guide");
             case 375 -> mc.setScreen(new InventoryScreen(mc.player));
@@ -376,11 +395,8 @@ public final class ClientPackTest {
             case 555 -> focusStation(mc, workTrough);
             case 575 -> focusShot(mc, workTrough, "packtest_trough_focus_scale_3");
             case 580 -> focusStation(mc, workGrindstone);
-            case 600 -> {
-                focusShot(mc, workGrindstone, "packtest_grindstone_focus_scale_3");
-                FocusController.exit(null, true);
-            }
-            case 605 -> mc.setScreen(new GuideScreen(2));
+            case 600 -> focusShot(mc, workGrindstone, "packtest_grindstone_focus_scale_3", true);
+            case 605 -> GuideNavigator.openChapter(2);
             case 625 -> {
                 shot(mc, "packtest_guide_scale_3");
                 setGameMode(mc, GameType.SURVIVAL);
@@ -416,22 +432,27 @@ public final class ClientPackTest {
             }
             case 725 -> shot(mc, "packtest_pattern_book_long_320x240");
             case 730 -> focusStation(mc, workAnvil);
-            case 750 -> {
-                focusShot(mc, workAnvil, "packtest_anvil_focus_320x240");
-                FocusController.exit(null, true);
+            case 750 -> focusShot(mc, workAnvil, "packtest_anvil_focus_320x240");
+            // The tools Diegesis shows over the hotbar: a click on the first brings it into the hotbar and into the hand.
+            case 751 -> clickToolOverHotbar(mc);
+            case 754 -> {
+                checks.put("tool_over_hotbar_taken", !toolOverHotbar.isEmpty() && mc.player.getInventory().selected < 9
+                        && ItemStack.isSameItemSameTags(mc.player.getMainHandItem(), toolOverHotbar));
+                checks.put("tool_over_hotbar_item", toolOverHotbar.isEmpty() ? "none" : toolOverHotbar.getItem().toString());
+                // The chat key leaves the work view and opens the chat (Diegesis's station screen ignores it otherwise).
+                if (StationFocus.isStationScreen(mc.screen)) ScreenInput.tap(mc.screen, ScreenInput.key(mc.options.keyChat, org.lwjgl.glfw.GLFW.GLFW_KEY_T));
             }
-            case 755 -> mc.setScreen(new GuideScreen(2));
+            case 755 -> {
+                checks.put("chat_key_opens_chat", mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen chat && !StationFocus.active()
+                        && chat.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+                                .map(net.minecraft.client.gui.components.EditBox.class::cast).allMatch(box -> box.getValue().isEmpty()));
+                GuideNavigator.openChapter(2);
+            }
             case 775 -> shot(mc, "packtest_guide_320x240");
             case 776 -> exerciseGuideNavigation(mc);
-            case 777 -> {
-                if (mc.screen instanceof GuideScreen guide) {
-                    var contents = guideButton(guide, "screen.immersive_smithing.guide.contents");
-                    if (contents != null) contents.onPress();
-                    guide.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
-                            .map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue("grindstone");
-                }
-            }
-            case 779 -> shot(mc, "packtest_guide_search");
+            // The Process Atlas entry of the sword's process: its live process card at the minimum GUI size.
+            case 777 -> GuideNavigator.openEntry(ImmersiveSmithing.id("atlas/straight_blade"), 0);
+            case 779 -> shot(mc, "packtest_guide_atlas_320x240");
             case 780 -> {
                 accessibility(true);
                 checks.put("accessibility_mode", "high contrast, colorblind-safe, large targets, reduced flash/shake/motion, "
@@ -446,16 +467,13 @@ public final class ClientPackTest {
                 focusShot(mc, workForge, "packtest_forge_accessibility");
             }
             case 810 -> focusStation(mc, workAnvil);
-            case 835 -> {
-                focusShot(mc, workAnvil, "packtest_anvil_accessibility");
-                FocusController.exit(null, true);
-            }
+            case 835 -> focusShot(mc, workAnvil, "packtest_anvil_accessibility", true);
             case 840 -> {
                 accessibility(false);
                 openJei(mc);
             }
             case 870 -> {
-                if (PackTestJeiPlugin.runtime() != null) shot(mc, "packtest_jei_smithing");
+                if (jeiLoaded() && PackTestJeiPlugin.runtime() != null) shot(mc, "packtest_jei_smithing");
             }
             case 875 -> {
                 mc.setScreen(null);
@@ -772,6 +790,9 @@ public final class ClientPackTest {
         if (checks.containsKey("hands_on_flow_completed")) return; // the grindstone pass reports itself
         checks.put("hands_on_flow", smithDriver.evidence);
         checks.put("hands_on_flow_completed", true);
+        // Diegesis's part of the run: the views went over between neighbouring stations, and the anvil's fitting close-up ran.
+        checks.put("hands_on_neighbor_hops", smithDriver.evidence.getOrDefault("neighbor_hops", 0) instanceof Integer hops && hops > 0);
+        checks.put("anvil_fitting_glance", Boolean.TRUE.equals(smithDriver.evidence.get("fitting_glance")));
         log("hands-on run finished: " + smithDriver.evidence);
     }
 
@@ -842,19 +863,75 @@ public final class ClientPackTest {
         });
     }
 
-    /** Asks for the focused (Cinematic) view of a station, leaving any other one first. */
+    /**
+     * Asks for the Cinematic work view of a station (a Diegesis station), leaving any other one first. The request is made
+     * once the camera has flown back from the view left ({@link #waitForWorkView}).
+     */
     private static void focusStation(Minecraft mc, BlockPos pos) {
         if (pos == null) return;
-        if (mc.screen != null && !FocusController.active()) mc.setScreen(null);
-        if (FocusController.active()) FocusController.exit(null, true);
         converge(ClientConfig.CAMERA_MODE, ClientConfig.CameraMode.CINEMATIC);
-        FocusController.request(pos);
+        if (StationFocus.focusedOn(pos)) return;
+        if (DiegesisClient.isFocused()) StationFocus.leave();
+        else if (mc.screen != null) mc.setScreen(null);
+        pendingFocus = pos;
+        pendingSince = worldTicks;
+    }
+
+    /**
+     * A left click on the first tool Diegesis shows over the hotbar (at {@code HotbarLayout}'s place for it), through the
+     * station screen's own events; the pointer is moved there first, as a frame would note it.
+     */
+    private static void clickToolOverHotbar(Minecraft mc) {
+        toolOverHotbar = ItemStack.EMPTY;
+        if (mc.player == null || !StationFocus.isStationScreen(mc.screen)) return;
+        double x = mc.getWindow().getGuiScaledWidth() / 2 - 80, y = mc.getWindow().getGuiScaledHeight() - 35;
+        mc.screen.mouseMoved(x, y);
+        toolOverHotbar = DiegesisClient.hoveredStack().copy();
+        ScreenInput.click(mc.screen, x, y, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ScreenInput.unclick(mc.screen, x, y, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+    }
+
+    /** A shot of a station's work view, taken once its camera has arrived; {@code leave} leaves the view afterwards. */
+    private static void focusShot(Minecraft mc, BlockPos pos, String name, boolean leave) {
+        pendingShot = name;
+        pendingShotPos = pos;
+        leaveAfterShot = leave;
+        pendingSince = worldTicks;
     }
 
     private static void focusShot(Minecraft mc, BlockPos pos, String name) {
-        boolean open = pos != null && FocusController.focusedOn(pos);
-        checks.put(name + "_view_open", open);
-        shot(mc, name);
+        focusShot(mc, pos, name, false);
+    }
+
+    /**
+     * True while the timeline waits for a work view: one asked for after another flew back, or a shot of one whose camera is
+     * still flying in. Gives up after ten seconds, and the check of a shot that never arrived fails.
+     */
+    private static boolean waitForWorkView(Minecraft mc) {
+        if (pendingFocus != null) {
+            if (DiegesisClient.isFocused() || mc.screen != null) {
+                if (worldTicks - pendingSince > 200) {
+                    log("work view of " + pendingFocus.toShortString() + " could not be asked for");
+                    pendingFocus = null;
+                }
+                return pendingFocus != null;
+            }
+            StationFocus.request(new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pendingFocus).add(0, 0.45, 0),
+                    Direction.UP, pendingFocus, false));
+            pendingFocus = null;
+            return false;
+        }
+        if (pendingShot != null) {
+            boolean ready = pendingShotPos != null && StationFocus.focusedOn(pendingShotPos) && DiegesisClient.arrival() >= 1F
+                    && mc.screen != null && DiegesisClient.isStationScreen(mc.screen);
+            if (!ready && worldTicks - pendingSince < 200) return true;
+            checks.put(pendingShot + "_view_open", ready);
+            shot(mc, pendingShot);
+            pendingShot = null;
+            if (leaveAfterShot) StationFocus.leave();
+            return false;
+        }
+        return false;
     }
 
     private static void stageStationCluster(ServerLevel level, BlockPos center, Direction facing) {
@@ -923,7 +1000,7 @@ public final class ClientPackTest {
                 if (t - overlayClearedAt < 20) return;
                 resourceReload.join();
                 checks.put("resource_reload", true);
-                checks.put("jei_runtime_available", PackTestJeiPlugin.runtime() != null);
+                checks.put("jei_runtime_available", jeiLoaded() ? (Object) (PackTestJeiPlugin.runtime() != null) : "not installed");
                 accessibility(false);
                 setGuiScale(mc, originalGuiScale);
                 Direction facing = galleryCenters.keySet().iterator().next();
@@ -1034,9 +1111,13 @@ public final class ClientPackTest {
                 advance(t, 20);
             }
             case 16 -> {
-                focusShot(mc, workAnvil, "packtest_anvil_focus_scale_4");
-                FocusController.exit(null, true);
-                mc.setScreen(new GuideScreen(2));
+                if (pendingShot == null && !checks.containsKey("packtest_anvil_focus_scale_4_view_open")) {
+                    // The shot waits for the camera to arrive, then the view is left; this phase runs again after it.
+                    focusShot(mc, workAnvil, "packtest_anvil_focus_scale_4", true);
+                    return;
+                }
+                if (pendingShot != null || DiegesisClient.isFocused()) return; // the camera still flies back
+                GuideNavigator.openChapter(2);
                 advance(t, 15);
             }
             case 17 -> {
@@ -1068,7 +1149,7 @@ public final class ClientPackTest {
                 shot(mc, "packtest_anvil_alignment");
                 for (SmithingTier tier : SmithingTier.values()) {
                     checks.put("tongs_model_" + tier.name().toLowerCase(java.util.Locale.ROOT),
-                            com.otectus.immersivesmithing.client.renderer.TongsItemRenderer.modelContract(new ItemStack(ModItems.tongs(tier))));
+                            com.otectus.immersivesmithing.client.presentation.geo.SmithingToolRenderer.modelContract(new ItemStack(ModItems.tongs(tier))));
                 }
                 setGuiScale(mc, 1);
                 mc.setScreen(new TongsGallery());
@@ -1079,7 +1160,19 @@ public final class ClientPackTest {
                 mc.setScreen(null);
                 mc.options.guiScale().set(originalGuiScale);
                 mc.resizeDisplay();
-                advance(t, 2);
+                // The guide and the tutorials (phases 100 and on), then back to phase 23.
+                advancedPhase = 100;
+                advancedAt = t + 5;
+            }
+            case 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113 -> {
+                if (TutorialPackTest.step(mc, advancedPhase, checks, OUTPUT)) {
+                    if (advancedPhase == TutorialPackTest.LAST) {
+                        advancedPhase = 23;
+                        advancedAt = t + 2;
+                    } else {
+                        advance(t, TutorialPackTest.delay(advancedPhase));
+                    }
+                }
             }
             case 23 -> {
                 mc.options.enableVsync().set(originalVsync);
@@ -1109,7 +1202,7 @@ public final class ClientPackTest {
                 advance(t, 2);
             }
             case 27 -> {
-                PackTestJeiPlugin.openRecipes(new ItemStack(item("magistuarmory:knight_chestplate")));
+                if (jeiLoaded()) PackTestJeiPlugin.openRecipes(new ItemStack(item("magistuarmory:knight_chestplate")));
                 advance(t, 25);
             }
             case 28 -> {
@@ -1441,7 +1534,16 @@ public final class ClientPackTest {
         return false;
     }
 
+    /** JEI is optional: {@link PackTestJeiPlugin} is a JEI plugin class, so it is touched only when JEI is loaded. */
+    private static boolean jeiLoaded() {
+        return net.minecraftforge.fml.ModList.get().isLoaded("jei");
+    }
+
     private static void openJei(Minecraft mc) {
+        if (!jeiLoaded()) {
+            checks.put("jei_status", "not installed");
+            return;
+        }
         if (PackTestJeiPlugin.runtime() == null) {
             checks.put("jei_status", "runtime unavailable");
             return;
@@ -1481,8 +1583,11 @@ public final class ClientPackTest {
             return;
         }
         Files.createDirectories(MULTIPLAYER_SHARED);
+        // The server stages both players in the tick it writes server-ready; the inventory it set reaches this client a
+        // little later than the file does, so the checks wait a second after first seeing the marker.
+        if (stagedSeenAt < 0) stagedSeenAt = joinedTicks;
         if ("leader".equals(MULTIPLAYER_ROLE)) {
-            if (!multiplayerReady && joinedTicks >= 160) {
+            if (!multiplayerReady && joinedTicks >= Math.max(160, stagedSeenAt + 20)) {
                 multiplayerReady = true;
                 recipeSyncChecks(mc);
                 checks.put("leader_loaded_tongs", WorkpieceCodec.isHolding(mc.player.getMainHandItem()));
@@ -1843,93 +1948,41 @@ public final class ClientPackTest {
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), msg -> log("screenshot " + name));
     }
 
-    /** Exercise actual focusable controls at both book layouts, including search and page boundaries. */
+    /**
+     * The Smithing Guide (Patchouli): every 1.3.0 chapter number still opens its entry, and every help topic's page anchor
+     * and every lesson's entry resolves in the book as loaded (resource packs included).
+     */
     private static void exerciseGuideNavigation(Minecraft mc) {
-        boolean passed = true;
-        for (int[] size : new int[][]{{320, 240}, {540, 360}}) {
-            for (int chapter = 1; chapter <= com.otectus.immersivesmithing.guide.GuideData.chapterCount(); chapter++) {
-                GuideScreen book = new GuideScreen(chapter);
-                book.init(mc, size[0], size[1]);
-                passed &= guidePreservesText(book, chapter);
-            }
-            GuideScreen guide = new GuideScreen(1);
-            mc.setScreen(guide);
-            guide.init(mc, size[0], size[1]);
-            var previous = guide.pageButton(false);
-            passed &= previous != null && !previous.active;
-            guide.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_PAGE_DOWN, 0, 0);
-            previous = guide.pageButton(false);
-            passed &= previous != null && previous.active;
-            var contents = guideButton(guide, "screen.immersive_smithing.guide.contents");
-            if (contents != null) contents.onPress();
-            var search = guide.children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
-                    .map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow();
-            passed &= search.visible;
-            search.setValue("no-such-smithing-topic");
-            passed &= guide.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance)
-                    .map(net.minecraft.client.gui.components.Button.class::cast)
-                    .noneMatch(b -> b.getMessage().getString().startsWith("1."));
-            search.setValue("grindstone");
-            int grindstoneChapter = java.util.Arrays.asList(com.otectus.immersivesmithing.guide.GuideData.CHAPTERS).indexOf("smiths_grindstone") + 1;
-            var chapter = guide.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance)
-                    .map(net.minecraft.client.gui.components.Button.class::cast)
-                    .filter(b -> b.getMessage().getString().startsWith(grindstoneChapter + ".")).findFirst().orElseThrow();
-            guide.setFocused(chapter);
-            passed &= guide.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0, 0);
-            passed &= guide.pageButton(true).visible;
-            guide.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_HOME, 0, 0);
-            passed &= !guide.pageButton(false).active;
-            for (var child : guide.children()) {
-                if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.visible) {
-                    passed &= widget.getX() >= 0 && widget.getY() >= 0
-                            && widget.getX() + widget.getWidth() <= size[0] && widget.getY() + widget.getHeight() <= size[1];
-                }
-            }
+        boolean opened = true;
+        for (int chapter = 1; chapter <= com.otectus.immersivesmithing.guide.GuideData.chapterCount(); chapter++) {
+            GuideNavigator.openChapter(chapter);
+            opened &= com.otectus.immersivesmithing.guide.GuideData.BOOK.equals(vazkii.patchouli.api.PatchouliAPI.get().getOpenBookGui());
         }
-        checks.put("guide_search_keyboard_pagination_both_layouts", passed);
-        mc.setScreen(new GuideScreen(2));
-    }
-
-    /** Read the rendered page model to catch dropped paragraphs and orphaned headings after wrapping. */
-    private static boolean guidePreservesText(GuideScreen guide, int chapter) {
-        try {
-            var pagesField = GuideScreen.class.getDeclaredField("pages");
-            pagesField.setAccessible(true);
-            StringBuilder rendered = new StringBuilder();
-            for (Object page : (List<?>) pagesField.get(guide)) {
-                List<?> lines = (List<?>) page;
-                for (Object line : lines) {
-                    var text = line.getClass().getDeclaredMethod("text");
-                    text.setAccessible(true);
-                    ((net.minecraft.util.FormattedCharSequence) text.invoke(line)).accept((index, style, codePoint) -> {
-                        rendered.appendCodePoint(codePoint);
-                        return true;
-                    });
-                    rendered.append(' ');
-                }
-                var heading = lines.get(lines.size() - 1).getClass().getDeclaredMethod("heading");
-                heading.setAccessible(true);
-                if ((boolean) heading.invoke(lines.get(lines.size() - 1))) return false;
-            }
-            // The book opens each chapter with its title, then the chapter text.
-            String source = com.otectus.immersivesmithing.guide.GuideData.chapterTitle(chapter).getString()
-                    + Component.translatable(com.otectus.immersivesmithing.guide.GuideData.textKey(chapter)).getString().replace("## ", "");
-            return source.replaceAll("\\s+", "").equals(rendered.toString().replaceAll("\\s+", ""));
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Guide page inspection failed", exception);
+        checks.put("guide_chapter_count", com.otectus.immersivesmithing.guide.GuideData.chapterCount());
+        checks.put("guide_every_chapter_opens", opened);
+        List<String> broken = new java.util.ArrayList<>();
+        for (var topic : com.otectus.immersivesmithing.client.guide.HelpTopics.all()) {
+            if (com.otectus.immersivesmithing.client.guide.GuideAnchors.find(topic.entry(), topic.anchor()) < 0) broken.add(topic.entry() + "#" + topic.anchor());
         }
-    }
-
-    private static net.minecraft.client.gui.components.Button guideButton(GuideScreen guide, String key) {
-        String label = Component.translatable(key).getString();
-        return guide.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance)
-                .map(net.minecraft.client.gui.components.Button.class::cast)
-                .filter(b -> b.getMessage().getString().equals(label)).findFirst().orElse(null);
+        for (var lesson : com.otectus.immersivesmithing.guide.Lessons.values()) {
+            if (!com.otectus.immersivesmithing.client.guide.GuideAnchors.exists(lesson.entryId())) broken.add(lesson.id() + " -> " + lesson.entryId());
+        }
+        checks.put("guide_help_anchors_and_lesson_entries_resolve", broken.isEmpty());
+        // A datapack's own process: the Atlas's list of every process with it selected, taught by the general lesson
+        // (never by another process's actions); a bundled one: its own Atlas page and lesson.
+        var custom = com.otectus.immersivesmithing.client.guide.HelpTopics.forProfile(new net.minecraft.resources.ResourceLocation("packtest", "custom_process"));
+        var bundled = com.otectus.immersivesmithing.client.guide.HelpTopics.forProfile(ImmersiveSmithing.id("pick_head"));
+        checks.put("guide_datapack_process_falls_back_to_browser", custom.entry().equals(ImmersiveSmithing.id("atlas/overview"))
+                && "browser".equals(custom.anchor()) && custom.lesson() == com.otectus.immersivesmithing.guide.Lessons.ANVIL_BASICS
+                && bundled.entry().equals(ImmersiveSmithing.id("atlas/pick_head")) && bundled.lesson() == com.otectus.immersivesmithing.guide.Lessons.ATLAS_PICK_HEAD);
+        checks.put("guide_browser_lists_server_processes", com.otectus.immersivesmithing.client.guide.ProcessBrowser.selected() != null);
+        if (!broken.isEmpty()) checks.put("guide_broken_links", broken);
+        GuideNavigator.openChapter(2);
     }
 
     private static void finish(Minecraft mc, boolean pass, String reason) {
         finished = true;
-        if (FocusController.active()) FocusController.exit(null, true);
+        if (DiegesisClient.isFocused()) StationFocus.leave();
         if (originalCameraMode != null) converge(ClientConfig.CAMERA_MODE, originalCameraMode);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("pass", pass);

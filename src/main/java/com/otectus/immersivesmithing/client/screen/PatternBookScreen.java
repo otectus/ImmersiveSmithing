@@ -1,5 +1,8 @@
 package com.otectus.immersivesmithing.client.screen;
 
+import com.otectus.immersivesmithing.client.guide.GuideNavigator;
+import com.otectus.immersivesmithing.client.guide.HelpTopics;
+import com.otectus.immersivesmithing.guide.Lessons;
 import com.otectus.immersivesmithing.config.ClientConfig;
 import com.otectus.immersivesmithing.material.MaterialUnits;
 import com.otectus.immersivesmithing.network.ModNetwork;
@@ -9,7 +12,10 @@ import com.otectus.immersivesmithing.network.packet.CastResultPacket;
 import com.otectus.immersivesmithing.network.packet.OpenForgeScreenPacket;
 import com.otectus.immersivesmithing.network.packet.SelectForgeRecipePacket;
 import com.otectus.immersivesmithing.registry.ModSounds;
+import com.otectus.immersivesmithing.client.StationNotices;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -75,6 +81,7 @@ public class PatternBookScreen extends WorkshopScreen {
     private EditBox search;
     private Button repeatButton;
     private Button helpButton;
+    private Button watchButton;
     private int scroll;
     private int selectedIndex;
     private int left;
@@ -156,9 +163,15 @@ public class PatternBookScreen extends WorkshopScreen {
         addRenderableWidget(search);
         repeatButton = addRenderableWidget(VanillaGui.button(0, 0, 70, 16, Component.translatable("screen.immersive_smithing.book.repeat"), b -> repeatLast()));
         repeatButton.setTooltip(Tooltip.create(Component.translatable("screen.immersive_smithing.book.repeat_help")));
-        helpButton = VanillaGui.button(0, 0, 16, 14, Component.literal("?"), b -> {});
-        helpButton.setTooltip(Tooltip.create(help()));
+        helpButton = VanillaGui.button(0, 0, 16, 14, Component.literal("?"), b -> openHelp(GuideNavigator.HelpMode.PAGE));
+        helpButton.setTooltip(Tooltip.create(help().copy().append("\n\n").append(Component.translatable("screen.immersive_smithing.help.open_guide")
+                .withStyle(ChatFormatting.GRAY))));
         addRenderableWidget(helpButton);
+        watchButton = VanillaGui.button(0, 0, 16, 14, Component.literal("\u25B6"), b -> openHelp(GuideNavigator.HelpMode.WATCH));
+        watchButton.setTooltip(Tooltip.create(Component.translatable("screen.immersive_smithing.help.watch",
+                Component.translatable("lesson.immersive_smithing." + Lessons.PLAN_COMMIT_CANCEL.id()))));
+        watchButton.visible = GuideNavigator.tutorialsAvailable();
+        addRenderableWidget(watchButton);
         tabs.clear();
         for (Category c : Category.values()) {
             Button tab = addRenderableWidget(VanillaGui.button(0, 0, 10, 14, c.label(), b -> {
@@ -192,6 +205,7 @@ public class PatternBookScreen extends WorkshopScreen {
         repeatButton.setPosition(left + panelWidth - 8 - 70, top + 22);
         repeatButton.active = !lastPattern().isEmpty() && entries.stream().anyMatch(e -> e.recipeId().toString().equals(lastPattern()));
         helpButton.setPosition(left + panelWidth - 22, top + 4);
+        watchButton.setPosition(left + panelWidth - 40, top + 4);
         int tabY = top + 41;
         int tabX = left + 8;
         int tabWidth = (panelWidth - 16 - (tabs.size() - 1) * 2) / Math.max(1, tabs.size());
@@ -221,6 +235,19 @@ public class PatternBookScreen extends WorkshopScreen {
 
     private int castTop() {
         return top + 59;
+    }
+
+    /**
+     * The "?" and the watch button: the book closes as it always does (the planning session ends; nothing pinned or
+     * committed changes), a work view under it ends too, and the guide page (or the lesson) opens once the camera is back.
+     * A refusal still on screen is what gets explained.
+     */
+    private void openHelp(GuideNavigator.HelpMode mode) {
+        HelpTopics.Topic failure = HelpTopics.forFailure(StationNotices.recentFailureKey());
+        HelpTopics.Topic topic = failure != null && mode == GuideNavigator.HelpMode.PAGE ? failure : HelpTopics.PATTERN_BOOK;
+        BlockPos station = offer.pos();
+        onClose();
+        Minecraft.getInstance().tell(() -> GuideNavigator.help(topic, () -> {}, mode, station));
     }
 
     private Component help() {
@@ -431,7 +458,7 @@ public class PatternBookScreen extends WorkshopScreen {
             ClientConfig.LAST_PATTERN.set(entry.recipeId().toString());
             ClientConfig.SPEC.save();
         }
-        ModNetwork.CHANNEL.sendToServer(new SelectForgeRecipePacket(offer.sessionId(), entry.recipeId()));
+        ModNetwork.toServer(new SelectForgeRecipePacket(offer.sessionId(), entry.recipeId()));
         SmithingGui.playUi(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN, 1.0F, 0.8F);
     }
 
@@ -463,7 +490,7 @@ public class PatternBookScreen extends WorkshopScreen {
         if (castPending || row.max() <= 0) return;
         castPending = true;
         OpenForgeScreenPacket.CastOption option = row.option();
-        ModNetwork.CHANNEL.sendToServer(new CastIngotsPacket(offer.sessionId(), ++castSequence,
+        ModNetwork.toServer(new CastIngotsPacket(offer.sessionId(), ++castSequence,
                 BuiltInRegistries.ITEM.getKey(option.item().getItem()), Math.min(row.count, row.max())));
     }
 
@@ -518,7 +545,7 @@ public class PatternBookScreen extends WorkshopScreen {
 
     @Override
     public void removed() {
-        if (!closedByServer) ModNetwork.CHANNEL.sendToServer(new CancelSessionPacket(offer.sessionId()));
+        if (!closedByServer) ModNetwork.toServer(new CancelSessionPacket(offer.sessionId()));
         super.removed();
     }
 
@@ -529,11 +556,12 @@ public class PatternBookScreen extends WorkshopScreen {
         VanillaGui.panel(g, left, top, panelWidth, panelHeight);
         Component title = Component.translatable("screen.immersive_smithing.book.title", offer.familyName());
         Component units = Component.translatable("screen.immersive_smithing.book.free", MaterialUnits.describe(moltenUnits));
-        int unitsWidth = Math.min(font.width(units), (panelWidth - 40) / 2);
-        int titleWidth = panelWidth - 40 - unitsWidth;
+        int buttons = watchButton.visible ? 44 : 26;
+        int unitsWidth = Math.min(font.width(units), (panelWidth - buttons - 14) / 2);
+        int titleWidth = panelWidth - buttons - 14 - unitsWidth;
         g.drawString(font, VanillaGui.clipped(font, title, titleWidth), left + 8, top + 7, VanillaGui.LABEL, false);
-        g.drawString(font, VanillaGui.clipped(font, units, unitsWidth), left + panelWidth - 26 - unitsWidth, top + 7, VanillaGui.LABEL_DIM, false);
-        if (mouseY >= top + 5 && mouseY < top + 18 && mouseX >= left + 8 && mouseX < left + panelWidth - 26
+        g.drawString(font, VanillaGui.clipped(font, units, unitsWidth), left + panelWidth - buttons - unitsWidth, top + 7, VanillaGui.LABEL_DIM, false);
+        if (mouseY >= top + 5 && mouseY < top + 18 && mouseX >= left + 8 && mouseX < left + panelWidth - buttons
                 && (VanillaGui.isClipped(font, title, titleWidth) || VanillaGui.isClipped(font, units, unitsWidth))) {
             tooltip(List.of(title, units));
         }

@@ -4,7 +4,6 @@ import com.google.gson.GsonBuilder;
 import com.otectus.immersivesmithing.block.SmithsForgeBlock;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
-import com.otectus.immersivesmithing.client.screen.GuideScreen;
 import com.otectus.immersivesmithing.client.screen.MakersMarkScreen;
 import com.otectus.immersivesmithing.item.SmithingTier;
 import com.otectus.immersivesmithing.config.ClientConfig;
@@ -248,7 +247,7 @@ public final class StoreScreenshots {
                 if (action == 3 && age > 3300) {
                     mc.options.guiScale().set(3);
                     mc.resizeDisplay();
-                    mc.setScreen(new GuideScreen(1));
+                    com.otectus.immersivesmithing.client.guide.GuideNavigator.openChapter(1);
                     advance(9);
                 }
             }

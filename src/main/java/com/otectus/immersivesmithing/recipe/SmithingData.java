@@ -439,6 +439,8 @@ public final class SmithingData {
         current = data;
         dirty = false;
         ImmersiveSmithing.LOGGER.info("Immersive Smithing: {} ({} ms)", report.summary(), (System.nanoTime() - start) / 1_000_000);
+        // The public reference (profiles, materials, heat bands) of this generation, for the guide's cards and tutorials.
+        com.otectus.immersivesmithing.work.presentation.SmithingKnowledge.rebuilt(server);
     }
 
     /**

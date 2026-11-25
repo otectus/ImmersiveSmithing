@@ -208,48 +208,6 @@
       }
     },
     {
-      "name": "Bellows",
-      "from": [
-        13,
-        2,
-        1
-      ],
-      "to": [
-        16,
-        5,
-        9
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            11,
-            3,
-            14
-          ],
-          "texture": "#leather"
-        },
-        "east": {
-          "uv": [
-            7,
-            11,
-            15,
-            14
-          ],
-          "texture": "#leather"
-        },
-        "south": {
-          "uv": [
-            13,
-            11,
-            16,
-            14
-          ],
-          "texture": "#leather"
-        }
-      }
-    },
-    {
       "name": "Back firebox wall",
       "from": [
         1,

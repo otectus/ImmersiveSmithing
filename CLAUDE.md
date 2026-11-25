@@ -23,6 +23,7 @@ Version numbers live only in `gradle.properties`; `processResources` expands the
 - **Release gate (every release):** `./gradlew build packTestJar`, then `python3 tools/packtest/ultima_pack_test.py --expect spartan,shields,upgrades`. Runs the jar in an isolated copy of the Ultima CurseForge instance under `build/packtest/<label>/` (the real instance is never modified) and opens a game window on the desktop. Exit 0 = pass; evidence in that folder's `summary.json`, `client.log`, `captures/` and `screenshots/`
 - `python3 tools/generate_spartan_compat.py` - regenerates `recipes/compat/spartanweaponry/` from the Spartan Weaponry jar
 - `python3 tools/generate_textures.py --check` - verifies finished artwork against editable `art/smithing_art.py` (also the default; read-only). `--write` explicitly exports source changes. Model JSON is directly editable in Blockbench; see `art/README.md`.
+- Generated presentation assets, each checked by default and rewritten with `--write`: `tools/generate_guide.py` (the Patchouli book and its lang lines, from `tools/guide/content.py`), `tools/generate_gecko_assets.py` (rigs and clips, from `art/smithing_rigs.py`), `tools/generate_player_animations.py` (body clips, from `art/smith_poses.py`), `tools/generate_ponder_structures.py` (demonstration benches), `tools/library_coverage.py` (`docs/library-integration/coverage.json`). `tools/ponder_lang.py` merges the demonstrations' text exported by the smoke test (`run/packtest/ponder_lang_en_us.json`) into `en_us.json`.
 
 ## Structure
 ```
@@ -32,13 +33,24 @@ recipe/     SmithingRecipe + serializer, auto-detection, SmithingData (server sn
 minigame/   deterministic rules shared by client and server, patterns, SessionManager (server only)
 quality/    QualityData NBT, multipliers, attribute/mining/durability hooks
 workpiece/  hot workpiece data and its NBT codec
-block/ blockentity/ item/ registry/ network/ config/ command/ event/ util/ advancement/ guide/
+work/       hands-on work: rules, profiles, leases, actions; work/station/ = the four stations as Diegesis stations
+work/presentation/  library-independent presentation data: EventLedger, SmithPresence, SmithClip, SmithingKnowledge
+guide/      GuideData (25 chapters -> book entries), Lessons (the 26 + 13 demonstrations: component, topic, entry, profile)
+block/ blockentity/ item/ registry/ network/ config/ command/ event/ util/ advancement/
 compat/villager/  trades; compat/spartanweaponry/ Spartan types (only after a ModList check)
-client/     everything client-only: screens, renderers, particle, tooltip, packet handlers, JEI plugin (client/compat/jei)
+client/     everything client-only: screens, renderers, particle, tooltip, packet handlers, JEI plugin (client/compat/jei);
+            client/station/ = the Diegesis work-view client (behaviours, input routing, scenes);
+            client/guide/ = the Smithing Guide (Patchouli cards, GuideNavigator, HelpTopics; the only Patchouli user);
+            client/compat/ponder/ = the demonstrations (the only Ponder user; reached only when Ponder is loaded);
+            client/presentation/ = PresentationClock, poses (anim/ = the only playerAnimator user), rigs (geo/ = GeckoLib)
 mixin/      ItemStackMixin (durability conversion at the head of ItemStack#hurt); client/HumanoidModelMixin (tongs stab)
 ```
 
 ## Key Dependencies
+- Diegesis - **required** on both sides; `implementation fg.deobf("maven.modrinth:diegesis-api:${diegesis_modrinth_id}")`, `mods.toml` range `diegesis_version_range` (beta.10 up to, not including, 2.0; built against beta.12). Use only API that beta.10 already has, or raise the range's lower bound. The focused work views are Diegesis stations: `work/station` (common) and `client/station` (client) are the only places that use it, and only `com.pockyl.diegesis.api` types. A station opens only from the client's own block use (server-side `Diegesis.open` does not start the client's camera). Scenes: `assets/immersive_smithing/diegesis/stations/`.
+- Patchouli and GeckoLib 4 - **required** on both sides. The Smithing Guide is the Patchouli book `immersive_smithing:smithing_guide` (generated; edit `tools/guide/content.py`). The forge and grindstone block entities and the tools are GeckoLib animatables; bone phases come from `PresentationClock`, never GeckoLib's own clock.
+- playerAnimator and Ponder - **optional, clients only** (`mandatory=false`, `side="CLIENT"`), `compileOnly`, never bundled; dev runs load them (with Flywheel for Ponder) unless `-PwithoutOptionalMods`. Players get Ponder from Create. `ClientSetup` reaches `client/presentation/anim` (the only playerAnimator user, behind `SmithPoseDriver`; `NONE` when absent) and `client/compat/ponder` (the only Ponder user) only after a `ModList` check; the Ponder code poses its actor through `ActorPoses.driver()`, never playerAnimator directly. No other class may reference Ponder, Flywheel or playerAnimator. Versions and ranges: `gradle.properties`.
+- Presentation rule: the server sends `WorkEventPacket`/`SmithPosePacket`/`KnowledgePacket` (presentation only); one owner per effect, caches keyed by block entity or level identity (a demonstration's stations can share coordinates with real ones); demonstrations send nothing to the server.
 - JEI - optional; `compileOnly` API, `runtimeOnly` in dev. The plugin lives under `client/` and is only loaded by JEI.
 - Spartan Weaponry - optional; `compileOnly`. Its recipes are data (`forge:mod_loaded` first); Java access only through `compat/spartanweaponry/SpartanCompat`.
 

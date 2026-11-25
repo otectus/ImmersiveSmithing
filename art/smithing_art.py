@@ -149,6 +149,60 @@ def forged_metal(top=False):
         '2344322222223432', '2233222333222222', '2222222344322222', '1222221112222221',
     ], dict(zip('012345', ramp)))
 
+FORGED_ROWS = [
+    '3334444333344433', '4443333334333334', '3322223333222223', '3222333222223333',
+    '2223433222332222', '2233322222344322', '2222223322333222', '2333223322222233',
+    '2344322222233433', '2233222233322232', '2222222344322222', '2233322233222332',
+    '2344322222223432', '2233222333222222', '2222222344322222', '1222221112222221',
+]
+
+
+def tier_metal(ramp, bright=False):
+    """A tool tier's metal with the forged-metal patches and scuffs; bright = a worn, polished striking face."""
+    keys = [0, 1, 2, 3, 4, 4] if bright else [0, 0, 1, 2, 3, 4]
+    return sprite(FORGED_ROWS, {str(i): ramp[k] for i, k in enumerate(keys)})
+
+
+def leather(dark=False):
+    """Bellows leather: stitched panels with soft folds; dark = the shadowed fold of the bag."""
+    ramp = ['#2b1a12', '#3f2619', '#58341f', '#704429', '#875535', '#9b6942']
+    if dark:
+        ramp = ['#1d120c', '#2b1a12', '#3a2317', '#4b2e1d', '#5a3925', '#69432c']
+    return sprite([
+        '3344443333444433', '3455544334555443', '3445443334454433', '2333332223333322',
+        '1111111111111111', '3344443333444433', '3455544334555443', '3445443334454433',
+        '2333332223333322', '1111111111111111', '3344443333444433', '3455544334555443',
+        '3445443334454433', '2333332223333322', '0101010101010101', '1111111111111111',
+    ], dict(zip('012345', ramp)))
+
+
+def bronze_strip():
+    """A bronze band with rivets (bellows hinge, tongs rivet, hammer wrap)."""
+    return sprite([
+        '1111111111111111', '2222222222222222', '2333233323332333', '2323232323232323',
+        '2333233323332333', '2222222222222222', '1111111111111111', '0000000000000000',
+        '1111111111111111', '2222222222222222', '2333233323332333', '2323232323232323',
+        '2333233323332333', '2222222222222222', '1111111111111111', '0000000000000000',
+    ], dict(zip('0123', [BRONZE[0], BRONZE[1], BRONZE[2], BRONZE[3]])))
+
+
+def grip_wood():
+    """Wrapped handle grip: timber with a leather cord spiral, readable at a few pixels."""
+    im = worked_timber()
+    d = ImageDraw.Draw(im)
+    for y in range(0, 16, 3):
+        d.line((0, y, 15, y + 1), fill='#3f2619')
+    return im
+
+
+def gecko_sheet(swatches):
+    """A 64 x 32 GeckoLib texture: eight 16 x 16 material swatches (art/smithing_rigs.py SLOTS)."""
+    im, d = canvas((64, 32))
+    for slot, swatch in swatches.items():
+        im.paste(swatch, ((slot % 4) * 16, (slot // 4) * 16))
+    return im
+
+
 def textures():
     out = {}
     for tier, ramp in TIERS.items():
@@ -282,4 +336,19 @@ def textures():
         d.ellipse((x+2,y+2,x+61,y+61),fill='white')
     d.ellipse((102,6,153,57),fill=(0,0,0,0))
     out['gui/smithing.png']=im
+    # GeckoLib rig sheets (art/smithing_rigs.py): the bellows, the grinding wheel and the 3D tools of every tier.
+    plate = forged_metal(); d = ImageDraw.Draw(plate)
+    d.line((0,0,15,0),fill=IRON[4]); d.line((0,15,15,15),fill=IRON[1])
+    out['entity/workstations/forge_bellows.png'] = gecko_sheet({0: worked_timber(), 1: plate, 2: leather(), 3: leather(True),
+                                                                4: bronze_strip()})
+    out['entity/workstations/grindstone_wheel.png'] = gecko_sheet({0: out['block/grinding_wheel_edge.png'],
+                                                                   1: out['block/grinding_wheel_side.png'], 2: forged_metal()})
+    for tier, ramp in TIERS.items():
+        tip = tier_metal(ramp); d = ImageDraw.Draw(tip)
+        # Jaw tips darkened by the fire: a heat stain toward the very end.
+        for y in range(0, 6):
+            d.line((0, y, 15, y), fill=HEAT[0] if y < 2 else ramp[0])
+        out[f'item/tools/{tier}_smithing_tongs.png'] = gecko_sheet({0: tier_metal(ramp), 1: grip_wood(), 2: bronze_strip(), 3: tip})
+        out[f'item/tools/{tier}_smithing_hammer.png'] = gecko_sheet({0: tier_metal(ramp), 1: worked_timber(), 2: leather(),
+                                                                     3: tier_metal(ramp, True)})
     return out

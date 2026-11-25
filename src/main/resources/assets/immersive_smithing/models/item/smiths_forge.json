@@ -6,7 +6,7 @@
       "parent": "immersive_smithing:block/smiths_forge"
     },
     "moving_part": {
-      "parent": "immersive_smithing:block/forge_bellows_board"
+      "parent": "immersive_smithing:block/forge_bellows_icon"
     }
   },
   "display": {

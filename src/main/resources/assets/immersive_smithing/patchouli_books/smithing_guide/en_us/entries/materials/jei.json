@@ -1,0 +1,23 @@
+{
+  "name": "guide.immersive_smithing.jei.title",
+  "icon": "minecraft:knowledge_book",
+  "category": "immersive_smithing:materials",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.jei.0.text",
+      "title": "book.immersive_smithing.materials.jei.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.jei.1.text",
+      "title": "book.immersive_smithing.materials.jei.1.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.materials.jei.2.text",
+      "title": "book.immersive_smithing.materials.jei.2.title"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "version": 3,
+  "name": "quench_lift",
+  "description": "Immersive Smithing: quench lift",
+  "author": "Immersive Smithing",
+  "contact": 2,
+  "emote": {
+    "beginTick": 0,
+    "endTick": 8,
+    "stopTick": 11,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "linear",
+        "torso": {
+          "pitch": 15
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "rightArm": {
+          "pitch": -30,
+          "yaw": 4,
+          "roll": 2
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "leftArm": {
+          "pitch": -14,
+          "yaw": 0,
+          "roll": -5
+        }
+      },
+      {
+        "tick": 2,
+        "easing": "easeInQuad",
+        "torso": {
+          "pitch": 11
+        }
+      },
+      {
+        "tick": 2,
+        "easing": "easeInQuad",
+        "rightArm": {
+          "pitch": -40,
+          "yaw": 4,
+          "roll": 2
+        }
+      },
+      {
+        "tick": 2,
+        "easing": "easeInQuad",
+        "leftArm": {
+          "pitch": -14,
+          "yaw": 0,
+          "roll": -5
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "easeOutQuad",
+        "torso": {
+          "pitch": 2
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "easeOutQuad",
+        "rightArm": {
+          "pitch": -34,
+          "yaw": 4,
+          "roll": 3
+        }
+      },
+      {
+        "tick": 8,
+        "easing": "easeOutQuad",
+        "leftArm": {
+          "pitch": -12,
+          "yaw": 2,
+          "roll": -4
+        }
+      }
+    ]
+  }
+}

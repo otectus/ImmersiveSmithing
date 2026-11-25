@@ -1,0 +1,118 @@
+{
+  "version": 3,
+  "name": "recycle_reduced",
+  "description": "Immersive Smithing: recycle (reduced motion)",
+  "author": "Immersive Smithing",
+  "contact": 6,
+  "emote": {
+    "beginTick": 0,
+    "endTick": 10,
+    "stopTick": 13,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "linear",
+        "torso": {
+          "pitch": 2.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "rightArm": {
+          "pitch": -34.0,
+          "yaw": 4.0,
+          "roll": 3.0
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "leftArm": {
+          "pitch": -12.0,
+          "yaw": 2.0,
+          "roll": -4.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "easeInOutSine",
+        "torso": {
+          "pitch": 4.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "easeInOutSine",
+        "rightArm": {
+          "pitch": -53.0,
+          "yaw": 3.0,
+          "roll": 3.0
+        }
+      },
+      {
+        "tick": 4,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -12.0,
+          "yaw": 2.0,
+          "roll": -4.0
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeInOutSine",
+        "torso": {
+          "pitch": 5.5
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeInOutSine",
+        "rightArm": {
+          "pitch": -50.0,
+          "yaw": 3.0,
+          "roll": 16.5
+        }
+      },
+      {
+        "tick": 6,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -12.0,
+          "yaw": 2.0,
+          "roll": -4.0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "easeInOutSine",
+        "torso": {
+          "pitch": 5.0
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "easeInOutSine",
+        "rightArm": {
+          "pitch": -37.0,
+          "yaw": 6.0,
+          "roll": 3.5
+        }
+      },
+      {
+        "tick": 10,
+        "easing": "easeInOutSine",
+        "leftArm": {
+          "pitch": -17.0,
+          "yaw": -2.0,
+          "roll": -5.0
+        }
+      }
+    ]
+  }
+}

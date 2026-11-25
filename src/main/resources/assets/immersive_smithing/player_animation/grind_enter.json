@@ -1,0 +1,68 @@
+{
+  "version": 3,
+  "name": "grind_enter",
+  "description": "Immersive Smithing: grind enter",
+  "author": "Immersive Smithing",
+  "contact": 5,
+  "emote": {
+    "beginTick": 0,
+    "endTick": 5,
+    "stopTick": 8,
+    "isLoop": false,
+    "returnTick": 0,
+    "degrees": true,
+    "easeBeforeKeyframe": true,
+    "moves": [
+      {
+        "tick": 0,
+        "easing": "linear",
+        "torso": {
+          "pitch": 8
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "rightArm": {
+          "pitch": -46,
+          "yaw": -12,
+          "roll": 2
+        }
+      },
+      {
+        "tick": 0,
+        "easing": "linear",
+        "leftArm": {
+          "pitch": -46,
+          "yaw": 12,
+          "roll": -2
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeOutQuad",
+        "torso": {
+          "pitch": 12
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeOutQuad",
+        "rightArm": {
+          "pitch": -58,
+          "yaw": -16,
+          "roll": 1
+        }
+      },
+      {
+        "tick": 5,
+        "easing": "easeOutQuad",
+        "leftArm": {
+          "pitch": -58,
+          "yaw": 16,
+          "roll": -1
+        }
+      }
+    ]
+  }
+}

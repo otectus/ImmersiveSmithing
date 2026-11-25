@@ -6,12 +6,13 @@ import com.otectus.immersivesmithing.network.packet.CastIngotsPacket;
 import com.otectus.immersivesmithing.network.packet.CastResultPacket;
 import com.otectus.immersivesmithing.network.packet.CloseSessionPacket;
 import com.otectus.immersivesmithing.network.packet.ConfigSyncPacket;
-import com.otectus.immersivesmithing.network.packet.FocusPacket;
 import com.otectus.immersivesmithing.network.packet.GrindstonePreviewPacket;
+import com.otectus.immersivesmithing.network.packet.KnowledgePacket;
 import com.otectus.immersivesmithing.network.packet.OpenForgeScreenPacket;
 import com.otectus.immersivesmithing.network.packet.OpenMakersMarkPacket;
 import com.otectus.immersivesmithing.network.packet.SelectForgeRecipePacket;
 import com.otectus.immersivesmithing.network.packet.SignWorkPacket;
+import com.otectus.immersivesmithing.network.packet.SmithPosePacket;
 import com.otectus.immersivesmithing.network.packet.StationEffectPacket;
 import com.otectus.immersivesmithing.network.packet.StationNoticePacket;
 import com.otectus.immersivesmithing.network.packet.WorkActionPacket;
@@ -22,13 +23,38 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /**
  * Small, purpose-specific packets. Clients report intents only; the server owns every outcome. Protocol 6 (1.3.0's
- * hands-on stations) replaced the minigame packets with {@link WorkActionPacket}, {@link FocusPacket} and
- * {@link WorkEventPacket}; client and server must match exactly, and a mismatched pair is refused at login.
+ * hands-on stations) replaced the minigame packets with {@link WorkActionPacket} and {@link WorkEventPacket}; protocol 7
+ * (1.3.1) moved the focused work view to Diegesis, whose own messages open and close it, so the focus packet and the
+ * focus and release actions are gone; protocol 8 (1.3.1's library integration) gave every {@link WorkEventPacket} its
+ * identity (dimension, station instance, server serial, actor UUID, hand, piece, game time) and added the presentation
+ * state packets {@link SmithPosePacket} and {@link KnowledgePacket}. Client and server must match exactly, and a mismatched
+ * pair is refused at login.
  */
 public final class ModNetwork {
-    private static final String VERSION = "6";
+    public static final String VERSION = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(ImmersiveSmithing.id("main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
+
+    private static final java.util.concurrent.atomic.AtomicInteger CLIENT_SENT = new java.util.concurrent.atomic.AtomicInteger();
+
+    /**
+     * Every packet this mod sends from a client to the server goes through here, counted: the client pack test checks that
+     * a tutorial (or reading the guide) sends nothing at all.
+     */
+    public static void toServer(Object packet) {
+        CLIENT_SENT.incrementAndGet();
+        CHANNEL.sendToServer(packet);
+    }
+
+    /** Packets this client has sent to the server since the game started. */
+    public static int clientSent() {
+        return CLIENT_SENT.get();
+    }
+
+    /** Whether a peer's protocol version is accepted (exactly this one); the GameTests check the refusal of 7. */
+    public static boolean accepts(String version) {
+        return VERSION.equals(version);
+    }
 
     public static void register() {
         int id = 0;
@@ -57,12 +83,15 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(CastResultPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(CastResultPacket::encode).decoder(CastResultPacket::decode)
                 .consumerMainThread(CastResultPacket::handle).add();
-        CHANNEL.messageBuilder(FocusPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(FocusPacket::encode).decoder(FocusPacket::decode)
-                .consumerMainThread(FocusPacket::handle).add();
         CHANNEL.messageBuilder(WorkEventPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(WorkEventPacket::encode).decoder(WorkEventPacket::decode)
                 .consumerMainThread(WorkEventPacket::handle).add();
+        CHANNEL.messageBuilder(SmithPosePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(SmithPosePacket::encode).decoder(SmithPosePacket::decode)
+                .consumerMainThread(SmithPosePacket::handle).add();
+        CHANNEL.messageBuilder(KnowledgePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(KnowledgePacket::encode).decoder(KnowledgePacket::decode)
+                .consumerMainThread(KnowledgePacket::handle).add();
         // Client -> server
         CHANNEL.messageBuilder(SelectForgeRecipePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SelectForgeRecipePacket::encode).decoder(SelectForgeRecipePacket::decode)

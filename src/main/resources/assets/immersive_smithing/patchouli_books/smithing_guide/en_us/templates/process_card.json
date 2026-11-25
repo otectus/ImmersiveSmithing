@@ -1,0 +1,11 @@
+{
+  "components": [
+    {
+      "type": "patchouli:custom",
+      "class": "com.otectus.immersivesmithing.client.guide.ProcessCard",
+      "x": 0,
+      "y": 0,
+      "profile": "#profile"
+    }
+  ]
+}

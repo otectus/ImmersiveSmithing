@@ -15,7 +15,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The single entry point for station intents from clients, in both the focused scene and World view. Before any station
+ * The single entry point for station intents from clients, in both the focused work view (a Diegesis station) and World
+ * view. Before any station
  * code runs it checks, in order: a known action; finite numbers; a loaded station of a known kind at that position and the
  * exact station instance the client aimed at (a replaced block is a different station); a living, non-spectating smith
  * within reach of the real player's eyes and in their line of sight; the control lease (one writer per station, permission
@@ -33,15 +34,7 @@ public final class SmithingActionService {
         BlockEntity be = level.getBlockEntity(pos);
         WorkLeases.Station kind = stationOf(be);
         if (kind == null) return;
-        if (action == WorkAction.RELEASE) {
-            WorkLeases.Lease lease = WorkLeases.of(player);
-            if (lease != null && lease.station.pos().equals(pos)) WorkLeases.release(player, null);
-            return;
-        }
-        if (instanceOf(be) != packet.instance()) {
-            if (action == WorkAction.FOCUS) Feedback.fail(player, "station_changed");
-            return;
-        }
+        if (instanceOf(be) != packet.instance()) return;
         if (!player.isAlive() || player.isSpectator()) return;
         if (!WorkLeases.inReach(player, pos) || !WorkLeases.canSee(player, pos)) {
             Feedback.fail(player, "too_far");
@@ -49,9 +42,8 @@ public final class SmithingActionService {
             if (lease != null && lease.station.pos().equals(pos)) WorkLeases.release(player, Component.translatable("message.immersive_smithing.moved_away"));
             return;
         }
-        WorkLeases.Lease lease = WorkLeases.acquire(player, pos, kind, action == WorkAction.FOCUS);
+        WorkLeases.Lease lease = WorkLeases.acquire(player, pos, kind, false);
         if (lease == null || !lease.acceptSequence(packet.sequence()) || !WorkLeases.takeToken(lease)) return;
-        if (action == WorkAction.FOCUS) return;
         boolean heavy = (packet.flags() & WorkAction.HEAVY) != 0;
         int seq = packet.sequence();
         switch (kind) {

@@ -28,7 +28,7 @@ import java.util.UUID;
  * costs and gives nothing. Older worlds' grindstones get this block entity the first time they are used; nothing else in
  * the block changes. The piece on the rest belongs to the workshop like a chest's contents: anyone can take it.
  */
-public class SmithsGrindstoneBlockEntity extends BlockEntity {
+public class SmithsGrindstoneBlockEntity extends BlockEntity implements software.bernie.geckolib.animatable.GeoBlockEntity {
     private ItemStack piece = ItemStack.EMPTY;
     private boolean efficacy;
     @Nullable
@@ -214,5 +214,31 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity {
         if (level != null && !level.isClientSide) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         }
+    }
+
+    // ---------------------------------------------------------------- GeckoLib (presentation only)
+
+    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache geoCache =
+            software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
+
+    /**
+     * One idle controller: the {@code client.presentation.geo} rig sets the assembly's bones itself, every frame, from this
+     * block entity's synchronised state ({@code GeoClip}), so nothing here is ever triggered and nothing is saved.
+     */
+    @Override
+    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "presentation", 0,
+                state -> software.bernie.geckolib.core.object.PlayState.STOP));
+    }
+
+    @Override
+    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+        return geoCache;
+    }
+
+    /** The station's own clock: paused with the game, and advanced by a tutorial's scene in a demonstration level. */
+    @Override
+    public double getTick(Object blockEntity) {
+        return clock;
     }
 }

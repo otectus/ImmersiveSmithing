@@ -29,13 +29,21 @@ A Forge mod for Minecraft 1.20.1.
 7. **Fit and finish.** Fit its handle or other components at the anvil and collect the finished piece. Optionally,
    refine it at the Smith's Grindstone or engrave it.
 
-Using a station frames it in a **Cinematic** close-up; **Shoulder** and **World** views are also available (the
-camera never moves your character, and you can leave at any moment with Escape or a movement key). Every part can be
-used with the mouse or from the keyboard (arrow keys choose a part, Space acts). Stone tongs and a stone hammer are
+Using a station for hands-on work flies the camera to a framed **Cinematic** view of it, a
+[Diegesis](https://modrinth.com/mod/diegesis-api) station; **World** view keeps your own view instead. The camera never
+moves your character. Stations side by side are one workshop: a movement key flies over to the forge, anvil, trough or
+grindstone beside you, and leaves where there is none; Escape leaves at any moment. Every part can be used with the
+mouse or from the keyboard (arrow keys choose a part, Space acts), and the hotbar stays in view. Stone tongs and a stone hammer are
 enough to start, and a careful iron sword takes about a minute. Most metal weapons,
-tools and armor can no longer be made at a crafting table. Players receive the Smithing Guide, an in-game book
-with the details, the first time they obtain smithing tongs or a hammer. Every screen uses Minecraft's own look, and
-the guide reads like a written book.
+tools and armor can no longer be made at a crafting table. Players receive the Smithing Guide the first time they
+obtain smithing tongs or a hammer: a Patchouli book with live pages that show what this server actually does (recipes,
+metals and heat bands, every process's parts, quality, settings, your own key bindings), a Process Atlas of every kind
+of piece, and a "Watch" button on each subject that opens its Ponder demonstration. The help key (H by default) at a
+station opens the page about what you are doing or the last refusal; hold it to watch instead.
+
+At the stations, the bellows pump, the grinding wheel spins, and tongs and hammers of every tier are 3D tools in hand
+(GeckoLib); players working are seen working, with both hands (playerAnimator). All of it is presentation: the server
+decides every outcome.
 
 ## Stations and tools
 
@@ -179,11 +187,13 @@ trades, automation faces, loot quality, the Maker's Mark (signing) and the integ
 Fight, Epic Knights and single add-ons, Simply Swords, TerraFirmaCraft, the vanilla craft event, quality
 inheritance). Run `/reload` after changing recipe or integration options.
 
-`immersive_smithing-client.toml` covers presentation only: the work camera (Cinematic, Shoulder or World view, side,
-transition speed, field of view), reduced motion, work guides and expanded numeric status, hold or toggle for held
+`immersive_smithing-client.toml` covers presentation only: the work view (Cinematic or World view, side, transition
+speed, field of view), reduced motion, work guides and expanded numeric status, hold or toggle for held
 actions, effect volume, numeric quality scores in tooltips, reduced screen shake and flashes, particle amount,
-high-contrast guides, larger and colorblind-safe marks, cue sounds, and station messages kept above the hotbar
-(`stationNotices`, `noticeSeconds`; off uses the action bar). These options never change scoring.
+high-contrast guides, larger and colorblind-safe marks, cue sounds, station messages kept above the hotbar
+(`stationNotices`, `noticeSeconds`; off uses the action bar), and in `[presentation]` the smith's body animations
+(`workAnimations`: FULL, REDUCED, DISABLED), the stations' and tools' moving parts (`stationMotion`) and the
+demonstrations' camera (`tutorialMotion`). These options never change scoring.
 
 ## Commands
 
@@ -203,8 +213,14 @@ Operators (permission level 2):
 ## Requirements
 
 - Minecraft 1.20.1 with Forge 47 or later, Java 17.
-- Install on both the client and the server.
-- Optional: Just Enough Items, Jade.
+- [Diegesis](https://modrinth.com/mod/diegesis-api) `1.0.0-beta.10` or any later 1.x for Forge (tested up to `1.0.0-beta.12`)
+  ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/diegesis)), on both the client and the server.
+- [Patchouli](https://modrinth.com/mod/patchouli) `1.20.1-85-FORGE` and [GeckoLib](https://modrinth.com/mod/geckolib)
+  `4.8.4`, on both the client and the server.
+- Install on both the client and the server. The tested versions and the accepted ranges are in `gradle.properties`.
+- Optional: Just Enough Items, Jade; on the client, [playerAnimator](https://modrinth.com/mod/playeranimator)
+  `1.0.2-rc1+1.20` (the smith's body poses; without it players keep the vanilla swing) and Ponder `1.0.91` (the
+  demonstrations; it comes with Create 6.0.8 for 1.20.1. Without it the guide works and its Watch buttons are off).
 
 ## Building
 

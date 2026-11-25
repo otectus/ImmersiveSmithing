@@ -1,6 +1,7 @@
 package com.otectus.immersivesmithing.client.work;
 
 import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
@@ -51,19 +52,30 @@ public final class WorkHud {
         }
     }
 
-    public static void renderFocused(GuiGraphics g, Font font, FocusController.Focus focus, @Nullable WorkTargets.Target target, int width, int height) {
+    /**
+     * Space kept free at the bottom of a work view: the hotbar Diegesis keeps there (22), each row of tools it shows over it
+     * (22 and a gap of 2) and a gap.
+     */
+    private static int workViewBottom() {
+        return 22 + 24 * StationFocus.toolRows() + 4;
+    }
+
+    /** The work view's status beside the work and the key legend at the bottom; drawn on the station screen. */
+    public static void renderFocused(GuiGraphics g, Font font, BlockPos pos, WorkLeases.Station kind, @Nullable WorkTargets.Target target,
+                                     int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        List<Line> lines = lines(mc.level, focus.pos, focus.kind, target, true);
+        List<Line> lines = lines(mc.level, pos, kind, target, true);
         int panelWidth = panelWidth(width);
         int x = ClientConfig.get(ClientConfig.CAMERA_SIDE) == ClientConfig.Side.LEFT ? width - panelWidth - 8 : 8;
         // Controls have a stable home at the bottom; changing heat/status never makes the key legend jump.
-        List<Line> controls = hints(focus.kind, mc.level, focus.pos);
+        List<Line> controls = hints(kind, mc.level, pos);
         int controlWidth = width < 480 ? width - 16 : panelWidth;
         int controlHeight = panelHeight(font, controls, controlWidth);
-        int controlY = Math.max(8, height - 42 - controlHeight);
+        int controlY = Math.max(8, height - workViewBottom() - controlHeight);
         draw(g, font, controls, width < 480 ? 8 : x, controlY, controlWidth, controlHeight);
-        draw(g, font, lines, x, 8, panelWidth, Math.max(20, controlY - 14));
+        // A station with nothing on it (an empty grindstone) has no status: no empty panel either.
+        if (!lines.isEmpty()) draw(g, font, lines, x, 8, panelWidth, Math.max(20, controlY - 14));
     }
 
     private static int panelWidth(int width) {
@@ -77,18 +89,21 @@ public final class WorkHud {
         return ClientConfig.get(ClientConfig.CAMERA_SIDE) == ClientConfig.Side.LEFT ? new int[]{0, width - panel} : new int[]{panel, width};
     }
 
-    /** On small screens the key legend spans the bottom; notices must finish above it. */
+    /** Where work-view notices end: above the hotbar, and on small screens above the key legend spanning the bottom. */
     public static int noticeBottom(int width, int height) {
         Minecraft mc = Minecraft.getInstance();
-        FocusController.Focus focus = FocusController.current();
-        if (width >= 480 || focus == null || mc.level == null) return height - 58;
-        return height - 48 - panelHeight(mc.font, hints(focus.kind, mc.level, focus.pos), width - 16);
+        BlockPos pos = StationFocus.pos();
+        WorkLeases.Station kind = StationFocus.kind();
+        if (width >= 480 || pos == null || kind == null || mc.level == null) return height - workViewBottom() - 8;
+        return height - workViewBottom() - 6 - panelHeight(mc.font, hints(kind, mc.level, pos), width - 16);
     }
 
     /** World view: a few lines under the crosshair while looking at a station with work on it. */
     public static void renderWorld(GuiGraphics g, Font font, Level level, BlockPos pos, WorkLeases.Station kind, int width, int height) {
-        List<Line> lines = lines(level, pos, kind, null, false);
+        List<Line> lines = new ArrayList<>(lines(level, pos, kind, null, false));
         if (lines.isEmpty()) return;
+        Line help = helpLine(false);
+        if (help != null) lines.add(help);
         int panelWidth = Math.min(170, width / 2 - 22);
         // Above and to the right of the crosshair: station messages stack upwards from the hotbar, below it.
         int h = Math.min(panelHeight(font, lines, panelWidth), height / 2 - 10);
@@ -294,8 +309,19 @@ public final class WorkHud {
         };
         out.add(Line.text(Component.translatable(base, primary, secondary, WorkKeys.name(WorkKeys.FLIP), WorkKeys.name(WorkKeys.HEAVY)), DIM));
         out.add(Line.text(Component.translatable("hud.immersive_smithing.keys.common", WorkKeys.name(WorkKeys.PREVIOUS), WorkKeys.name(WorkKeys.NEXT),
-                WorkKeys.name(WorkKeys.ACT)), DIM));
+                WorkKeys.name(WorkKeys.ACT), WorkKeys.name(mc.options.keyLeft), WorkKeys.name(mc.options.keyRight)), DIM));
+        Line help = helpLine(true);
+        if (help != null) out.add(help);
         return out;
+    }
+
+    /** The help key, as bound: "H: help · hold H: watch" (no "watch" without the tutorials), or nothing when unbound. */
+    @Nullable
+    private static Line helpLine(boolean watch) {
+        if (WorkKeys.HELP.isUnbound()) return null;
+        boolean tutorials = watch && com.otectus.immersivesmithing.client.guide.GuideNavigator.tutorialsAvailable();
+        return Line.text(Component.translatable(tutorials ? "hud.immersive_smithing.keys.help" : "hud.immersive_smithing.keys.help_guide",
+                WorkKeys.name(WorkKeys.HELP)), DIM);
     }
 
     private static String percent(int heat) {

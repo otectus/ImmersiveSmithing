@@ -5,8 +5,8 @@ import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.config.ServerConfig;
-import com.otectus.immersivesmithing.network.ModNetwork;
-import com.otectus.immersivesmithing.network.packet.FocusPacket;
+import com.otectus.immersivesmithing.util.Feedback;
+import com.otectus.immersivesmithing.work.station.SmithingStations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -24,23 +24,23 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.UUID;
 
 /**
  * Temporary control of a station: one writer per work surface. A lease is taken by the first valid action (World view) or
- * a focus request, refreshed by every accepted action and released by the smith, by leaving, by damage while focused, by
- * death, logout, dimension change, the station going away, or {@code work.leaseIdleSeconds} without an action. It owns no
- * items and no progress: releasing it never changes the work, which lives in the station's block entity or the tongs.
- * Permission (spawn protection, claims) is checked when a lease is taken, through the same right-click event normal block
- * use fires, so packets never get around a protection that the block would have respected.
+ * by opening the station's focused work view (the Diegesis station, {@code work.station.SmithingStationLogic}), refreshed
+ * by every accepted action and, while the view is open, by the station itself, and released by the smith, by leaving the
+ * view, by damage while focused, by death, logout, dimension change, the station going away, or
+ * {@code work.leaseIdleSeconds} without an action. Ending a focused lease here also ends its view, with the reason shown to
+ * the smith. It owns no items and no progress: releasing it never changes the work, which lives in the station's block
+ * entity or the tongs. Permission (spawn protection, claims) is checked when a lease is taken, through the same
+ * right-click event normal block use fires, so packets never get around a protection that the block would have respected.
  */
 public final class WorkLeases {
     public enum Station {
@@ -57,7 +57,6 @@ public final class WorkLeases {
         public final UUID player;
         public final GlobalPos station;
         public final Station kind;
-        public final int nonce;
         boolean focused;
         long lastActive;
         int lastSequence = Integer.MIN_VALUE;
@@ -65,12 +64,17 @@ public final class WorkLeases {
         public long lastBlow = Long.MIN_VALUE / 2;
         int tokens = MAX_TOKENS;
         long tokenTick;
+        /** The level game time the hold began (presentation: observers' pose phase). */
+        long since;
 
-        Lease(UUID player, GlobalPos station, Station kind, int nonce) {
+        Lease(UUID player, GlobalPos station, Station kind) {
             this.player = player;
             this.station = station;
             this.kind = kind;
-            this.nonce = nonce;
+        }
+
+        public long since() {
+            return since;
         }
 
         public boolean focused() {
@@ -101,7 +105,6 @@ public final class WorkLeases {
     private static final long WORLD_VIEW_HOLD_TICKS = 60;
     private static final Map<GlobalPos, Lease> BY_STATION = new HashMap<>();
     private static final Map<UUID, Lease> BY_PLAYER = new HashMap<>();
-    private static final Random RANDOM = new Random();
     private static long serverTick;
 
     @Nullable
@@ -130,7 +133,7 @@ public final class WorkLeases {
         Lease lease = BY_STATION.get(key);
         if (lease != null && !lease.player.equals(player.getUUID()) && !lease.focused && serverTick - lease.lastActive > WORLD_VIEW_HOLD_TICKS) {
             // A World-view hold lapses a few seconds after its last action, so a shared workshop is not blocked.
-            release(lease, null, null);
+            release(lease, player.server.getPlayerList().getPlayer(lease.player), null);
             lease = null;
         }
         if (lease != null && !lease.player.equals(player.getUUID())) {
@@ -144,18 +147,14 @@ public final class WorkLeases {
             }
             Lease previous = BY_PLAYER.get(player.getUUID());
             if (previous != null) release(previous, player, null);
-            lease = new Lease(player.getUUID(), key, kind, RANDOM.nextInt());
+            lease = new Lease(player.getUUID(), key, kind);
+            lease.since = player.level().getGameTime();
             BY_STATION.put(key, lease);
             BY_PLAYER.put(player.getUUID(), lease);
+            com.otectus.immersivesmithing.work.presentation.SmithPresence.update(player);
         }
         lease.lastActive = serverTick;
-        if (focus && !lease.focused) {
-            lease.focused = true;
-            if (!(player instanceof FakePlayer)) {
-                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                        new FocusPacket(true, pos, kind.ordinal(), lease.nonce, Component.empty()));
-            }
-        }
+        if (focus) lease.focused = true;
         return lease;
     }
 
@@ -163,18 +162,32 @@ public final class WorkLeases {
         return lease.takeToken(serverTick);
     }
 
-    /** The smith lets go of the station (Escape, moving away, an explicit release). */
+    /** The smith lets go of the station (moving away, an explicit release); a focused view there ends with it. */
     public static void release(ServerPlayer player, @Nullable Component reason) {
         Lease lease = BY_PLAYER.get(player.getUUID());
         if (lease != null) release(lease, player, reason);
     }
 
+    /**
+     * The smith's work view at {@code pos} ended in Diegesis (left, went over to a neighbour, walked off, logged out): the
+     * lease there goes too, without ending a view that is already closing.
+     */
+    public static void endFocus(ServerPlayer player, BlockPos pos) {
+        Lease lease = BY_PLAYER.get(player.getUUID());
+        if (lease == null || !lease.station.equals(GlobalPos.of(player.level().dimension(), pos))) return;
+        BY_STATION.remove(lease.station, lease);
+        BY_PLAYER.remove(lease.player, lease);
+        com.otectus.immersivesmithing.work.presentation.SmithPresence.update(player);
+    }
+
     private static void release(Lease lease, @Nullable ServerPlayer player, @Nullable Component reason) {
         BY_STATION.remove(lease.station, lease);
         BY_PLAYER.remove(lease.player, lease);
+        if (player != null) com.otectus.immersivesmithing.work.presentation.SmithPresence.update(player);
+        else com.otectus.immersivesmithing.work.presentation.SmithPresence.forget(lease.player);
         if (lease.focused && player != null && !(player instanceof FakePlayer) && player.connection != null) {
-            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                    new FocusPacket(false, lease.station.pos(), lease.kind.ordinal(), lease.nonce, reason != null ? reason : Component.empty()));
+            SmithingStations.leave(player, lease.station.pos());
+            if (reason != null && !reason.getString().isEmpty()) Feedback.warn(player, reason);
         }
     }
 
@@ -198,6 +211,7 @@ public final class WorkLeases {
     public static void onServerStopping() {
         BY_STATION.clear();
         BY_PLAYER.clear();
+        com.otectus.immersivesmithing.work.presentation.SmithPresence.onServerStopping();
     }
 
     /** Checks every lease a few times a second; anything no longer valid is released with the reason. */
@@ -217,15 +231,21 @@ public final class WorkLeases {
             else if (!stationPresent(player.serverLevel(), lease)) why = "station_missing";
             else if (!inReach(player, lease.station.pos())) why = "moved_away";
             else if (lease.focused && player.hurtTime > 0) why = "session_interrupted";
-            else if (serverTick - lease.lastActive > idle) why = ""; // a focused client refreshes its lease while open
+            else if (serverTick - lease.lastActive > idle) why = ""; // an open work view refreshes its lease every tick
             if (why != null) release(lease, player, why.isEmpty() ? null : Component.translatable("message.immersive_smithing." + why));
         }
     }
 
-    /** Keeps a focused lease alive while the smith is merely looking (no action for a while is fine while focused). */
+    /** Keeps a smith's lease alive while they work without an action for a while (the grindstone's held edge). */
     public static void keepAlive(ServerPlayer player) {
         Lease lease = BY_PLAYER.get(player.getUUID());
         if (lease != null) lease.lastActive = serverTick;
+    }
+
+    /** Keeps the lease at {@code pos} alive while the smith's work view there is open, merely looking included. */
+    public static void keepAlive(ServerPlayer player, BlockPos pos) {
+        Lease lease = BY_PLAYER.get(player.getUUID());
+        if (lease != null && lease.station.equals(GlobalPos.of(player.level().dimension(), pos))) lease.lastActive = serverTick;
     }
 
     private static boolean stationPresent(ServerLevel level, Lease lease) {

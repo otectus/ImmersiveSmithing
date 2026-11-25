@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.hammer_head",
+  "icon": "immersive_smithing:hot_workpiece",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 7,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:hammer_head"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:hammer_head"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.hammer_head.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_hammer_head",
+      "entry": "immersive_smithing:atlas/hammer_head",
+      "text": ""
+    }
+  ]
+}

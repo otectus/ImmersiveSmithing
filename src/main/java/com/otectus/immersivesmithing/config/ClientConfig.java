@@ -11,9 +11,19 @@ public final class ClientConfig {
     public enum ParticleAmount { NORMAL, REDUCED, MINIMAL }
 
     /** How the view behaves while working at a station. All three play by identical rules and reach the same quality. */
-    public enum CameraMode { CINEMATIC, SHOULDER, WORLD }
+    /** CINEMATIC: the station's work view (a Diegesis station). WORLD: no work view. 1.3.0's SHOULDER is read as CINEMATIC. */
+    public enum CameraMode { CINEMATIC, WORLD }
 
     public enum Side { RIGHT, LEFT }
+
+    /** The smith's body animations (yours and other players'): full, reduced (short, small, no sway) or off. */
+    public enum WorkAnimations { FULL, REDUCED, DISABLED }
+
+    /** Station mechanisms and tools (bellows, wheel, tongs, hammers): full motion or reduced (shorter, smaller steps). */
+    public enum StationMotion { FULL, REDUCED }
+
+    /** Tutorial camera motion: normal, or reduced (fewer turns, no sweeps). */
+    public enum TutorialMotion { NORMAL, REDUCED }
 
     public static final ForgeConfigSpec.EnumValue<CameraMode> CAMERA_MODE;
     public static final ForgeConfigSpec.DoubleValue CAMERA_TRANSITION_SPEED;
@@ -39,6 +49,9 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.IntValue FEEDBACK_LABEL_MS;
     public static final ForgeConfigSpec.BooleanValue STATION_NOTICES;
     public static final ForgeConfigSpec.IntValue NOTICE_SECONDS;
+    public static final ForgeConfigSpec.EnumValue<WorkAnimations> WORK_ANIMATIONS;
+    public static final ForgeConfigSpec.EnumValue<StationMotion> STATION_MOTION;
+    public static final ForgeConfigSpec.EnumValue<TutorialMotion> TUTORIAL_MOTION;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -47,12 +60,14 @@ public final class ClientConfig {
                 .define("showNumericQualityScores", false);
         b.pop();
         b.comment("Working at a station").push("camera");
-        CAMERA_MODE = b.comment("CINEMATIC: a short, collision-safe move to a framed view of the station. SHOULDER: a small offset beside",
-                        "your own view. WORLD: no camera movement at all; work with ordinary clicks. Every mode reaches the same quality.")
+        CAMERA_MODE = b.comment("CINEMATIC: using a station for hands-on work flies the camera to its framed work view (a Diegesis",
+                        "station; stations side by side are reached with the movement keys). WORLD: no camera movement at all; work",
+                        "with ordinary clicks. Every mode reaches the same quality.")
                 .defineEnum("mode", CameraMode.CINEMATIC);
-        CAMERA_TRANSITION_SPEED = b.comment("Speed of the camera's move into and out of a work view. 0 cuts directly.")
+        CAMERA_TRANSITION_SPEED = b.comment("Speed of the camera's flights into and out of a work view, over to a station beside it and to",
+                        "the fitting close-up. 0 cuts directly.")
                 .defineInRange("transitionSpeed", 1.0, 0.0, 3.0);
-        CAMERA_SIDE = b.comment("The side the work view and tools favour; LEFT mirrors them for left-handed play.")
+        CAMERA_SIDE = b.comment("The side the work view's camera and status panel favour; LEFT mirrors them for left-handed play.")
                 .defineEnum("side", Side.RIGHT);
         CAMERA_FOV = b.comment("Field of view of the work view, in degrees. Your saved FOV is never changed.")
                 .defineInRange("fov", 55, 30, 90);
@@ -72,7 +87,7 @@ public final class ClientConfig {
         SOUND_CUE_VOLUME = b.comment("Volume of those cues.").defineInRange("soundCueVolume", 0.8, 0.0, 1.0);
         FEEDBACK_LABEL_MS = b.comment("How long a work result (\"Too cold\", \"Overworked\") stays readable beside the piece, in milliseconds.")
                 .defineInRange("feedbackLabelMs", 2500, 500, 10000);
-        REDUCED_MOTION = b.comment("No camera travel (direct cuts), no camera shake, no follow shots and no extra tool sway.")
+        REDUCED_MOTION = b.comment("No camera flights (direct cuts), no HUD slide, no camera shake, no follow shots and no extra tool sway.")
                 .define("reducedMotion", false);
         SHOW_WORK_GUIDES = b.comment("Chalk marks, socket cues and the outline of the part under the cursor.")
                 .define("showWorkGuides", true);
@@ -87,6 +102,17 @@ public final class ClientConfig {
                 .define("stationNotices", true);
         NOTICE_SECONDS = b.comment("How long a station message stays above the hotbar.")
                 .defineInRange("noticeSeconds", 8, 2, 60);
+        b.pop();
+        b.comment("Presentation of the work: how the smith's body, the stations and the tutorials move. Presentation only:",
+                "every setting reaches the same actions, quality and costs, and other players are unaffected.").push("presentation");
+        WORK_ANIMATIONS = b.comment("The smith's body animations, for you and other players: FULL, REDUCED (short, small motions without",
+                        "sway) or DISABLED (the plain arm swing, as without animations).")
+                .defineEnum("workAnimations", WorkAnimations.FULL);
+        STATION_MOTION = b.comment("Moving parts of the stations and tools (bellows, grinding wheel, tongs' jaws, the work tools):",
+                        "FULL, or REDUCED (smaller, shorter movements; open, gripping, raised and lowered stay distinct).")
+                .defineEnum("stationMotion", StationMotion.FULL);
+        TUTORIAL_MOTION = b.comment("Camera motion in the smithing tutorials: NORMAL, or REDUCED (no camera turns).")
+                .defineEnum("tutorialMotion", TutorialMotion.NORMAL);
         b.pop();
         b.comment("Pattern book").push("patternBook");
         FAVORITE_PATTERNS = b.comment("Recipe ids starred in the pattern book; shown first.")
@@ -111,6 +137,16 @@ public final class ClientConfig {
 
     public static <T extends Enum<T>> T get(ForgeConfigSpec.EnumValue<T> value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
+    }
+
+    /** Whether body animations play reduced: the option, or reduced motion. */
+    public static boolean reducedWorkAnimations() {
+        return get(WORK_ANIMATIONS) == WorkAnimations.REDUCED || get(REDUCED_MOTION);
+    }
+
+    /** Whether station and tool motion is reduced: the option, or reduced motion. */
+    public static boolean reducedStationMotion() {
+        return get(STATION_MOTION) == StationMotion.REDUCED || get(REDUCED_MOTION);
     }
 
     public static ParticleAmount particleAmount() {

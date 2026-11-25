@@ -1,0 +1,26 @@
+{
+  "name": "process.immersive_smithing.short_blade",
+  "icon": "immersive_smithing:hot_workpiece",
+  "category": "immersive_smithing:atlas",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "immersive_smithing:process_card",
+      "profile": "immersive_smithing:short_blade"
+    },
+    {
+      "type": "immersive_smithing:process_examples",
+      "profile": "immersive_smithing:short_blade"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.immersive_smithing.atlas.short_blade.2.text"
+    },
+    {
+      "type": "immersive_smithing:watch",
+      "lesson": "atlas_short_blade",
+      "entry": "immersive_smithing:atlas/short_blade",
+      "text": ""
+    }
+  ]
+}
