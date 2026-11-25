@@ -7,8 +7,8 @@ passes the pack-test expectations to the clients, which then also compare their 
   --extra-mods <epic-fight.jar> <epic-knights.jar> --expect epicfight,epicknights
 Required dependencies are added from the pinned production jars Gradle downloaded (versions from gradle.properties)
 unless --extra-mods already names one: the server gets only those required on both sides (Diegesis, Patchouli,
-GeckoLib), as a real dedicated server would, and the clients also get the client-only playerAnimator. Ponder and Flywheel
-come inside the mod's own jar (JarJar), on both sides.
+GeckoLib), as a real dedicated server would, and the clients also get the optional playerAnimator. Ponder is optional and
+never added.
 
 --server-only boots just that dedicated server with nothing but the mod and its both-sides dependencies (no test agent),
 waits for it to finish starting, stops it and checks the log for client-only class loading: the minimal-server check.

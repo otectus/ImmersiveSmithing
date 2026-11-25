@@ -1,8 +1,6 @@
 package com.otectus.immersivesmithing.work.station;
 
 import com.otectus.immersivesmithing.ImmersiveSmithing;
-import com.otectus.immersivesmithing.util.Feedback;
-import com.otectus.immersivesmithing.work.SmithingActionService;
 import com.otectus.immersivesmithing.work.WorkLeases;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.station.StationContext;
@@ -15,12 +13,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * What Diegesis asks the server about a smithing station in use. Opening a station takes the smith's work lease there,
- * closing it (Escape, the inventory key, going over to a neighbour, walking off, logging out) gives it back, and the lease
- * is kept alive while the smith works. Everything else is refused: the library has no slots, controls or custom actions
- * here, so it offers no second path to the work, whose actions arrive on Smithing's own channel and are checked against the
- * same lease. Ending a lease on the server for any other reason (damage, the station gone, an idle hold) ends the view
- * too ({@link WorkLeases}).
+ * What Diegesis asks the server about a smithing station in use. Opening a station takes the smith's work lease there (the
+ * open condition admitted them a moment before, {@link SmithingStations}), closing it (Escape, the inventory key, going over
+ * to a neighbour, walking off, logging out) gives it back, and the lease is kept alive while the smith works. Everything else
+ * is refused: the library has no slots, controls or custom actions here, so it offers no second path to the work, whose
+ * actions arrive on Smithing's own channel and are checked against the same lease. Ending a lease on the server for any other
+ * reason (damage, the station gone, an idle hold) ends the view too ({@link WorkLeases}). Effects a client shares through the
+ * library are only a look the library passes on to the players around; nothing here hears them.
  */
 final class SmithingStationLogic implements StationLogic {
     private final WorkLeases.Station kind;
@@ -31,28 +30,18 @@ final class SmithingStationLogic implements StationLogic {
 
     @Override
     public void onOpen(StationContext station, Player player) {
-        if (!(player instanceof ServerPlayer sp)) return;
+        if (!(player instanceof ServerPlayer smith)) return;
         BlockPos pos = station.pos().immutable();
-        boolean admitted;
-        if (SmithingActionService.stationOf(station.blockEntity()) != kind) {
-            admitted = false;
-        } else if (!WorkLeases.inReach(sp, pos) || !WorkLeases.canSee(sp, pos)) {
-            Feedback.fail(sp, "too_far");
-            admitted = false;
-        } else {
-            // Tells the smith why when another smith holds the station or protection forbids it.
-            admitted = WorkLeases.acquire(sp, pos, kind, true) != null;
-        }
-        if (!admitted) {
-            // Diegesis is still opening the station: the smith leaves it once that is done.
-            sp.server.tell(new TickTask(sp.server.getTickCount(), () -> {
-                try {
-                    SmithingStations.leave(sp, pos);
-                } catch (RuntimeException e) {
-                    ImmersiveSmithing.LOGGER.error("Could not end the refused work view at {}", pos, e);
-                }
-            }));
-        }
+        if (WorkLeases.admits(smith, pos, kind) && WorkLeases.acquire(smith, pos, kind, true) != null) return;
+        // Something changed between the admission and here. Diegesis is still opening the station: the smith leaves it once
+        // that is done.
+        smith.server.tell(new TickTask(smith.server.getTickCount(), () -> {
+            try {
+                SmithingStations.leave(smith, pos);
+            } catch (RuntimeException e) {
+                ImmersiveSmithing.LOGGER.error("Could not end the refused work view at {}", pos, e);
+            }
+        }));
     }
 
     @Override

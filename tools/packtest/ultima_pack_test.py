@@ -10,18 +10,21 @@ stops presenting (for example stuck on Forge's early loading screen) is detected
 reaching the title screen. The immersive_smithing_packtest agent (build/libs/*-packtest.jar) then creates a flat world,
 checks the smithing data, takes framebuffer screenshots and quits.
 
-Required dependencies the pack lacks (Diegesis; Patchouli or GeckoLib if a pack lacks them) are added to the copy from
-the pinned production jars Gradle downloaded (versions from gradle.properties), so the copy can load the mod. Ponder and
-playerAnimator are optional and never added: the run uses whatever the pack has. The real instance is never changed.
---extra-mods adds more jars (for example Create, to bring Ponder and play the demonstrations).
+Required dependencies the pack lacks, or has only in an older release than the pinned one (Diegesis, Patchouli, GeckoLib),
+come into the copy as the pinned production jars Gradle downloaded (versions from gradle.properties), so the copy can load
+the mod; the summary names what was replaced. Ponder and playerAnimator are optional and never added: the run uses whatever
+the pack has. The real instance is never changed. --extra-mods adds more jars (for example Create, to bring Ponder and play
+the demonstrations); --leave-out leaves pack jars out of the copy, for a pack that does not load as it stands.
 
 Usage:
   python3 tools/packtest/ultima_pack_test.py [--label NAME] [--without-mod] [--mod-jar PATH]
          [--early-window-control true|false] [--no-world] [--expect spartan,shields,upgrades] [--timeout 900]
+         [--extra-mods PATH...] [--leave-out NAME...]
 Exit code 0 = PASS.
 """
 import argparse
 import hashlib
+import itertools
 import json
 import os
 import pathlib
@@ -30,7 +33,9 @@ import shutil
 import subprocess
 import sys
 import time
+import tomllib
 import uuid
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INSTALL = pathlib.Path('/home/otectus/Documents/curseforge/minecraft/Install')
@@ -51,28 +56,59 @@ def gradle_property(name):
     raise SystemExit(f'gradle.properties has no {name}')
 
 
-# The mod's required dependencies: (name fragments that identify a jar already in a pack, Gradle cache path, file name).
-# A pack without one gets the pinned production jar Gradle downloaded (versions from gradle.properties).
+# The mod's required dependencies: (mod id, name fragments that identify a jar already in a pack, Gradle cache path, file name,
+# gradle.properties keys of the path's {v} and of the version). A pack without one, or with an older release, gets the pinned
+# production jar Gradle downloaded.
 REQUIRED = [
-    (('diegesis',), 'maven.modrinth/diegesis-api/{v}', 'diegesis-api-{v}.jar', 'diegesis_modrinth_id'),
-    (('patchouli',), 'vazkii.patchouli/Patchouli/{v}', 'Patchouli-{v}.jar', 'patchouli_version'),
-    (('geckolib',), 'software.bernie.geckolib/geckolib-forge-1.20.1/{v}', 'geckolib-forge-1.20.1-{v}.jar', 'geckolib_version'),
+    ('diegesis', ('diegesis',), 'maven.modrinth/diegesis-api/{v}', 'diegesis-api-{v}.jar', 'diegesis_modrinth_id', 'diegesis_version'),
+    ('patchouli', ('patchouli',), 'vazkii.patchouli/Patchouli/{v}', 'Patchouli-{v}.jar', 'patchouli_version', 'patchouli_version'),
+    ('geckolib', ('geckolib',), 'software.bernie.geckolib/geckolib-forge-1.20.1/{v}', 'geckolib-forge-1.20.1-{v}.jar', 'geckolib_version',
+     'geckolib_version'),
 ]
 
 
+def mod_version(jar, mod_id):
+    """The version a jar gives the mod (mods.toml, or the manifest it points to), or None for another mod's jar."""
+    try:
+        with zipfile.ZipFile(jar) as archive:
+            mods = tomllib.loads(archive.read('META-INF/mods.toml').decode('utf-8')).get('mods', [])
+            version = next((mod.get('version') for mod in mods if mod.get('modId') == mod_id), None)
+            if version == '${file.jarVersion}':
+                manifest = archive.read('META-INF/MANIFEST.MF').decode('utf-8')
+                version = next((line.split(':', 1)[1].strip() for line in manifest.splitlines()
+                                if line.startswith('Implementation-Version:')), None)
+            return version
+    except (KeyError, ValueError, zipfile.BadZipFile):
+        return None
+
+
+def older(version, pinned):
+    """Whether a release comes before the pinned one, part by part (1.0.0-beta.9 before 1.0.0-beta.19.3 before 1.0.0)."""
+    def rank(part):
+        # A word is a pre-release, before the release without it; a number comes after it.
+        return (1, 0) if part is None else (2, int(part)) if part.isdigit() else (0, part)
+    for a, b in itertools.zip_longest(re.split(r'[.+-]', version), re.split(r'[.+-]', pinned)):
+        if rank(a) != rank(b):
+            return rank(a) < rank(b)
+    return False
+
+
 def required_jars():
-    """The mod's required dependencies the pack does not have: the pinned production jars Gradle downloaded."""
-    present = [jar.name.lower() for jar in (PACK / 'mods').iterdir() if jar.name.endswith('.jar')]
-    jars = []
-    for fragments, folder, name, prop in REQUIRED:
-        if any(f in jar for jar in present for f in fragments):
+    """(pack jars the test copy leaves out, pinned production jars it gets instead)."""
+    pack = [jar for jar in sorted((PACK / 'mods').iterdir()) if jar.name.endswith('.jar')]
+    left_out, added = [], []
+    for mod_id, fragments, folder, name, prop, version_prop in REQUIRED:
+        have = [(jar, mod_version(jar, mod_id)) for jar in pack if any(f in jar.name.lower() for f in fragments)]
+        have = [(jar, version) for jar, version in have if version]
+        if have and not any(older(version, gradle_property(version_prop)) for _, version in have):
             continue
         version = gradle_property(prop)
         found = sorted((GRADLE_FILES / folder.format(v=version)).glob('*/' + name.format(v=version)))
         if not found:
             raise SystemExit(f'{name.format(v=version)} is required but neither the pack nor the Gradle cache has it; build first')
-        jars.append(found[0])
-    return jars
+        left_out += [jar.name for jar, _ in have]
+        added.append(found[0])
+    return left_out, added
 
 
 def allowed(rules):
@@ -86,11 +122,11 @@ def allowed(rules):
     return answer
 
 
-def build_instance(work, mod_jar, agent_jar, early_window_control):
+def build_instance(work, mod_jar, agent_jar, early_window_control, left_out):
     (work / 'mods').mkdir(parents=True)
     linked = 0
     for jar in sorted((PACK / 'mods').iterdir()):
-        if not jar.name.endswith('.jar') or jar.name.startswith(OWN_JAR_PREFIXES):
+        if not jar.name.endswith('.jar') or jar.name.startswith(OWN_JAR_PREFIXES) or jar.name in left_out:
             continue
         target = work / 'mods' / jar.name
         try:
@@ -220,6 +256,8 @@ def main():
     parser.add_argument('--expect', default='')
     parser.add_argument('--extra-mods', type=pathlib.Path, nargs='*', default=[],
                         help='original production jars added only to the isolated test copy (e.g. pinned Epic Knights)')
+    parser.add_argument('--leave-out', nargs='*', default=[], metavar='NAME',
+                        help='file names of pack jars the test copy goes without (mods that keep the pack itself from loading)')
     parser.add_argument('--timeout', type=int, default=900)
     parser.add_argument('--observe-after-title', type=int, default=30,
                         help='seconds to keep watching after the title screen when no agent runs')
@@ -227,6 +265,9 @@ def main():
     for extra in args.extra_mods:
         if not extra.is_file() or extra.suffix != '.jar':
             parser.error(f'Extra mod is not a jar: {extra}')
+    for name in args.leave_out:
+        if not (PACK / 'mods' / name).is_file():
+            parser.error(f'The pack has no jar of this name: {name}')
 
     libs = ROOT / 'build' / 'libs'
     mod_jar = agent_jar = None
@@ -238,10 +279,10 @@ def main():
     if work.exists():
         raise SystemExit(f'Refusing to reuse {work}')
     work.mkdir(parents=True)
-    linked = build_instance(work, mod_jar, agent_jar, args.early_window_control)
-    if mod_jar:
-        given = {extra.name.lower() for extra in args.extra_mods}
-        args.extra_mods += [jar for jar in required_jars() if jar.name.lower() not in given]
+    replaced, pinned = required_jars() if mod_jar else ([], [])
+    linked = build_instance(work, mod_jar, agent_jar, args.early_window_control, [*replaced, *args.leave_out])
+    given = {extra.name.lower() for extra in args.extra_mods}
+    args.extra_mods += [jar for jar in pinned if jar.name.lower() not in given]
     for extra in args.extra_mods:
         destination = work / 'mods' / extra.name
         if destination.exists():
@@ -254,9 +295,12 @@ def main():
     cmd = launch_command(work, props)
     artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in [mod_jar, agent_jar, *args.extra_mods] if p}
     (work / 'launch.json').write_text(json.dumps({'command': cmd, 'artifacts': artifacts, 'pack_jars': linked,
+                                                  'pack_jars_replaced': replaced, 'pack_jars_left_out': args.leave_out,
                                                   'early_window_control': args.early_window_control}, indent=2))
     print(f'[packtest] {work.name}: {linked} pack jars, mod={mod_jar.name if mod_jar else "none"}, '
-          f'earlyWindowControl={args.early_window_control or "pack default"}', flush=True)
+          f'earlyWindowControl={args.early_window_control or "pack default"}'
+          + (f', replaced by the pinned release: {", ".join(replaced)}' if replaced else '')
+          + (f', left out: {", ".join(args.leave_out)}' if args.leave_out else ''), flush=True)
 
     captures = work / 'captures'
     captures.mkdir()
@@ -323,7 +367,8 @@ def main():
     passed = (freeze in ('OK', 'UNOBSERVED') and title_at is not None and not own_frames and not own_errors and not crashes
               and (agent_jar is None or args.no_world or (result is not None and result.get('pass'))))
     summary = {'pass': passed, 'freeze': freeze, 'title_seconds': title_at, 'elapsed_seconds': round(elapsed),
-               'exit_code': proc.returncode, 'agent_result': result, 'own_stack_frames': own_frames[:20],
+               'exit_code': proc.returncode, 'pack_jars_replaced': replaced, 'pack_jars_left_out': args.leave_out,
+               'agent_result': result, 'own_stack_frames': own_frames[:20],
                'own_error_lines': own_errors[:20], 'crash_reports': crashes, 'frames': frames}
     (work / 'summary.json').write_text(json.dumps(summary, indent=2))
     print(f'[packtest] {"PASS" if passed else "FAIL"}: freeze={freeze}, title={title_at and round(title_at)}s, '

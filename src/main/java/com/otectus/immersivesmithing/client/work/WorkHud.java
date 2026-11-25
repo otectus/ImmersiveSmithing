@@ -110,6 +110,32 @@ public final class WorkHud {
         draw(g, font, lines, width / 2 + 14, Math.max(4, height / 2 - 6 - h), panelWidth, h);
     }
 
+    /** Whether something at a station changes by itself: a billet or a resting piece, a hot piece on the anvil, a piece in the water. */
+    public static boolean goesOn(@Nullable BlockEntity be) {
+        if (be instanceof SmithsForgeBlockEntity forge) return forge.job() != null || forge.restOccupied();
+        if (be instanceof SmithsAnvilBlockEntity anvil) return anvil.workpiece() != null && !anvil.workpiece().stage().quenched();
+        return be instanceof SmithsTroughBlockEntity trough && trough.occupied();
+    }
+
+    /** At another mod's station: what goes on at the smithing station left, as the World view says it, where a work view has its status. */
+    public static void renderAway(GuiGraphics g, Font font, Level level, BlockPos pos, WorkLeases.Station kind, int width, int height) {
+        List<Line> lines = new ArrayList<>(lines(level, pos, kind, null, false));
+        if (lines.isEmpty()) return;
+        lines.add(0, Line.text(away(level, pos), DIM));
+        int panelWidth = panelWidth(width);
+        int x = ClientConfig.get(ClientConfig.CAMERA_SIDE) == ClientConfig.Side.LEFT ? width - panelWidth - 8 : 8;
+        draw(g, font, lines, x, 8, panelWidth, height / 2);
+    }
+
+    /** Spoken on arriving at another mod's station: what goes on at the smithing station left. */
+    public static Component narrationAway(Level level, BlockPos pos, WorkLeases.Station kind) {
+        return Component.empty().append(away(level, pos)).append(". ").append(narration(level, pos, kind, null));
+    }
+
+    private static Component away(Level level, BlockPos pos) {
+        return Component.translatable("hud.immersive_smithing.away", level.getBlockState(pos).getBlock().getName());
+    }
+
     private static int lineHeight(Font font, Line line, int panelWidth) {
         int text = font.split(line.text, panelWidth - 12).size() * 10;
         if (line.bands != null) return text + 6 * line.heat.length + 2;
@@ -302,8 +328,10 @@ public final class WorkHud {
         List<Line> out = new ArrayList<>();
         String base = switch (kind) {
             case FORGE -> "hud.immersive_smithing.keys.forge";
-            case ANVIL -> level.getBlockEntity(pos) instanceof SmithsAnvilBlockEntity a && a.workpiece() != null && a.workpiece().stage().quenched()
-                    ? "hud.immersive_smithing.keys.fitting" : "hud.immersive_smithing.keys.anvil";
+            case ANVIL -> !(level.getBlockEntity(pos) instanceof SmithsAnvilBlockEntity a) ? "hud.immersive_smithing.keys.anvil"
+                    : a.hasOutput() ? "hud.immersive_smithing.keys.collect"
+                    : a.workpiece() != null && a.workpiece().stage().quenched() ? "hud.immersive_smithing.keys.fitting"
+                    : "hud.immersive_smithing.keys.anvil";
             case TROUGH -> "hud.immersive_smithing.keys.trough";
             case GRINDSTONE -> "hud.immersive_smithing.keys.grindstone";
         };

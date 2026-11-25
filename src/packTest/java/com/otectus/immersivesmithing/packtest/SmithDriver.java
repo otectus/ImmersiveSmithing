@@ -107,6 +107,7 @@ final class SmithDriver {
     private int goOverAt = -1000;
     private String lastPressInfo = "none";
     private int glanceAt = -1;
+    private int pointedAt = -1;
     private int refinedFrom = -1;
     /** The aspect the grindstone pass refines: the one still below 100 (durability first). */
     private boolean refineEfficacy;
@@ -360,7 +361,11 @@ final class SmithDriver {
             }
             case COLLECT -> {
                 if (finishedSlot(mc) >= 0) finished(mc);
-                else if (focused(mc, anvil) && since(lastPress) >= 30) press(mc, WorkTargets.Kind.OUTPUT, -1, true);
+                else if (focused(mc, anvil)) {
+                    // Pointed at first, as a player does to read it: its tooltip shows over the piece on the anvil.
+                    if (!evidence.containsKey("finished_tooltip") && !readFinished(mc)) break;
+                    if (since(lastPress) >= 30) press(mc, WorkTargets.Kind.OUTPUT, -1, true);
+                }
                 if (age > 300) throw fail("collecting the finished piece failed");
             }
             case GRIND_PLACE -> {
@@ -542,6 +547,20 @@ final class SmithDriver {
             pumps++;
         }
         if (age > 2400) throw fail("the piece on the rest never reheated: " + Arrays.toString(p.heat));
+    }
+
+    /** Holds the pointer over the finished piece until its tooltip shows (or a second has passed). */
+    private boolean readFinished(Minecraft mc) {
+        if (pointedAt < 0) pointedAt = total;
+        Vec3 piece = com.otectus.immersivesmithing.work.StationLayout.toWorld(anvil, WorkTargets.facing(mc.level, anvil),
+                com.otectus.immersivesmithing.work.StationLayout.ANVIL_WORK_CENTER);
+        DiegesisClient.toScreen(piece).ifPresent(p -> com.pockyl.diegesis.impl.client.focus.FocusScreen.forcedMouse = new double[]{p.x, p.y});
+        boolean read = StationFocus.pointedItem().is(result) && QualityData.get(StationFocus.pointedItem()).isPresent();
+        if (since(pointedAt) < (read ? 6 : 20)) return false;
+        evidence.put("finished_tooltip", read);
+        moment("finished_tooltip");
+        com.pockyl.diegesis.impl.client.focus.FocusScreen.forcedMouse = null;
+        return true;
     }
 
     private void finished(Minecraft mc) {

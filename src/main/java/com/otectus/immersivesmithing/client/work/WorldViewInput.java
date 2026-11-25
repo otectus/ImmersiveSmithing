@@ -52,6 +52,7 @@ public final class WorldViewInput {
         BlockEntity be = mc.level.getBlockEntity(pos);
         WorkLeases.Station kind = SmithingActionService.stationOf(be);
         if (kind == null) return;
+        StationFocus.worked(pos);
         Direction facing = WorkTargets.facing(mc.level, pos);
         Vec3 local = StationLayout.toLocal(pos, facing, hit.getLocation());
         if (event.isAttack()) {
@@ -73,7 +74,7 @@ public final class WorldViewInput {
         }
         if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
         if (ClientConfig.get(ClientConfig.CAMERA_MODE) != ClientConfig.CameraMode.WORLD && focusWanted(player, be, local)) {
-            // Not cancelled: the use goes on to Diegesis, whose open condition expects this station now.
+            // Not cancelled: the use goes on to Diegesis, the last to hear of it, whose open condition expects this station.
             StationFocus.expect(pos);
             event.setSwingHand(false);
             return;

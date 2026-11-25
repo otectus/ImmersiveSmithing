@@ -18,7 +18,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.Reader;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The smithing stations' Diegesis scenes. They are authored in the library's own scene format under
@@ -27,12 +29,14 @@ import java.util.Map;
  * side). A resource pack that wants a scene of its own puts a plain
  * Diegesis scene at {@code assets/immersive_smithing/diegesis/scenes/<station>.json}, which Diegesis prefers; it then sets
  * those options itself. The scenes draw nothing of their own: the stations' renderers draw the forge, the piece and the
- * tools, as in World view.
+ * tools, as in World view; a scene's only node is an unseen hover zone for the tooltip of an item they draw.
  */
 public final class StationScenes extends SimplePreparableReloadListener<Map<ResourceLocation, JsonObject>> {
     public static final StationScenes INSTANCE = new StationScenes();
     private static final String DIR = "diegesis/stations/";
     private Map<ResourceLocation, JsonObject> authored = Map.of();
+    /** The stations whose scene is registered as authored now. */
+    private final Set<ResourceLocation> ready = new HashSet<>();
 
     @Override
     protected Map<ResourceLocation, JsonObject> prepare(ResourceManager manager, ProfilerFiller profiler) {
@@ -55,16 +59,34 @@ public final class StationScenes extends SimplePreparableReloadListener<Map<Reso
 
     @Override
     protected void apply(Map<ResourceLocation, JsonObject> loaded, ResourceManager manager, ProfilerFiller profiler) {
+        load(loaded);
+    }
+
+    /** Takes over authored scenes and registers them; returns those before (the client pack test puts them back). */
+    public Map<ResourceLocation, JsonObject> load(Map<ResourceLocation, JsonObject> loaded) {
+        Map<ResourceLocation, JsonObject> before = authored;
         authored = loaded;
+        ready.clear();
         refresh();
+        return before;
     }
 
     /** Registers every scene again with the current options (after a resource reload or a change of the client config). */
     public void refresh() {
         authored.forEach((station, json) -> {
             SceneDefinition scene = build(station, json.deepCopy());
-            if (scene != null) DiegesisClient.registerScene(station, scene);
+            if (scene == null) return;
+            DiegesisClient.registerScene(station, scene);
+            ready.add(station);
         });
+    }
+
+    /**
+     * Whether a station's work view has its scene. Where its file is missing or broken (a resource pack's, written for another
+     * Diegesis), the view does not open and the station is worked in World view.
+     */
+    public boolean ready(ResourceLocation station) {
+        return ready.contains(station);
     }
 
     /** The scene of a station as it is registered now, before Diegesis parses it; for the client pack test. */

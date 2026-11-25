@@ -1,0 +1,13 @@
+{
+  "$comment": "Another mod's station that works through its block's own menu, for the client pack test (WorkViewPackTest).",
+  "camera": {
+    "position": [8.0, 34.0, -12.0],
+    "target": [8.0, 16.0, 8.0],
+    "fov": 55,
+    "neighbors": {
+      "enabled": true,
+      "range": 3
+    }
+  },
+  "idle_visible": false
+}

@@ -1,5 +1,6 @@
 package com.otectus.immersivesmithing.client.station;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.otectus.immersivesmithing.client.StationNotices;
 import com.otectus.immersivesmithing.client.screen.MakersMarkScreen;
 import com.otectus.immersivesmithing.client.screen.PatternBookScreen;
@@ -10,9 +11,9 @@ import com.otectus.immersivesmithing.work.station.SmithingStations;
 import com.pockyl.diegesis.api.client.DiegesisClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
@@ -21,14 +22,27 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.function.Predicate;
+
 /**
  * The client half of the smithing stations on Diegesis: their behaviours and scenes, the open condition, the screens that
- * open over a work view without ending it (the pattern book, the Maker's Mark), and the input of the station screen while
- * the local player works at a smithing station. Keys and clicks reach this mod's behaviour before Diegesis, which then has
+ * open over a work view without ending it (the pattern book, the Maker's Mark, a recipe viewer's page), the status of work
+ * left while the smith is at another mod's station ({@link AwayFromWork}), and the input of the station screen while the
+ * local player works at a smithing station. Keys and clicks reach this mod's behaviour before Diegesis, which then has
  * only what is its own (Escape, the inventory key, going over to a neighbouring station, its hotbar). A movement key that
  * Diegesis did not use to go over leaves the view, as walking off does.
  */
 public final class SmithingStationsClient {
+    private static final Set<Predicate<Screen>> OVERLAYS = new CopyOnWriteArraySet<>();
+    private static RecipeKeys recipeKeys = (item, key) -> false;
+
+    /** A recipe viewer's keys over an item in a work view; true when the key was one of them. */
+    @FunctionalInterface
+    public interface RecipeKeys {
+        boolean press(ItemStack item, InputConstants.Key key);
+    }
 
     public static void init(IEventBus modBus) {
         SmithingStations.setClientGate(StationFocus::gate);
@@ -46,14 +60,8 @@ public final class SmithingStationsClient {
         MinecraftForge.EVENT_BUS.addListener(SmithingStationsClient::onClientTick);
     }
 
-    /**
-     * A station screen left on top with no station worked at: Forge restored it from under a screen that was opened over the
-     * view (the pattern book) after Diegesis had ended the work (the server ended it, the player was hurt). It is closed.
-     */
     private static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.screen != null && DiegesisClient.isStationScreen(mc.screen) && !DiegesisClient.isFocused()) mc.setScreen(null);
+        if (event.phase == TickEvent.Phase.END) StationFocus.clearExpected();
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
@@ -62,6 +70,7 @@ public final class SmithingStationsClient {
                 var type = SmithingStations.type(kind);
                 if (type != null) DiegesisClient.registerBehavior(type.id(), view -> new SmithingStationBehavior(view, kind));
             }
+            DiegesisClient.addBehavior(AwayFromWork::beside);
             DiegesisClient.registerChildScreen(SmithingStationsClient::opensOverWorkView);
         });
     }
@@ -75,9 +84,23 @@ public final class SmithingStationsClient {
         if (event.getConfig().getSpec() == ClientConfig.SPEC) Minecraft.getInstance().execute(StationScenes.INSTANCE::refresh);
     }
 
-    /** This mod's screens open over a smithing station's work view and return to it. */
+    /** Another screen that opens over a smithing station's work view and returns to it (a recipe viewer's page). */
+    public static void registerOverlay(Predicate<Screen> test) {
+        OVERLAYS.add(test);
+    }
+
+    public static void setRecipeKeys(RecipeKeys keys) {
+        recipeKeys = keys;
+    }
+
+    static RecipeKeys recipeKeys() {
+        return recipeKeys;
+    }
+
+    /** This mod's screens, and those registered, open over a smithing station's work view and return to it. */
     private static boolean opensOverWorkView(Screen screen) {
-        return (screen instanceof PatternBookScreen || screen instanceof MakersMarkScreen) && StationFocus.active();
+        return StationFocus.active() && (screen instanceof PatternBookScreen || screen instanceof MakersMarkScreen
+                || OVERLAYS.stream().anyMatch(test -> test.test(screen)));
     }
 
     /** The behaviour the station screen's input goes to: the smithing station worked at, while its screen is on top. */
@@ -117,13 +140,20 @@ public final class SmithingStationsClient {
         if (behavior != null && behavior.mouseReleased(event.getButton())) event.setCanceled(true);
     }
 
-    /** The work status, the key legend and the newest station message, over the station screen while it is on top. */
+    /**
+     * Over the station screen while it is on top: at a smithing station the work status, the key legend and the newest station
+     * message; at another mod's, the readout of the work the smith left.
+     */
     private static void onScreenRender(ScreenEvent.Render.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        SmithingStationBehavior behavior = target(event.getScreen());
-        if (behavior == null || mc.screen != event.getScreen()) return;
+        if (mc.screen != event.getScreen() || !DiegesisClient.isStationScreen(mc.screen)) return;
         var g = event.getGuiGraphics();
         int width = event.getScreen().width, height = event.getScreen().height;
+        SmithingStationBehavior behavior = StationFocus.focused();
+        if (behavior == null) {
+            AwayFromWork.render(g, width, height);
+            return;
+        }
         WorkHud.renderFocused(g, mc.font, behavior.pos(), behavior.kind(), behavior.current(), width, height);
         StationNotices.renderInWorkView(g, width, height);
     }

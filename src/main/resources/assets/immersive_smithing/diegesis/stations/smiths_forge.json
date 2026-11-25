@@ -1,5 +1,5 @@
 {
-  "$comment": "Immersive Smithing work view (Diegesis scene format). Loaded from diegesis/stations/ and registered in code with the player's work-view options (fov, transitionSpeed, reducedMotion, side) applied; a file at diegesis/scenes/<station>.json replaces it as is. No nodes: the station's own renderers draw the work. Particles are not cleared, so sparks, flames and steam at the work stay visible; the drawer keeps the hotbar (side bottom keeps the left and right edges free for neighbouring stations).",
+  "$comment": "Immersive Smithing work view (Diegesis scene format). Loaded from diegesis/stations/ and registered in code with the player's work-view options (fov, transitionSpeed, reducedMotion, side) applied; a file at diegesis/scenes/<station>.json replaces it as is. Nothing is drawn by nodes: the station's own renderers draw the work, and the one node is a hover zone where the item they draw there (the pinned drawing on the left rim) shows its tooltip. Particles are not cleared, so sparks, flames and steam at the work stay visible; the drawer keeps the hotbar (side bottom keeps the left and right edges free for neighbouring stations).",
   "camera": {
     "position": [13.12, 32.78, -8.4],
     "target": [8.0, 9.92, 4.8],
@@ -11,6 +11,15 @@
     }
   },
   "idle_visible": false,
+  "nodes": [
+    {
+      "id": "item",
+      "collider": {
+        "from": [0.25, 13.9, 9.0],
+        "to": [2.75, 14.6, 12.5]
+      }
+    }
+  ],
   "interface": {
     "hide_player": true
   },

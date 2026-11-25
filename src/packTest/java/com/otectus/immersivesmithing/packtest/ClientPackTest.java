@@ -164,6 +164,7 @@ public final class ClientPackTest {
     private static int anvilShotAt = -1;
     /** The hands-on run: while it plays, the fixed timeline below waits. */
     private static SmithDriver smithDriver;
+    private static WorkViewPackTest workViews;
     private static int pausedTicks;
     private static BlockPos workForge, workAnvil, workTrough, workGrindstone;
     private static Vec3 workStand;
@@ -231,6 +232,11 @@ public final class ClientPackTest {
             if (smithDriver != null && !smithDriver.done()) {
                 pausedTicks++;
                 if (smithDriver.tick(mc)) finishHandsOn(mc);
+                return;
+            }
+            if (workViews != null) {
+                pausedTicks++;
+                if (workViews.tick(mc)) workViews = null;
                 return;
             }
             if (waitForWorkView(mc)) {
@@ -370,6 +376,12 @@ public final class ClientPackTest {
             case 351 -> {
                 checks.put("grindstone_pass", smithDriver.evidence);
                 checks.put("grindstone_pass_refined", smithDriver.evidence.keySet().stream().anyMatch(k -> k.startsWith("refined_")));
+                workViews = new WorkViewPackTest(workForge, workAnvil, workGrindstone, workStand, checks, name -> shot(mc, name));
+                log("work view edges started");
+            }
+            case 352 -> {
+                restoreInventory(mc);
+                setGameMode(mc, GameType.CREATIVE);
                 GuideNavigator.openChapter(2);
             }
             case 370 -> shot(mc, "packtest_guide");
@@ -464,6 +476,8 @@ public final class ClientPackTest {
             case 795 -> accessibility(true);
             case 805 -> {
                 checks.put("accessibility_mode_applied", accessibility(true));
+                checks.put("reduced_motion_takes_blocks_at_once", java.util.Optional.ofNullable(com.otectus.immersivesmithing.client.station.StationScenes.INSTANCE
+                        .withOptions(ImmersiveSmithing.id("smiths_forge"))).map(json -> json.getAsJsonObject("clear_view").get("fade").getAsFloat() == 0F).orElse(false));
                 focusShot(mc, workForge, "packtest_forge_accessibility");
             }
             case 810 -> focusStation(mc, workAnvil);
@@ -780,6 +794,7 @@ public final class ClientPackTest {
             case "reheat_on_rest" -> "packtest_forge_reheat_rest";
             case "quench_hiss" -> "packtest_trough_quench";
             case "fitting" -> "packtest_anvil_fitting";
+            case "finished_tooltip" -> "packtest_anvil_finished_tooltip";
             case "grind_contact" -> "packtest_grindstone_pass";
             default -> null;
         };
@@ -793,6 +808,7 @@ public final class ClientPackTest {
         // Diegesis's part of the run: the views went over between neighbouring stations, and the anvil's fitting close-up ran.
         checks.put("hands_on_neighbor_hops", smithDriver.evidence.getOrDefault("neighbor_hops", 0) instanceof Integer hops && hops > 0);
         checks.put("anvil_fitting_glance", Boolean.TRUE.equals(smithDriver.evidence.get("fitting_glance")));
+        checks.put("anvil_finished_tooltip", Boolean.TRUE.equals(smithDriver.evidence.get("finished_tooltip")));
         log("hands-on run finished: " + smithDriver.evidence);
     }
 

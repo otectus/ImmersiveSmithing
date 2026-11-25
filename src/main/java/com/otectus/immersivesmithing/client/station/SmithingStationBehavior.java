@@ -1,6 +1,8 @@
 package com.otectus.immersivesmithing.client.station;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
+import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.client.work.SceneTools;
@@ -27,6 +29,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -40,11 +44,14 @@ import java.util.List;
  * real parts (through the frame's own camera, {@link ViewRay}) and the arrow keys (or the player's bindings) select the
  * same parts, so every action has a plain-click and a keyboard way; the action key acts on the selection. Holding (the
  * piece in the water, an edge on the wheel) can be switched to toggling. A click on the hotbar takes that tool in hand,
- * and a click on a tool shown over the hotbar brings it into the hotbar. Every action is a {@link WorkAction} intent the
- * server checks and scores; nothing here changes the work.
+ * and a click on a tool shown over the hotbar brings it into the hotbar. Pointing at an item on the station (the finished
+ * piece, the piece at the wheel, the pinned drawing) shows its tooltip, as over a slot. Every action is a {@link WorkAction}
+ * intent the server checks and scores; nothing here changes the work.
  */
 final class SmithingStationBehavior implements StationBehavior {
     static final String FITTING_GLANCE = "fitting";
+    /** The scene's hover zone where the station shows an item its renderer draws ({@link #itemShown}). */
+    static final String ITEM_NODE = "item";
 
     @Nullable
     private static SmithingStationBehavior focused;
@@ -109,7 +116,7 @@ final class SmithingStationBehavior implements StationBehavior {
         Minecraft mc = Minecraft.getInstance();
         lastMouseX = mouseX(mc);
         lastMouseY = mouseY(mc);
-        StationFocus.clearExpected();
+        StationFocus.worked(pos);
         if (mc.level != null && mc.getNarrator().isActive()) {
             mc.getNarrator().sayNow(WorkHud.narration(mc.level, pos, kind, current()));
         }
@@ -126,10 +133,17 @@ final class SmithingStationBehavior implements StationBehavior {
     @Override
     public void tick(StationView view) {
         if (!view.isFocused()) return;
+        Minecraft mc = Minecraft.getInstance();
+        // Under another screen (the pattern book, the Maker's Mark) the release of a held button goes there: it ends here.
+        if (holding != null && !StationFocus.isStationScreen(mc.screen)) stopHeld();
         if (holding == WorkTargets.Kind.WHEEL && ++holdTicks % 5 == 0) WorkClient.send(pos, WorkAction.GRIND_HOLD);
+        view.node(ITEM_NODE).ifPresent(node -> {
+            ItemStack item = itemShown(mc.level);
+            node.setTooltipItem(item);
+            node.setEnabled(!item.isEmpty());
+        });
         if (kind == WorkLeases.Station.ANVIL) {
             // Fitting components wants a closer look at the piece: the scene's fitting glance, while there is fitting to do.
-            Minecraft mc = Minecraft.getInstance();
             boolean fitting = mc.level != null && mc.level.getBlockEntity(pos) instanceof SmithsAnvilBlockEntity anvil
                     && !anvil.hasOutput() && anvil.workpiece() != null && anvil.workpiece().stage().quenched();
             String glance = view.currentGlance().orElse(null);
@@ -163,6 +177,10 @@ final class SmithingStationBehavior implements StationBehavior {
             help();
             return true;
         }
+        // Over an item a recipe viewer's keys are its own, as over a slot, unless the key turns a piece over (R is both).
+        ItemStack item = StationFocus.ready() ? StationFocus.pointedItem() : ItemStack.EMPTY;
+        if (!item.isEmpty() && !(WorkKeys.FLIP.matches(key, scanCode) && turnsOver(mc))
+                && SmithingStationsClient.recipeKeys().press(item, InputConstants.getKey(key, scanCode))) return true;
         // Work keys come before anything else: the default action key (Space) is also the default jump key.
         if (workKey(mc, key, scanCode)) return true;
         for (int i = 0; i < 9; i++) {
@@ -218,6 +236,11 @@ final class SmithingStationBehavior implements StationBehavior {
             return true;
         }
         return false;
+    }
+
+    /** Whether there is a piece here to turn over. */
+    private boolean turnsOver(Minecraft mc) {
+        return mc.level != null && mc.level.getBlockEntity(pos) instanceof SmithsAnvilBlockEntity anvil && anvil.workpiece() != null;
     }
 
     private static boolean isActKey(int key, int scanCode) {
@@ -289,6 +312,17 @@ final class SmithingStationBehavior implements StationBehavior {
             case ANVIL -> stack.getItem() instanceof SmithingTongsItem || stack.getItem() instanceof SmithingHammerItem;
             case GRINDSTONE -> false;
         };
+    }
+
+    /** The item the station's renderer shows, for its tooltip: nothing while it is being worked. */
+    private ItemStack itemShown(@Nullable Level level) {
+        BlockEntity be = level == null ? null : level.getBlockEntity(pos);
+        if (be instanceof SmithsAnvilBlockEntity anvil) return anvil.output();
+        if (be instanceof SmithsGrindstoneBlockEntity stone) return stone.contact() == null ? stone.piece() : ItemStack.EMPTY;
+        if (be instanceof SmithsForgeBlockEntity forge && forge.plan() != null) {
+            return level.getRecipeManager().byKey(forge.plan()).map(recipe -> recipe.getResultItem(level.registryAccess())).orElse(ItemStack.EMPTY);
+        }
+        return ItemStack.EMPTY;
     }
 
     // ------------------------------------------------------------------ aiming and selection

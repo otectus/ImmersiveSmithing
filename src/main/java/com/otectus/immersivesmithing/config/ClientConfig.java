@@ -10,8 +10,10 @@ public final class ClientConfig {
 
     public enum ParticleAmount { NORMAL, REDUCED, MINIMAL }
 
-    /** How the view behaves while working at a station. All three play by identical rules and reach the same quality. */
-    /** CINEMATIC: the station's work view (a Diegesis station). WORLD: no work view. 1.3.0's SHOULDER is read as CINEMATIC. */
+    /**
+     * How the view behaves while working at a station; both play by identical rules and reach the same quality. CINEMATIC: the
+     * station's work view (a Diegesis station). WORLD: no work view. 1.3.0's SHOULDER is read as CINEMATIC.
+     */
     public enum CameraMode { CINEMATIC, WORLD }
 
     public enum Side { RIGHT, LEFT }
@@ -29,6 +31,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.DoubleValue CAMERA_TRANSITION_SPEED;
     public static final ForgeConfigSpec.EnumValue<Side> CAMERA_SIDE;
     public static final ForgeConfigSpec.IntValue CAMERA_FOV;
+    public static final ForgeConfigSpec.BooleanValue AWAY_STATUS;
     public static final ForgeConfigSpec.BooleanValue REDUCED_MOTION;
     public static final ForgeConfigSpec.BooleanValue SHOW_WORK_GUIDES;
     public static final ForgeConfigSpec.BooleanValue EXPANDED_STATUS;
@@ -71,6 +74,9 @@ public final class ClientConfig {
                 .defineEnum("side", Side.RIGHT);
         CAMERA_FOV = b.comment("Field of view of the work view, in degrees. Your saved FOV is never changed.")
                 .defineInRange("fov", 55, 30, 90);
+        AWAY_STATUS = b.comment("While you work at another mod's Diegesis station near smithing work you left (a billet in the fire, a piece",
+                        "cooling), keep that work's status on screen.")
+                .define("awayStatus", true);
         b.pop();
         b.comment("Accessibility. These options only change presentation; they never widen what counts as a valid action.").push("accessibility");
         REDUCED_SCREEN_SHAKE = b.define("reducedScreenShake", false);

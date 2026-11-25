@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.otectus.immersivesmithing.block.SmithsAnvilBlock;
 import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
+import com.otectus.immersivesmithing.client.station.SeeThrough;
 import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.client.work.BladeWorkpieceModel;
 import com.otectus.immersivesmithing.client.work.HeatColors;
@@ -28,6 +29,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The anvil's face: the piece as it is being worked (its shape from the shared work geometry, glowing by zone, chalk guides
@@ -38,6 +40,8 @@ import net.minecraft.world.phys.Vec3;
  * over a few ticks ({@code StationVisuals}); the state they show changed at once.
  */
 public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlockEntity> {
+    /** The size of a component in its socket. */
+    private static final float SEATED = 0.3F;
     private final ItemRenderer itemRenderer;
 
     public SmithsAnvilRenderer(BlockEntityRendererProvider.Context context) {
@@ -88,7 +92,7 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
                         p.stage.shapeable() ? p : null, hover, guides && p.stage.shapeable());
             }
             pose.popPose();
-            if (!p.sockets.isEmpty()) renderComponents(anvil, piece, p, shape, blade != null, now, pose, buffers, light);
+            if (!p.sockets.isEmpty()) renderComponents(anvil, piece, p, shape, blade != null, guides, target, now, pose, buffers, light);
             pose.popPose();
         }
         if (world && StationFocus.focusedOn(anvil.getBlockPos())) {
@@ -98,9 +102,13 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
         }
     }
 
-    /** Unfitted components wait on the tray beside the work; fitted ones sit in their sockets on the piece. */
+    /**
+     * Unfitted components wait on the tray beside the work; fitted ones sit in their sockets on the piece. For the smith
+     * fitting them (with the work guides on), each one waiting also shows see-through in its socket, where it goes.
+     */
     private void renderComponents(SmithsAnvilBlockEntity anvil, WorkpieceData piece, ProcessState p, WorkpieceShape shape, boolean blade,
-                                  double now, PoseStack pose, MultiBufferSource buffers, int light) {
+                                  boolean guides, @Nullable WorkTargets.Target target, double now, PoseStack pose,
+                                  MultiBufferSource buffers, int light) {
         boolean quenched = p.stage.quenched();
         int waiting = 0;
         int attached = 0, newest = -1;
@@ -118,12 +126,14 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
             // These components are already represented by the blade's own fitted grip/guard pixels.
             boolean grip = s.name().equals("grip") || s.name().equals("haft") || s.name().equals("strap");
             if (blade && s.attached() && (grip || s.name().equals("guard"))) continue;
+            float[] uv = shape.visual.socket(s.name(), i);
+            Vec3 socket = WorkTargets.pieceToAnvil(shape.point(uv[0], WorkpieceShape.visibleV(uv[1], p.flipped)));
+            float seatedYaw = grip ? 90F : 0F;
             Vec3 at;
             float yaw;
             if (s.attached()) {
-                float[] uv = shape.visual.socket(s.name(), i);
-                at = WorkTargets.pieceToAnvil(shape.point(uv[0], WorkpieceShape.visibleV(uv[1], p.flipped)));
-                yaw = grip ? 90F : 0F;
+                at = socket;
+                yaw = seatedYaw;
                 if (i == seating) {
                     // Just fitted: it travels from the tray to its socket in a low arc, then seats.
                     float e = seat * seat * (3F - 2F * seat);
@@ -136,20 +146,29 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
                 waiting++;
                 yaw = 90F;
             }
-            pose.pushPose();
-            pose.translate(at.x, at.y + 0.01, at.z);
-            pose.mulPose(Axis.YP.rotationDegrees(yaw));
-            pose.mulPose(Axis.XP.rotationDegrees(-90F));
-            pose.mulPose(Axis.ZP.rotationDegrees(-45F));
-            float scale = s.attached() ? 0.3F : 0.22F;
+            float scale = s.attached() ? SEATED : 0.22F;
             if (!s.attached() && quenched && ClientConfig.get(ClientConfig.SHOW_WORK_GUIDES)) {
                 // The component that fits next lifts slightly: the cue for what the next action uses.
                 scale *= 1.0F + 0.08F * Mth.sin((anvil.clock() % 40) / 40F * Mth.TWO_PI);
             }
-            pose.scale(scale, scale, scale);
-            itemRenderer.renderStatic(shown, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers, anvil.getLevel(), i);
-            pose.popPose();
+            renderComponent(anvil, shown, i, at, yaw, scale, pose, buffers, light);
+            if (!s.attached() && quenched && guides) {
+                boolean aimed = target != null && target.kind() == WorkTargets.Kind.SOCKET && target.index() == i;
+                renderComponent(anvil, shown, i, socket, seatedYaw, SEATED, pose, SeeThrough.faded(buffers, aimed ? 0.6F : 0.35F), light);
+            }
         }
+    }
+
+    private void renderComponent(SmithsAnvilBlockEntity anvil, ItemStack shown, int seed, Vec3 at, float yaw, float scale, PoseStack pose,
+                                 MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        pose.translate(at.x, at.y + 0.01, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+        pose.mulPose(Axis.XP.rotationDegrees(-90F));
+        pose.mulPose(Axis.ZP.rotationDegrees(-45F));
+        pose.scale(scale, scale, scale);
+        itemRenderer.renderStatic(shown, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers, anvil.getLevel(), seed);
+        pose.popPose();
     }
 
     /** The finished piece: its own item model, lying on the face. */

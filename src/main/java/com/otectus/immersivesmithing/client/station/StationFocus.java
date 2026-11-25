@@ -8,73 +8,107 @@ import com.otectus.immersivesmithing.work.WorkLeases;
 import com.otectus.immersivesmithing.work.station.SmithingStations;
 import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.client.StationView;
-import net.minecraft.Util;
+import com.pockyl.diegesis.api.station.StationType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.common.ForgeHooks;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * The client's side of a smithing station's work view, which is a Diegesis station: what the local player works at, the
  * part they aim at, and the ways in and out.
  *
- * <p>Diegesis opens a station only from the player's own use of its block. A use that asks for hands-on work (the tool the
- * station wants, see {@code WorldViewInput.focusWanted}) or the focus key marks the station as expected for a moment and
- * lets the use reach Diegesis, whose open condition asks {@link #gate}; going over to a neighbouring station is allowed
- * while the player already works at one. World view never opens a view.</p>
+ * <p>Diegesis opens a station only from the player's own use of its block, as the last to hear of that use: another mod that
+ * takes the click (a wrench, a glue) has it. A use that asks for hands-on work (the tool the station wants, see
+ * {@code WorldViewInput.focusWanted}) or the focus key marks the station as expected for that use and lets it reach Diegesis,
+ * whose open condition asks {@link #gate}; going over to a neighbouring station is allowed while the player already works at
+ * one. World view never opens a view.</p>
  */
 public final class StationFocus {
-    /** How long a use that asked for a work view may take to reach Diegesis. */
-    private static final long EXPECT_MS = 1000;
-
+    /** The station whose use is being made right now, to open its work view. */
     @Nullable
     private static BlockPos expected;
-    private static long expectedUntil;
+    /** The smithing station the local player worked at last, in a work view or in World view. */
+    @Nullable
+    private static BlockPos lastWorked;
 
     /** The open condition of the smithing stations on this client ({@link SmithingStations.ClientGate}). */
     static boolean gate(Player player, BlockPos pos) {
-        if (ClientConfig.get(ClientConfig.CAMERA_MODE) == ClientConfig.CameraMode.WORLD) return false;
-        if (pos.equals(expected) && Util.getMillis() < expectedUntil) return true;
+        if (ClientConfig.get(ClientConfig.CAMERA_MODE) == ClientConfig.CameraMode.WORLD || !hasScene(player.level(), pos)) return false;
+        if (pos.equals(expected)) return true;
         // Going over from the station worked at (this mod's or another's) to a smithing station beside it, never while
         // another screen (the pattern book) lies over the view: the pointer resting at an edge there is not meant for it.
         Minecraft mc = Minecraft.getInstance();
         return DiegesisClient.isFocused() && mc.screen != null && DiegesisClient.isStationScreen(mc.screen);
     }
 
-    /** The next use of the station at {@code pos} opens its work view. */
-    public static void expect(BlockPos pos) {
-        expected = pos.immutable();
-        expectedUntil = Util.getMillis() + EXPECT_MS;
+    /** Whether the smithing station at {@code pos} has a scene to be shown by ({@link StationScenes#ready}). */
+    private static boolean hasScene(Level level, BlockPos pos) {
+        WorkLeases.Station kind = SmithingActionService.stationOf(level.getBlockEntity(pos));
+        StationType type = kind == null ? null : SmithingStations.type(kind);
+        return type != null && StationScenes.INSTANCE.ready(type.id());
     }
 
+    /** The use of the station at {@code pos} the game is about to make opens its work view. */
+    public static void expect(BlockPos pos) {
+        expected = pos.immutable();
+    }
+
+    /** The use is over, whoever took it: the next one asks again. Every use is made within a client tick, which ends with this. */
     static void clearExpected() {
         expected = null;
     }
 
     /**
-     * Opens the work view of the station the player looks at, as using it would (the focus key). The use is made only
-     * where Diegesis would take it as far as this client can tell (a smithing station within reach, no station worked at
-     * already); true when the view is opening.
+     * Opens the work view of the station the player looks at, as using it would (the focus key); true when the view is
+     * opening. Only the event of that use is posted, never the use itself: where another mod takes the click before Diegesis,
+     * the game would go on to use the station with whatever is in hand.
      */
     public static boolean request(BlockHitResult hit) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.level == null || mc.gameMode == null || DiegesisClient.isFocused() || player.isSpectator()) return false;
+        if (player == null || mc.level == null || player.isSpectator()) return false;
         BlockPos pos = hit.getBlockPos();
-        WorkLeases.Station kind = SmithingActionService.stationOf(mc.level.getBlockEntity(pos));
-        if (kind == null || SmithingStations.type(kind) == null) return false;
+        if (DiegesisClient.isFocused() && !flyingBackFrom(pos)) return false;
+        if (SmithingActionService.stationOf(mc.level.getBlockEntity(pos)) == null) return false;
+        if (!hasScene(mc.level, pos)) {
+            StationNotices.show(Component.translatable("message.immersive_smithing.no_work_view"), true);
+            return false;
+        }
         if (player.getEyePosition().distanceToSqr(pos.getCenter()) > SmithingStations.REACH * SmithingStations.REACH) {
             StationNotices.show(Component.translatable("message.immersive_smithing.too_far"), true);
             return false;
         }
         expect(pos);
-        InteractionResult result = mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit);
-        return result.consumesAction() && DiegesisClient.isFocused();
+        try {
+            ForgeHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, pos, hit);
+        } finally {
+            clearExpected();
+        }
+        return isStationScreen(mc.screen);
+    }
+
+    /** The local player works at the station at {@code pos} now. */
+    public static void worked(BlockPos pos) {
+        lastWorked = pos.immutable();
+    }
+
+    @Nullable
+    static BlockPos lastWorked() {
+        return lastWorked;
+    }
+
+    /** Whether the camera flies back from the work view at {@code pos}: used again, it turns round there. */
+    private static boolean flyingBackFrom(BlockPos pos) {
+        return Minecraft.getInstance().screen == null
+                && DiegesisClient.focusedStation().filter(view -> !view.isFocused() && view.pos().equals(pos)).isPresent();
     }
 
     /**
@@ -154,6 +188,14 @@ public final class StationFocus {
         return behavior != null && behavior.pos().equals(pos) ? behavior.current() : null;
     }
 
+    /**
+     * The item the pointer is over in a work view, as over a slot: one the station shows (its hover zone), a tool on the hotbar
+     * or over it; empty elsewhere. For recipe viewers.
+     */
+    public static ItemStack pointedItem() {
+        return active() && isStationScreen(Minecraft.getInstance().screen) ? DiegesisClient.hoveredStack() : ItemStack.EMPTY;
+    }
+
     /** Leaves the work view (as Escape does); the camera flies back. */
     public static void leave() {
         Minecraft mc = Minecraft.getInstance();
@@ -170,6 +212,12 @@ public final class StationFocus {
         return behavior != null ? behavior.view() : null;
     }
 
+    /** Test seam: the smithing station whose status shows at another mod's station now, or null. */
+    @Nullable
+    public static BlockPos awayFrom() {
+        return AwayFromWork.work(Minecraft.getInstance());
+    }
+
     /** Test seam: selects a part of the work view as the keyboard does (index into {@link WorkTargets#list}). */
     public static boolean select(int index) {
         SmithingStationBehavior behavior = focused();
@@ -177,8 +225,10 @@ public final class StationFocus {
     }
 
     static void reset() {
-        expected = null;
+        clearExpected();
+        lastWorked = null;
         SmithingStationBehavior.forget();
+        AwayFromWork.forget();
     }
 
     private StationFocus() {}

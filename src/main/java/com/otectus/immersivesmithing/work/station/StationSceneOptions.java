@@ -7,9 +7,10 @@ import com.google.gson.JsonPrimitive;
 
 /**
  * Lays a player's work-view options over an authored station scene (Diegesis scene JSON), before Diegesis parses it: the
- * field of view, the speed of every camera flight (in and out, over to a neighbouring station, a glance; 0 cuts), reduced
- * motion (cuts and no HUD slide) and the preferred side (LEFT mirrors the shots across the block's middle). Pure JSON work
- * with no client classes, so the GameTests check every combination against the library's codec.
+ * field of view, the speed of every camera flight (in and out, over to a neighbouring station, a glance; 0 cuts, and blocks in
+ * the camera's way then go at once instead of fading), reduced motion (cuts and no HUD slide) and the preferred side (LEFT
+ * mirrors the shots across the block's middle). Pure JSON work with no client classes, so the GameTests check every
+ * combination against the library's codec.
  */
 public final class StationSceneOptions {
     /** The flight time used where the player asked for cuts: Diegesis's shortest flight in and out, and to a glance. */
@@ -49,6 +50,7 @@ public final class StationSceneOptions {
         JsonObject neighbors = object(camera, "neighbors");
         neighbors.addProperty("time", time(neighbors, "time", DEFAULT_NEIGHBOR_TIME, cut, options.transitionSpeed(), NEIGHBOR_CUT,
                 MAX_NEIGHBOR_FLIGHT));
+        if (cut) object(json, "clear_view").addProperty("fade", 0F);
         if (options.reducedMotion()) object(json, "hud").addProperty("slide", false);
         return json;
     }

@@ -490,15 +490,15 @@ ENTRIES += [
           'never moves the camera. Both use the same rules and reach the same quality. Change it in the client config, or '
           'with $(k:key.immersive_smithing.camera_mode).'),
         T('In a work view',
-          'Point at a part and click, or choose parts with the arrow keys and act. Your attack button acts and your use button '
-          'is the second action. The number keys or a click on the hotbar take another tool in hand; a tool shown over the '
-          'hotbar comes into the hotbar when clicked.'),
+          'Point at a part and click, or choose parts with the arrow keys and act. Your attack button acts, your use button is '
+          'the second action. Number keys or a click on the hotbar take another tool in hand; a tool over the hotbar comes into '
+          'it when clicked. Pointing at a finished piece, one at the wheel or the drawing shows its tooltip.'),
         CONTROLS('work'),
         CONTROLS('work_more'),
         T('Stations side by side',
-          'A movement key, or resting the pointer at the edge of the screen, flies over to the station beside the one you work '
-          'at; where there is none, a movement key leaves. Escape, the inventory key or the work-at-station key leave at once; '
-          'the chat key leaves and opens the chat.'),
+          'A movement key, or the pointer resting at the edge of the screen, flies over to the station beside yours; where '
+          'there is none, a movement key leaves. Escape, the inventory key or the work-at-station key leave at once; the chat '
+          'key leaves and opens the chat. At another mod\'s station the work you left keeps its status on screen.'),
         CONTROLS('world'),
         CONTROLS('world_more'),
         T('Comfort',

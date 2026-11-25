@@ -12,5 +12,6 @@ public class PackTestAgent {
     public static final String OUTPUT_PROPERTY = "immersive_smithing.packtest.output";
 
     public PackTestAgent() {
+        if (System.getProperty(OUTPUT_PROPERTY) != null) WorkViewPackTest.registerStations();
     }
 }

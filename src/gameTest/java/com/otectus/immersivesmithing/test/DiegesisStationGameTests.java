@@ -6,12 +6,15 @@ import com.mojang.serialization.JsonOps;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.registry.ModBlocks;
+import com.otectus.immersivesmithing.work.StationLayout;
 import com.otectus.immersivesmithing.work.WorkLeases;
 import com.otectus.immersivesmithing.work.station.SmithingStations;
 import com.otectus.immersivesmithing.work.station.StationSceneOptions;
 import com.pockyl.diegesis.api.Diegesis;
+import com.pockyl.diegesis.api.scene.Box;
 import com.pockyl.diegesis.api.scene.CameraGlance;
 import com.pockyl.diegesis.api.scene.InventoryDrawer;
+import com.pockyl.diegesis.api.scene.NodeDefinition;
 import com.pockyl.diegesis.api.scene.SceneDefinition;
 import com.pockyl.diegesis.api.state.SlotRef;
 import com.pockyl.diegesis.api.state.StationState;
@@ -34,6 +37,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -49,10 +53,10 @@ import java.util.UUID;
 import static com.otectus.immersivesmithing.test.TestSupport.STATION;
 
 /**
- * The smithing stations as Diegesis stations: how they are registered, what the server-side open condition admits, the
- * work lease their logic takes and gives back, and the four work-view scenes parsed by the library's own codec with every
- * kind of client option laid over them. The station logic is driven through a context of the library's API, as Diegesis
- * calls it when a player opens and leaves a station.
+ * The smithing stations as Diegesis stations: how they are registered, whom the server's open condition admits, the work
+ * lease their logic takes and gives back, and the four work-view scenes parsed by the library's own codec with every kind of
+ * client option laid over them. The station logic is driven through a context of the library's API, as Diegesis calls it when
+ * a player opens and leaves a station; {@link DiegesisSessionGameTests} runs whole sessions of the library.
  */
 @GameTestHolder(ImmersiveSmithing.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -117,22 +121,42 @@ public final class DiegesisStationGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void theServerAdmitsAnyoneButSpectators(GameTestHelper h) {
+    public static void theServerAdmitsOnlyASmithWhoMayWorkThere(GameTestHelper h) {
         h.setBlock(STATION, ModBlocks.SMITHS_FORGE.get());
         BlockPos pos = h.absolutePos(STATION);
+        BlockState state = h.getLevel().getBlockState(pos);
         StationType type = SmithingStations.type(WorkLeases.Station.FORGE);
         FakePlayer smith = TestSupport.player(h);
         smith.setShiftKeyDown(true);
         smith.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT));
-        h.assertTrue(type.openCondition().test(smith, pos, h.getLevel().getBlockState(pos)),
-                "The client decides when a use opens the view; the server only refuses spectators (the lease checks the rest)");
+        h.assertTrue(type.openCondition().test(smith, pos, state), "Whether a use opens the view is the client's to decide");
+        h.assertTrue(WorkLeases.of(smith) == null, "Being admitted takes nothing yet");
+        h.assertFalse(SmithingStations.type(WorkLeases.Station.ANVIL).openCondition().test(smith, pos, state), "A forge is no anvil");
         FakePlayer spectator = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "Watcher")) {
             @Override
             public boolean isSpectator() {
                 return true;
             }
         };
-        h.assertFalse(type.openCondition().test(spectator, pos, h.getLevel().getBlockState(pos)), "A spectator never opens a work view");
+        spectator.setPos(smith.position());
+        h.assertFalse(type.openCondition().test(spectator, pos, state), "A spectator never opens a work view");
+        FakePlayer second = TestSupport.player(h);
+        try {
+            // A World-view hold keeps others out for a few seconds after its last action; the view of its own smith opens.
+            h.assertTrue(WorkLeases.acquire(smith, pos, WorkLeases.Station.FORGE, false) != null, "The smith pumps the bellows in World view");
+            h.assertFalse(type.openCondition().test(second, pos, state), "Another smith is at the forge");
+            h.assertTrue(type.openCondition().test(smith, pos, state), "The smith who holds it opens its view");
+        } finally {
+            WorkLeases.release(smith, null);
+        }
+        h.assertTrue(type.openCondition().test(second, pos, state), "Free again");
+        // Out of sight: a wall between the smith's eyes and the station, right before it.
+        h.setBlock(STATION.south(), net.minecraft.world.level.block.Blocks.STONE);
+        h.setBlock(STATION.south().above(), net.minecraft.world.level.block.Blocks.STONE);
+        smith.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.5);
+        h.assertFalse(type.openCondition().test(smith, pos, state), "No view through a wall");
+        smith.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() - ServerConfig.get(ServerConfig.MAX_STATION_DISTANCE) - 1);
+        h.assertFalse(type.openCondition().test(smith, pos, state), "No view from out of reach");
         h.succeed();
     }
 
@@ -240,9 +264,14 @@ public final class DiegesisStationGameTests {
                 float x = scene.camera().position().x();
                 h.assertTrue(Math.abs(x - (options.mirror() ? 16F - authoredX : authoredX)) < 1e-4, id + " favours the player's side");
                 h.assertTrue(scene.hud().slide() == !options.reducedMotion(), id + " slides the HUD unless motion is reduced");
-                h.assertTrue(scene.nodes().isEmpty() && !scene.idleVisible(), id + " draws nothing of its own: the renderers draw the work");
+                h.assertTrue(!scene.idleVisible() && scene.nodes().stream().allMatch(DiegesisStationGameTests::isHoverZone),
+                        id + " draws nothing and offers nothing of its own: the renderers draw the work, Smithing's actions do it");
+                h.assertTrue(scene.nodes().stream().map(NodeDefinition::id).toList().equals(kind == WorkLeases.Station.TROUGH ? List.of() : List.of("item")),
+                        id + " has one hover zone, for the item its renderer shows");
                 h.assertTrue(scene.ui().hidePlayer(), id + " hides the smith's own body, so one hammer is on screen");
                 h.assertTrue(!scene.clearView().particles() && scene.clearView().blocks(), id + " clears blocks but keeps sparks and steam");
+                h.assertTrue(scene.clearView().fade() == (cut ? 0F : 1F), id + " fades those blocks over the flight, and without one takes them at once");
+                h.assertTrue(scene.hud().keepVignette(), id + " keeps what covers the whole screen (frost, a pumpkin) as in the world");
                 InventoryDrawer drawer = scene.inventoryDrawer().orElse(null);
                 h.assertTrue(drawer != null && drawer.keepsHotbar() && drawer.side() == InventoryDrawer.Side.BOTTOM,
                         id + " keeps the hotbar, and the left and right edges for neighbouring stations");
@@ -256,6 +285,31 @@ public final class DiegesisStationGameTests {
                 }
             }
         }
+        h.succeed();
+    }
+
+    /** A node that can only be pointed at: nothing drawn, nothing taken, turned, poured or lit. */
+    private static boolean isHoverZone(NodeDefinition node) {
+        return node.collider().isPresent() && node.visual().isEmpty() && !node.isInteractive() && node.tank().isEmpty() && node.emitter().isEmpty()
+                && node.light().isEmpty() && node.dropZone().isEmpty() && !node.takesItems() && !node.strokes() && !node.trigger()
+                && node.feedback().marks().isEmpty() && node.children().isEmpty();
+    }
+
+    /** The hover zones lie where the renderers draw the items: the finished piece, the piece on the rest, the pinned drawing. */
+    @GameTest(template = "empty")
+    public static void hoverZonesLieOnTheItemsTheRenderersDraw(GameTestHelper h) {
+        Map<WorkLeases.Station, Vec3> items = Map.of(WorkLeases.Station.ANVIL, StationLayout.ANVIL_WORK_CENTER.add(0, 0.03, 0),
+                WorkLeases.Station.GRINDSTONE, StationLayout.GRINDSTONE_REST.add(0, 0.01, 0),
+                WorkLeases.Station.FORGE, new Vec3(1.5 / 16, 14.05 / 16, 10.75 / 16));
+        items.forEach((kind, at) -> {
+            ResourceLocation id = SmithingStations.type(kind).id();
+            JsonObject json = read(h, "/assets/" + id.getNamespace() + "/diegesis/stations/" + id.getPath() + ".json");
+            SceneDefinition scene = SceneDefinition.CODEC.parse(JsonOps.INSTANCE, json).result().orElseThrow();
+            Box zone = scene.nodes().get(0).collider().orElseThrow();
+            Vec3 p = at.scale(16);
+            h.assertTrue(p.x > zone.from().x() && p.x < zone.to().x() && p.y > zone.from().y() && p.y < zone.to().y()
+                    && p.z > zone.from().z() && p.z < zone.to().z(), id + ": the item at " + p + " lies in the zone " + zone);
+        });
         h.succeed();
     }
 

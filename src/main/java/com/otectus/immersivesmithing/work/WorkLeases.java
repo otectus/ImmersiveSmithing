@@ -41,6 +41,8 @@ import java.util.UUID;
  * the smith. It owns no items and no progress: releasing it never changes the work, which lives in the station's block
  * entity or the tongs. Permission (spawn protection, claims) is checked when a lease is taken, through the same
  * right-click event normal block use fires, so packets never get around a protection that the block would have respected.
+ * A work view is asked for with {@link #admits} before Diegesis opens anything: the library asks that event as well, but
+ * answers a refusal without a reason, so the smith would be turned away in silence.
  */
 public final class WorkLeases {
     public enum Station {
@@ -107,6 +109,12 @@ public final class WorkLeases {
     private static final Map<UUID, Lease> BY_PLAYER = new HashMap<>();
     private static long serverTick;
 
+    /** A permission granted, for the tick it was asked in: opening a view asks for it twice (the admission, then the lease). */
+    private record Permit(UUID player, GlobalPos station, long tick) {}
+
+    @Nullable
+    private static Permit permit;
+
     @Nullable
     public static Lease of(ServerPlayer player) {
         return BY_PLAYER.get(player.getUUID());
@@ -124,6 +132,22 @@ public final class WorkLeases {
     }
 
     /**
+     * Whether the smith may take the work view of this station now: the station is there, in reach and in sight of their
+     * real eyes, no other smith holds it and nothing protects it. The reason for a refusal has been told to the smith.
+     * Nothing is taken; the view's opening takes the lease in the same tick ({@link #acquire}).
+     */
+    public static boolean admits(ServerPlayer player, BlockPos pos, Station kind) {
+        if (!player.isAlive() || SmithingActionService.stationOf(player.level().getBlockEntity(pos)) != kind) return false;
+        if (!inReach(player, pos) || !canSee(player, pos)) {
+            Feedback.fail(player, "too_far");
+            return false;
+        }
+        GlobalPos key = GlobalPos.of(player.level().dimension(), pos.immutable());
+        Lease lease = BY_STATION.get(key);
+        return lease != null && lease.player.equals(player.getUUID()) || free(player, lease) && allowed(player, key);
+    }
+
+    /**
      * The smith's lease at this station, taking it if the station is free. Null when another smith holds it or the action
      * is not permitted here; the reason has been told to the smith.
      */
@@ -131,20 +155,10 @@ public final class WorkLeases {
     public static Lease acquire(ServerPlayer player, BlockPos pos, Station kind, boolean focus) {
         GlobalPos key = GlobalPos.of(player.level().dimension(), pos.immutable());
         Lease lease = BY_STATION.get(key);
-        if (lease != null && !lease.player.equals(player.getUUID()) && !lease.focused && serverTick - lease.lastActive > WORLD_VIEW_HOLD_TICKS) {
-            // A World-view hold lapses a few seconds after its last action, so a shared workshop is not blocked.
-            release(lease, player.server.getPlayerList().getPlayer(lease.player), null);
-            lease = null;
-        }
-        if (lease != null && !lease.player.equals(player.getUUID())) {
-            com.otectus.immersivesmithing.util.Feedback.fail(player, "station_in_use");
-            return null;
-        }
-        if (lease == null) {
-            if (!permitted(player, pos)) {
-                com.otectus.immersivesmithing.util.Feedback.fail(player, "station_protected");
-                return null;
-            }
+        if (lease == null || !lease.player.equals(player.getUUID())) {
+            if (!free(player, lease) || !allowed(player, key)) return null;
+            // Another smith's lapsed World-view hold makes way.
+            if (lease != null) release(lease, player.server.getPlayerList().getPlayer(lease.player), null);
             Lease previous = BY_PLAYER.get(player.getUUID());
             if (previous != null) release(previous, player, null);
             lease = new Lease(player.getUUID(), key, kind);
@@ -156,6 +170,28 @@ public final class WorkLeases {
         lease.lastActive = serverTick;
         if (focus) lease.focused = true;
         return lease;
+    }
+
+    /**
+     * Whether a station's current lease leaves it free for this smith; otherwise they are told. A World-view hold lapses a
+     * few seconds after its last action, so a shared workshop is not blocked; an open work view never does.
+     */
+    private static boolean free(ServerPlayer player, @Nullable Lease lease) {
+        if (lease == null || !lease.focused && serverTick - lease.lastActive > WORLD_VIEW_HOLD_TICKS) return true;
+        Feedback.fail(player, "station_in_use");
+        return false;
+    }
+
+    /** Whether the smith may use the block at all ({@link #permitted}); otherwise they are told. */
+    private static boolean allowed(ServerPlayer player, GlobalPos station) {
+        Permit now = new Permit(player.getUUID(), station, serverTick);
+        if (now.equals(permit)) return true;
+        if (!permitted(player, station.pos())) {
+            Feedback.fail(player, "station_protected");
+            return false;
+        }
+        permit = now;
+        return true;
     }
 
     public static boolean takeToken(Lease lease) {
@@ -211,6 +247,7 @@ public final class WorkLeases {
     public static void onServerStopping() {
         BY_STATION.clear();
         BY_PLAYER.clear();
+        permit = null;
         com.otectus.immersivesmithing.work.presentation.SmithPresence.onServerStopping();
     }
 
