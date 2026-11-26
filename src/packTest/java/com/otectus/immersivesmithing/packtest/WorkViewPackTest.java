@@ -23,8 +23,12 @@ import com.otectus.immersivesmithing.work.WorkLeases;
 import com.pockyl.diegesis.api.Diegesis;
 import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.pockyl.diegesis.api.station.MenuBinding;
+import com.pockyl.diegesis.impl.client.ClientStations;
+import com.pockyl.diegesis.impl.client.DiegesisClientRuntime;
+import com.pockyl.diegesis.impl.client.focus.FocusController;
 import com.pockyl.diegesis.impl.client.focus.FocusScreen;
 import com.pockyl.diegesis.impl.client.render.ClearBlocks;
+import com.pockyl.diegesis.impl.client.scene.SceneLibrary;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
@@ -34,7 +38,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.DispenserMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,6 +46,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
@@ -65,7 +70,7 @@ import java.util.function.Function;
  * waits for what it needs and fails its own check after a while instead of waiting forever.
  */
 final class WorkViewPackTest {
-    /** Other mods' stations, as any mod could add them: on vanilla blocks, their scenes in this agent's assets. */
+    /** Other mods' stations, as any mod could add them: on vanilla blocks no progression mod locks, their scenes in this agent's assets. */
     private static final ResourceLocation ELSEWHERE = new ResourceLocation(PackTestAgent.MOD_ID, "elsewhere");
     /** One that works through its block's own menu. */
     private static final ResourceLocation BY_MENU = new ResourceLocation(PackTestAgent.MOD_ID, "by_menu");
@@ -80,19 +85,19 @@ final class WorkViewPackTest {
     private final ArrayDeque<Step> steps = new ArrayDeque<>();
     private final Map<String, Object> checks;
     private final Consumer<String> shot;
-    private final BlockPos forge, anvil, grindstone, table, shelf;
+    private final BlockPos forge, anvil, grindstone, beside, shelf;
     private final Vec3 stand;
     private int age;
     private volatile int serverUnits, serverIngots;
     private volatile long serverPump;
     private volatile boolean serverLease, serverContact;
-    private String label = "";
+    private String label = "", neighbour = "none";
     private long pump;
 
     /** From the agent's constructor, on both sides. */
     static void registerStations() {
-        Diegesis.station(ELSEWHERE).blocks(Blocks.CARTOGRAPHY_TABLE).register();
-        if (FMLEnvironment.dist.isClient()) Diegesis.station(BY_MENU).blocks(Blocks.LOOM).menu(MenuBinding.of(MenuType.LOOM).build()).register();
+        Diegesis.station(ELSEWHERE).blocks(Blocks.CHISELED_QUARTZ_BLOCK).register();
+        if (FMLEnvironment.dist.isClient()) Diegesis.station(BY_MENU).blocks(Blocks.DROPPER).menu(MenuBinding.of(MenuType.GENERIC_3x3).build()).register();
         MinecraftForge.EVENT_BUS.addListener((PlayerInteractEvent.RightClickBlock event) -> {
             BlockPos refused = event.getLevel().isClientSide() ? takenOnClient : protectedOnServer;
             if (event.getPos().equals(refused)) event.setCanceled(true);
@@ -103,7 +108,7 @@ final class WorkViewPackTest {
         this.forge = forge;
         this.anvil = anvil;
         this.grindstone = grindstone;
-        this.table = forge.west(2);
+        this.beside = forge.west(2);
         this.shelf = anvil.offset(-12, 0, 0);
         this.stand = stand;
         this.checks = checks;
@@ -118,8 +123,9 @@ final class WorkViewPackTest {
         boolean done = step.done.test(mc, age++);
         if (!done && age > PATIENCE) {
             checks.put("work_view_step_" + step.name, false);
-            ImmersiveSmithing.LOGGER.error("PACKTEST work view step {} did not happen; screen {}, focused {}, notice '{}'", step.name,
-                    mc.screen, DiegesisClient.focusedStation().map(v -> v.type().id() + " at " + v.pos()).orElse("none"), StationNotices.latest());
+            ImmersiveSmithing.LOGGER.error("PACKTEST work view step {} did not happen; screen {}, focused {}, notice '{}', last neighbour {}", step.name,
+                    mc.screen, DiegesisClient.focusedStation().map(v -> v.type().id() + " at " + v.pos()).orElse("none"), StationNotices.latest(),
+                    neighbour);
             done = true;
         }
         if (done) {
@@ -192,7 +198,7 @@ final class WorkViewPackTest {
         run("pointer_off", mc -> FocusScreen.forcedMouse = null);
 
         // ---- another mod's station beside the forge, and back
-        goOver(forge, table);
+        goOver(forge, beside);
         step("another_mods_station", (mc, t) -> {
             if (!workingAt(ELSEWHERE)) return false;
             checks.put("another_mods_station_reached", true);
@@ -207,7 +213,7 @@ final class WorkViewPackTest {
             checks.put("lease_given_back_elsewhere", !serverLease);
             shot.accept("packtest_away_status");
         });
-        goOver(table, forge);
+        goOver(beside, forge);
         step("back_from_another_mods_station", (mc, t) -> {
             if (!StationFocus.focusedOn(forge) || !StationFocus.ready()) return false;
             checks.put("back_from_another_mods_station", StationFocus.awayFrom() == null);
@@ -216,12 +222,12 @@ final class WorkViewPackTest {
 
         // ---- the same at a station that works through its block's own menu
         step("menu_station", (mc, t) -> {
-            if (t == 0) onServer(mc, (level, player) -> level.setBlockAndUpdate(table, Blocks.LOOM.defaultBlockState()));
+            if (t == 0) onServer(mc, (level, player) -> level.setBlockAndUpdate(beside, Blocks.DROPPER.defaultBlockState()));
             return t > 10;
         });
-        goOver(forge, table);
+        goOver(forge, beside);
         step("menu_station_reached", (mc, t) -> {
-            if (!workingAt(BY_MENU) || !(mc.player.containerMenu instanceof LoomMenu)) return false;
+            if (!workingAt(BY_MENU) || !(mc.player.containerMenu instanceof DispenserMenu)) return false;
             checks.put("menu_station_reached", StationFocus.isStationScreen(mc.screen));
             readLease(mc);
             return t > 10;
@@ -230,7 +236,7 @@ final class WorkViewPackTest {
             checks.put("menu_station_away_status_shown", forge.equals(StationFocus.awayFrom()));
             checks.put("lease_given_back_at_menu_station", !serverLease);
         });
-        goOver(table, forge);
+        goOver(beside, forge);
         step("back_from_menu_station", (mc, t) -> {
             if (!StationFocus.focusedOn(forge) || !StationFocus.ready()) return false;
             if (t < 10) readLease(mc);
@@ -420,7 +426,7 @@ final class WorkViewPackTest {
         });
         step("clean_up", (mc, t) -> {
             if (t == 0) onServer(mc, (level, player) -> {
-                level.setBlockAndUpdate(table, Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(beside, Blocks.AIR.defaultBlockState());
                 SmithDriver.lookFrom(player, level, stand, Vec3.atCenterOf(anvil));
             });
             FocusScreen.forcedMouse = null;
@@ -475,8 +481,18 @@ final class WorkViewPackTest {
             } else {
                 key = along > 0 ? ScreenInput.key(options.keyUp, GLFW.GLFW_KEY_W) : ScreenInput.key(options.keyDown, GLFW.GLFW_KEY_S);
             }
+            neighbour = neighbour(mc, to);
             tap(mc, key);
         });
+    }
+
+    /** What decides whether a station may be gone over to, for the log of a step that did not happen. */
+    private static String neighbour(Minecraft mc, BlockPos to) {
+        BlockState state = mc.level.getBlockState(to);
+        return Diegesis.stationFor(state).map(type -> type.id() + ": may open " + DiegesisClientRuntime.mayOpen(mc.player, type, to, state)
+                + ", sneaking " + mc.player.isSecondaryUseActive() + ", eyes " + mc.player.getEyePosition().distanceTo(to.getCenter())
+                + " away, on the server " + ClientStations.get().serverHas(type) + ", scene " + (SceneLibrary.INSTANCE.scene(type.scene()) != null)
+                + ", interactive " + FocusController.get().isInteractive()).orElse("no station: " + state);
     }
 
     /** The pointer over a point of the world, held there for a few frames so that the library hovers what lies under it. */
@@ -563,7 +579,7 @@ final class WorkViewPackTest {
     private void stage(Minecraft mc) {
         mc.player.getInventory().selected = 0;
         onServer(mc, (level, player) -> {
-            level.setBlockAndUpdate(table, Blocks.CARTOGRAPHY_TABLE.defaultBlockState());
+            level.setBlockAndUpdate(beside, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
             player.setGameMode(GameType.SURVIVAL);
             player.getInventory().clearContent();
             player.getInventory().setItem(0, new ItemStack(ModItems.tongs(SmithingTier.NETHERITE)));

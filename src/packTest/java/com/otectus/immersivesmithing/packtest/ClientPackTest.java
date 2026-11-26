@@ -165,7 +165,7 @@ public final class ClientPackTest {
     /** The hands-on run: while it plays, the fixed timeline below waits. */
     private static SmithDriver smithDriver;
     private static WorkViewPackTest workViews;
-    private static int pausedTicks;
+    private static int pausedTicks, stagedPieceWait;
     private static BlockPos workForge, workAnvil, workTrough, workGrindstone;
     private static Vec3 workStand;
     private static ListTag savedInventory;
@@ -239,7 +239,7 @@ public final class ClientPackTest {
                 if (workViews.tick(mc)) workViews = null;
                 return;
             }
-            if (waitForWorkView(mc)) {
+            if (waitForWorkView(mc) || waitForStagedPiece(mc)) {
                 pausedTicks++;
                 return;
             }
@@ -819,6 +819,7 @@ public final class ClientPackTest {
     private static void stageWorldView(Minecraft mc) {
         IntegratedServer server = mc.getSingleplayerServer();
         if (server == null || workAnvil == null) return;
+        stagedPieceWait = 100;
         converge(ClientConfig.CAMERA_MODE, ClientConfig.CameraMode.WORLD);
         mc.player.getInventory().selected = 1;
         server.execute(() -> {
@@ -847,6 +848,12 @@ public final class ClientPackTest {
             SmithDriver.lookFrom(player, level, workStand, Vec3.atCenterOf(workAnvil).add(0, 0.45, 0));
             checks.put("world_view_staged", anvil.workpiece() != null && forge.job() != null);
         });
+    }
+
+    /** Whether the piece staged for the World-view blow is still on its way to this client (for five seconds at most). */
+    private static boolean waitForStagedPiece(Minecraft mc) {
+        if (stagedPieceWait > 0) stagedPieceWait = anvilProgress(mc) >= 0 ? 0 : stagedPieceWait - 1;
+        return stagedPieceWait > 0;
     }
 
     private static int anvilProgress(Minecraft mc) {
