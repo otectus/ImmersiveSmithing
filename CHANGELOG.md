@@ -1,6 +1,57 @@
 # Changelog
 
-## 1.3.1 — Current update (unreleased)
+## 1.3.2 — Diegesis beta.19.4
+
+**Diegesis `1.0.0-beta.19.3` or any later 1.x release is now required on clients and servers** (`diegesis_version_range` in
+`gradle.properties`; built against beta.19.4, tested with both; the library's network format changed in beta.15, so update
+both sides together). Rules, scores, costs, saves and Smithing's own network protocol are unchanged. What changed in the
+library since beta.12, what was done about it, and why each thing it added since beta.13 is used here or not:
+`docs/diegesis/1.3.2-beta.19.4.md`.
+
+### Added
+
+- **Tooltips in the work views.** Pointing at the finished piece on the anvil, the piece at the grindstone or the drawing
+  pinned at the forge shows its tooltip, quality included. With JEI, its recipe keys work there and over the tools by the
+  hotbar, and its page opens over the view and returns to it. R still turns a piece over while there is one on the anvil.
+- **Where a component goes.** In the anvil's work view, while you fit components, each one still on the tray also shows
+  see-through in its socket, clearer for the one you aim at (with the work guides on).
+- **Work left behind stays in sight.** At another mod's Diegesis station (a crafting table or a stove beside the forge), the
+  work you left there (a billet in the fire, a piece cooling or in the water) keeps its status on screen, and a narrator says
+  it when you arrive. New client option `camera.awayStatus`, on by default.
+- At an anvil with a finished piece the key legend names the key that collects it.
+
+### Changed
+
+- Blocks in the camera's way fade over the flight instead of vanishing; with reduced motion or a transition speed of 0 they
+  still go at once.
+- A movement key now also goes over to a block that another mod lets you work by hand through the block's own menu (a crafting
+  table, a furnace), and back.
+- Starting to work at another mod's Diegesis station ends a World-view hold on a smithing station at once: it is free for
+  others (before, a few seconds after the last action), and they no longer see the smith standing ready there.
+- With Diegesis beta.19.4 or later, the tools shown over the hotbar are laid out from the inventory as it is each time a
+  work view opens, and with Spatial GUI the screens over a work view stay flat in front of you.
+
+### Fixed
+
+- A smith turned away by a claim or spawn protection reads why again (under Diegesis beta.13 and later the view flew in and
+  back without a word). A station where another smith works is refused before its view opens, so other mods that listen to
+  stations no longer hear it opened and closed.
+- The Work at station key never uses the block any more: where another mod took the click first, it could put the ingots in
+  hand into the forge. A click another mod takes no longer lets the next use open the view either.
+- The Work at station key turns the camera round while it flies back from that station, as a right click does.
+- An edge held to the wheel, or a piece held in the water, is let go when another screen opens over the view.
+- A work view whose scene did not load (a resource pack's, made for another Diegesis) stays shut and says so, instead of
+  opening with the library's default camera and none of the station's framing; World view is left to work in.
+
+### For resource packs and other mods
+
+- The scenes of the forge, anvil and grindstone have one undrawn node, `item`: the hover zone of their tooltip. A pack's own
+  scene without it has no tooltip there. Scenes may use the library's `clear_view.fade`.
+- A `StationListener` hears a smithing station opened only by a smith who was let in, and is never asked about slots there. A
+  `DiegesisClient.addBehavior` behaviour runs beside the work views like any other (`docs/API.md`).
+- New text is English until translated.
+
+## 1.3.1 — Diegesis work views, the Smithing Guide, demonstrations and living stations
 
 ### Work views on Diegesis
 

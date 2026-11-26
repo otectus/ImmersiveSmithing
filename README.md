@@ -157,7 +157,7 @@ helmet costs one ingot plus the netherite helmet it reworks. Armor trims are nev
 - **Progression mods** can listen to `ItemSmithedEvent` (and, by default, the vanilla crafted event) to reward
   smithing; **Jade** shows what a forge, anvil or trough holds and what the grindstone would charge.
 - **JEI** (optional) shows every smithing recipe, detected ones included, in a Smithing category, and hides the
-  crafting recipes that smithing replaced.
+  crafting recipes that smithing replaced. Its recipe keys work over the items of a work view, and its page returns to it.
 - The automated tests also run with Spartan Weaponry, Spartan Shields and Immersive Armors installed, with Epic
   Fight and Simply Swords, and with Epic Knights alone, with each add-on and with the largest compatible set.
 
@@ -213,7 +213,7 @@ Operators (permission level 2):
 ## Requirements
 
 - Minecraft 1.20.1 with Forge 47 or later, Java 17.
-- [Diegesis](https://modrinth.com/mod/diegesis-api) `1.0.0-beta.10` or any later 1.x for Forge (tested up to `1.0.0-beta.12`)
+- [Diegesis](https://modrinth.com/mod/diegesis-api) `1.0.0-beta.19.3` or any later 1.x for Forge
   ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/diegesis)), on both the client and the server.
 - [Patchouli](https://modrinth.com/mod/patchouli) `1.20.1-85-FORGE` and [GeckoLib](https://modrinth.com/mod/geckolib)
   `4.8.4`, on both the client and the server.

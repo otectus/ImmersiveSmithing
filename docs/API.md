@@ -586,20 +586,37 @@ What the server tells clients is presentation only, never a score, an item or a 
 ### The work view is a Diegesis station
 
 Since 1.3.1 the focused work view of each station is a [Diegesis](https://github.com/Pocky-l/diegesis) station
-(`1.0.0-beta.10` or any later 1.x, required on both sides): `immersive_smithing:smiths_forge`, `smiths_anvil`, `smiths_trough` and
-`smiths_grindstone`. They are server stations with an empty schema (no library slots, tanks, controls or outputs: every
-item moves through the actions above), turned with the block's facing, with a reach of 6 blocks. Opening one takes the
-smith's lease there, with the same reach, sight and protection checks as an action; leaving it (Escape, the inventory
-key, going over to a neighbouring station, walking off) gives the lease back, and a lease the server ends closes the view.
+(required on both sides, `1.0.0-beta.19.3` or any later 1.x since 1.3.2): `immersive_smithing:smiths_forge`, `smiths_anvil`,
+`smiths_trough` and `smiths_grindstone`. They are server stations with an empty schema (no library slots, tanks, controls or
+outputs: every item moves through the actions above), turned with the block's facing, with a reach of 6 blocks. Before one
+opens, the server makes the checks of an action (reach, sight, one smith a station, protection) and tells a smith it refuses
+why; opening it takes the smith's lease there. Leaving it (Escape, the inventory key, going over to a neighbouring station,
+walking off) gives the lease back, and a lease the server ends closes the view.
 A client opens a view only from its own use of the block: a use that asks for hands-on work in Cinematic mode, the Work at
-station key, or going over from a station already worked at. World view never opens one.
+station key (which posts the event of a use and never uses the block), or going over from a station already worked at. The
+library is the last to hear of a use, so a mod that takes the click (a wrench, a glue) has it, and no view opens. World view
+never opens one.
 
 The scenes are resources. Each is authored in Diegesis's scene format at
 `assets/immersive_smithing/diegesis/stations/<station>.json` (camera shot, the anvil's `fitting` glance, neighbours,
 clear view and the hotbar drawer) and registered with the player's client options laid over it (`fov`,
 `transitionSpeed`, `reducedMotion`, `side`). A resource pack can change those files, or replace a scene entirely with
 `assets/immersive_smithing/diegesis/scenes/<station>.json`, which Diegesis prefers (the client options then no longer
-apply to it). Scenes have no nodes and change presentation only; nothing in them widens what the server accepts.
+apply to it). Scenes change presentation only; nothing in them widens what the server accepts. Their one node, `item` (not at
+the trough), draws nothing: it is the zone where pointing at the item the station's renderer draws shows its tooltip, and a
+scene without it has none. A station whose file in `diegesis/stations/` is missing or broken opens no view and is worked in
+World view.
+
+Other mods meet these stations as any of the library's:
+
+- A `StationListener` (`Diegesis.addListener`) hears `onOpen` and `onClose` of smiths who were let in; it has no say in who is.
+  There is nothing to place, take, pour or set, so it is never asked about those. Custom actions and shared effects that a
+  client sends through the library, which it may hear, are not Smithing's and change nothing. For the work itself use the
+  events below.
+- A behaviour added with `DiegesisClient.addBehavior` runs beside Smithing's. Keys and clicks that Smithing uses do not reach
+  it.
+- Smithing listens to other mods' stations and adds a behaviour to them, only to look on: a smith who starts to work there
+  gives up a World-view hold, and sees the status of the work they left (client option `camera.awayStatus`).
 
 ## The Smithing Guide (Patchouli)
 

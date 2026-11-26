@@ -80,7 +80,7 @@ Server settings cover recipe replacement, which items are detected, melting, fue
 ## Requirements and upgrading
 
 - **Minecraft 1.20.1**, **Forge 47 or later** and **Java 17**.
-- **[Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.10 or any later 1.x (Forge; tested up to beta.12)** is required, on the client and the server.
+- **[Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.19.3 or any later 1.x (Forge)** is required, on the client and the server.
 - **[Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)** and **[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4** are required on the client and the server.
 - Install Immersive Smithing on **both the client and server** for multiplayer.
 - **JEI** and **Jade** are optional. Compatibility features for other mods apply when those mods are installed.
