@@ -26,7 +26,7 @@ At the stations, the bellows pump, the grinding wheel spins, tongs and hammers o
 4. **Shape it.** Set the billet on the Smith's Anvil and strike the marked parts with a Smithing Hammer. The metal deforms where your blows land; some work needs the piece turned over, and blows on cooling metal do less. When it cools, rest it in the mouth of the forge to reheat it. Nothing is lost, and there is no timer. Good blows at the right heat make a good Anvil score.
 5. **Quench and finish.** Lower the shaped piece into a Smith's Trough filled with water (one bucket gives four quenches by default), hold it under until the hiss fades, and lift it out. Fit its handle or other components at the anvil and collect your finished item.
 
-Using a station brings up a framed **cinematic** close-up of the work, with the station's status (heat in words and bands, the work left and the next part) beside it. The camera flies there and back with [Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis), and stations side by side are one workshop: a movement key flies over to the forge, anvil, trough or grindstone beside you. Prefer to stay in your own eyes? Switch to **world** view in the options. You can leave at any moment with Escape, and every action works with the mouse or from the keyboard.
+Using a station brings up a framed **cinematic** close-up of the work, with the station's status (heat in words and bands, the work left and the next part) beside it. The camera flies there and back, and stations side by side are one workshop: a movement key flies over to the forge, anvil, trough or grindstone beside you. Prefer to stay in your own eyes? Switch to **world** view in the options. You can leave at any moment with Escape, and every action works with the mouse or from the keyboard.
 
 ![Heating the billet at the forge](https://raw.githubusercontent.com/otectus/ImmersiveSmithing/main/docs/cinematic-overhaul/screenshots/forge_heating.png)
 
@@ -80,7 +80,6 @@ Server settings cover recipe replacement, which items are detected, melting, fue
 ## Requirements and upgrading
 
 - **Minecraft 1.20.1**, **Forge 47 or later** and **Java 17**.
-- **[Diegesis](https://www.curseforge.com/minecraft/mc-mods/diegesis) 1.0.0-beta.19.3 or any later 1.x (Forge)** is required, on the client and the server.
 - **[Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)** and **[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4** are required on the client and the server.
 - Install Immersive Smithing on **both the client and server** for multiplayer.
 - **JEI** and **Jade** are optional. Compatibility features for other mods apply when those mods are installed.

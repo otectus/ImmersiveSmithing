@@ -37,7 +37,7 @@ com.otectus.immersivesmithing.client.presentation.anim 2 files
 com.otectus.immersivesmithing.client.presentation.geo 7 files
 com.otectus.immersivesmithing.client.renderer        7 files
 com.otectus.immersivesmithing.client.screen          5 files
-com.otectus.immersivesmithing.client.station         7 files
+com.otectus.immersivesmithing.client.station         9 files
 com.otectus.immersivesmithing.client.work            13 files
 com.otectus.immersivesmithing.command                1 file
 com.otectus.immersivesmithing.compat                 4 files
@@ -53,16 +53,15 @@ com.otectus.immersivesmithing.loot                   1 file
 com.otectus.immersivesmithing.material               12 files
 com.otectus.immersivesmithing.minigame               8 files
 com.otectus.immersivesmithing.mixin                  20 files
-com.otectus.immersivesmithing.mixin.client           2 files
+com.otectus.immersivesmithing.mixin.client           3 files
 com.otectus.immersivesmithing.network                1 file
-com.otectus.immersivesmithing.network.packet         16 files
+com.otectus.immersivesmithing.network.packet         17 files
 com.otectus.immersivesmithing.quality                11 files
 com.otectus.immersivesmithing.recipe                 16 files
 com.otectus.immersivesmithing.registry               10 files
 com.otectus.immersivesmithing.util                   3 files
-com.otectus.immersivesmithing.work                   22 files
+com.otectus.immersivesmithing.work                   24 files
 com.otectus.immersivesmithing.work.presentation      4 files
-com.otectus.immersivesmithing.work.station           4 files
 com.otectus.immersivesmithing.workpiece              4 files
 ```
 
@@ -187,21 +186,24 @@ Run `check_mod.py` for a full consistency check (missing models, lang keys, text
 
 <!-- MODMAP:AUTO:END — everything below is hand-maintained and preserved -->
 
-
-
 ## Current focus
 
-1.3.2 (branch `update/1.3.0`, after the published 1.3.1) moves to Diegesis 1.0.0-beta.19.4 (accepting beta.19.3 and later): what
-the library changed and added since beta.12, and what was adopted or not and why, is `docs/diegesis/1.3.2-beta.19.4.md`. New: `OtherStations` (a
-`StationListener`), `AwayFromWork` (an added behaviour), `SeeThrough`, hover zones in the scenes, JEI's keys over a view. Tests:
-`DiegesisSessionGameTests` (real sessions), `DiegesisStationGameTests`; the smoke test's `WorkViewPackTest` (the edges of the
-views) beside the `SmithDriver`.
+1.3.2 (branch `update/1.3.0`, after the published 1.3.1) removes Diegesis at the user's request (2026-11-26). The work
+views are Smithing's own again: 1.3.0's native view (`3120195`) with everything 1.3.1 and the never-released Diegesis
+beta.19.4 step added. Server: `work/WorkViews` (`FOCUS`/`RELEASE` and `FocusPacket`, protocol 9) over `WorkLeases`, and
+`work/WorkViewScene` (the scene format; pure). Client, `client/station`: `WorkView` (flights, camera placement, the view's
+life), `WorkScreen` (input, tools over the hotbar, pointer edges, tooltips), `StationControls` (the hands at one station),
+`StationCamera` with `mixin/client/CameraMixin`, `WorkViewScenes` (`work_views/<station>.json`), `WorkViewClient` (events,
+overlays, JEI's keys), `StationFocus` (what the rest of the client asks), `ViewRay`, `SeeThrough`. Tests:
+`WorkViewGameTests` (protocol, admission, hops, leases the server ends, every scene with every option, item zones) and the
+smoke test's `WorkViewPackTest` beside the `SmithDriver`. The superseded audit of the Diegesis step:
+`docs/diegesis/1.3.2-beta.19.4.md`.
 
-1.3.1 builds the stations' focused work views on Diegesis, now a required dependency on both sides: `work/station`
+1.3.1 built the stations' focused work views on Diegesis, then required on both sides (gone since 1.3.2): `work/station`
 (`SmithingStations`, `SmithingStationLogic`, `StationSceneOptions`) and `client/station` (`SmithingStationBehavior`,
 `StationFocus`, `SmithingStationsClient`, `StationScenes`, `ViewRay`); scenes in `assets/immersive_smithing/diegesis/stations/`.
-The native `FocusController`, `WorkCamera`, `WorkFocusScreen` and `CameraMixin` are gone, and so is Shoulder view; World view is
-unchanged. The smoke test opens a view with a real right click and the `SmithDriver` goes over between neighbouring stations.
+1.3.0's native `FocusController`, `WorkCamera`, `WorkFocusScreen` and `CameraMixin` went, and so did Shoulder view; World
+view was unchanged. The smoke test opens a view with a real right click and the `SmithDriver` goes over between neighbouring stations.
 
 1.3.1 also integrates four presentation libraries (plan `docs/plans/2026-11-15-library-integration-plan.md`, evidence
 `docs/library-integration/REPORT.md`, coverage manifest `docs/library-integration/coverage.json`): Patchouli (the Smithing
@@ -246,8 +248,10 @@ Next is in-game playtesting of feel and balance, and the sibling-repo hooks (Run
 ## Roadmap
 
 - [ ] Playtest the feel of hands-on work with real players: heating rates and bands (`ThermalRules`, material
-  `thermal`), operation `work` values per profile, blow recovery, quench durations, camera framings (the station scenes).
-- [ ] Translate the new and changed text since 1.3.0 (other languages fall back to English).
+  `thermal`), operation `work` values per profile, blow recovery, quench durations, camera framings (the station scenes),
+  and 1.3.2's native work view by hand (flights, going over, cramped smithies, other camera mods).
+- [ ] Translate the text added since 1.3.0: es_es, pt_br, ru_ru and zh_cn each lack 1,147 of en_us's 1,523 lines, which
+  fall back to English; 1.3.2's new lines are machine translations awaiting a native speaker's review.
 
 ## Decisions
 
@@ -255,58 +259,66 @@ Next is in-game playtesting of feel and balance, and the sibling-repo hooks (Run
   is pinned (`SessionManager.selectRecipe`) and again at `ForgeActions.commit`, which charges the units and freezes them
   into the `ForgeJob` (so `ItemSmithedEvent.getMetalUnits()` is what was paid); the grindstone cost at
   `GrindstoneActions.finishPass`; `ISmithingAssistSource` (ANVIL only) divides blow recovery in `AnvilActions.recoveryTicks`.
-- 1.3.1 builds the work views on Diegesis (the user's choice on 2026-11-15, as Immersive Jewelry 1.2.0 did), reversing
-  1.3.0's native adapter. Diegesis is required on both sides, from Modrinth `diegesis-api`. It owns
-  the camera, the station screen, neighbours, clear view, HUD slide and the hotbar drawer; Smithing keeps every rule, the
-  lease and all item custody: the stations have an empty schema (no library slots, so no second owner of a stack) and
-  every action stays a `WorkActionPacket`. Block entities and saves never refer to the library.
-- 1.3.2 (2026-11-25/26) supersedes 1.3.1's range (beta.10 or any later 1.x, only API beta.10 has): built against beta.19.4
-  (`UP6LjxbA`), floor beta.19.3 (`TpeJw7Ey`), the oldest release the final code passed the GameTests, the smoke test and the pack
-  gate with (beta.19.4 changed no API, scene field or network format, and the jar's files are the same). The floor is no lower
-  because the library's network format changed in beta.15 (1.3.1's range let a client and a server with different ones meet),
-  `clear_view.fade` (beta.18) is used, and beta.19.1 fixed a crash when a station opens beside some HUD mods. A later pin keeps
-  the floor no lower than the oldest release so tested. What of the library is used and what is not, entry by entry:
-  `docs/diegesis/1.3.2-beta.19.4.md`.
-- Opening (1.3.2; supersedes 1.3.1's, which relied on beta.12's hook at the head of `MultiPlayerGameMode#useItemOn`, expected a
-  station for a second, emulated the whole use for the focus key and checked everything in `onOpen`): Diegesis opens a station
-  only from the client's own block use, since beta.14 as the last listener of `RightClickBlock`, so another mod may take the
-  click first; server-side `Diegesis.open` only confirms a focus the client began. `WorldViewInput` marks the station as expected
-  for the use being made (`StationFocus.expect`, cleared each client tick) and lets it go on; the focus key posts the use *event*
-  alone (`StationFocus.request`), because the game would go on to use the block where another mod took the click. The client gate
-  needs the station's scene (`StationScenes.ready`) and also admits going over from any focused station, but not while another
-  screen (the pattern book) lies over the view.
-- Admission (1.3.2): the server's open condition is `WorkLeases.admits` (reach, sight, one smith a station, protection), asked
-  before the library opens anything. Since beta.13 the library asks the use event itself after it (and after its reach) and refuses without a
-  reason, and since beta.15 other mods hear a station opened, so a refusal has to come first and say why. `onOpen` then takes the
-  lease; one refused there (something changed in between) still ends the view on the next server task. The permission is asked
-  once per opening by Smithing (`WorkLeases.Permit`) and once by the library.
-- Other mods' stations (1.3.2): `OtherStations` and `AwayFromWork` only look on. Nothing is refused or placed there, and no item
-  of Smithing's is special there. Smithing's own stations are there for other mods' listeners and behaviours like any (`docs/API.md`).
-- Screens over a view (pattern book, Maker's Mark, JEI's page) are Forge GUI layers or ordinary screens that return to it, and
-  Diegesis child screens (`SmithingStationsClient.registerOverlay`). 1.3.1's closing, each tick, of a station screen left on top
-  with Diegesis idle is gone: beta.16 drops it itself. A hold (an edge, a piece in the water) ends under another screen.
-- Recipe viewers: JEI takes keys only on screens with a handler for their class, and the class of a Diegesis station's screen is
-  every mod's. The view asks JEI's public key mappings itself (`SmithingStationsClient.setRecipeKeys`), after the turn-over key
-  where there is a piece to turn.
-- Input: Smithing's handlers take the station screen's `ScreenEvent`s before Diegesis (`EventPriority.HIGH`); a movement
-  key Diegesis did not use to go over (`KeyPressed.Post`) leaves the view. Aiming uses the frame's projection and camera
-  rotation (`ViewRay`, captured at `RenderLevelStageEvent`), so it follows Diegesis's rig, glances and narrow-window FOV.
-  Actions wait until the camera has arrived (`StationFocus.ready`), like Diegesis's `interactive_at`.
-- Scenes: `diegesis/stations/<station>.json` with the player's options laid over (`StationSceneOptions`, clamped to
-  Diegesis's ranges: `neighbors.time` >= 0.05); `clear_view.particles` off (sparks and steam sit inside the clear cone),
-  `interface.hide_player` on (one hammer on screen), `inventory_drawer` `layout: hotbar` with `side: bottom`. Where flights cut,
-  `clear_view.fade` is 0. The one node (`item`, not at the trough) is an undrawn hover zone for the tooltip of the item a renderer
-  draws (1.3.2; 1.3.1's scenes had none); `DiegesisStationGameTests` holds it to that and to where the item lies.
+- 1.3.2 (2026-11-26, the user's choice) removes Diegesis entirely and brings back Smithing's own work view. This supersedes
+  1.3.1's decision to build the views on Diegesis (2026-11-15, as Immersive Jewelry 1.2.0 did) and the beta.19.4 pin and
+  range of the day before (`docs/diegesis/1.3.2-beta.19.4.md`, never released), with their decisions on opening, admission,
+  other mods' stations, child screens, input and scenes. No Diegesis code, build entry or `mods.toml` line remains. Smithing
+  keeps every rule, the lease and all item custody; a view is presentation on the client plus a focused lease on the server.
+- Protocol (1.3.2, protocol 9): the client asks with `WorkAction.FOCUS` and the server answers with `FocusPacket`
+  (`WorkViews`). `FOCUS` and `RELEASE` are appended, so the ids of older actions are unchanged. `WorkLeases.admits` (reach,
+  sight, one smith a station, protection; the reason is told) comes before `acquire(..., focus = true)`, so a refused
+  smith's camera never moves. A `FOCUS` at another station first ends the focus held there, so that station is free at once,
+  and is then admitted like any; a refused hop ends the view, as does one left unanswered for 3 s (the server says nothing
+  about a station whose chunk it has not loaded). While the view is open the client repeats `FOCUS` every 40
+  ticks (`keepAlive`), well inside the lease's idle time. `RELEASE` ends it; any end of a focused lease on the server sends
+  `FocusPacket` closed and its reason, if any (`Feedback.warn`; idle has none). `FOCUS` takes no sequence number or token: at the same station it
+  only refreshes the lease, and a new station costs what an ordinary action at a new station costs.
+- Opening (1.3.2): a client asks only from its own use. `WorldViewInput` cancels a use that asks for hands-on work in
+  Cinematic mode and asks instead; the Work at station key asks directly and never uses the block. The client checks the
+  scene, reach and room first (`WorkView.request`); where no view can be had (no scene, out of reach, no room, no camera) it
+  says so and the use goes on as in World view, which 1.3.0 swallowed. It starts the flight only on the server's answer,
+  and gives the station back (`RELEASE`) if another screen opened in the meantime.
+- Camera (1.3.2): `CameraMixin` at the TAIL of `Camera.setup` (`require = 0`) applies `StationCamera.pose`. If the hook ran
+  in none of the first 3 level frames drawn after the view opened (`AFTER_SKY`; frames, not 1.3.0's 6 ticks, which a slow
+  first frame could pass), the view ends (`camera_unavailable`) and none is asked for until the world is left, so with a
+  camera mod that overrides it stations are worked as in World view. A shot is the scene's, in station pixels, through `StationLayout.toWorld` (mirrored for `camera.side = LEFT`).
+  Where its camera is in a block (0.15 of room) or the work is hidden from it, it comes closer along its line of sight in 5%
+  steps down to 30%; past that there is no view (`no_room_for_view`). This replaces 1.3.1's clear view (blocks left out,
+  entities faded): blocks are never hidden, and living entities between the camera and the work are not drawn
+  (`RenderLivingEvent.Pre`). Flights are smoothstep with an arc of 0.12 of their length; times are the scene's divided by
+  the transition speed (0, or reduced motion, cuts). The FOV blends to `camera.fov`, widened under 16:9 (at most 110); the
+  saved option is never written. The real head turns to the work (`lookAt`), so others see where the smith looks, and
+  turns back on leaving.
+- HUD and input (1.3.2): while the view owns the camera, every HUD overlay but the hotbar is cancelled at once, and the
+  hands, the block outline and the local body are not drawn. `WorkScreen` (no background, never pauses) routes input:
+  `StationControls` first, then Escape and the inventory key leave, a movement key goes over or leaves (a repeat, or a key
+  already held as the view opened, is no press), and jump leaves. The pointer resting 0.6 s in the 3.5% at the left, right
+  or top edge goes over; the edge it rests at on arrival must be left first. The station's tools from inventory slots 9-35
+  show over the hotbar, and a click on one is `handlePickItem`. Tooltips come from the hotbar, those tools, and the scene's
+  `item_zone` (a ray against the box in station pixels, `WorkView.zoneItem`). Aiming takes the frame's matrices at
+  `AFTER_SKY` only (`ViewRay`): Forge 47.4 dispatches `AFTER_LEVEL` with the projection's own pose stack in place of the
+  camera's (GameRenderer's), and 1.3.1, which took every stage, aimed with that.
+- Screens over a view (1.3.2): the pattern book, the Maker's Mark and registered overlays (`WorkViewClient.registerOverlay`:
+  JEI's recipe page) keep the view and return to it; any other screen ends it, and a hold (an edge, a piece in the water)
+  ends under another screen. JEI takes keys only on screens it has a handler for, so the view asks JEI's public key
+  mappings itself (`WorkViewClient.setRecipeKeys`), after the turn-over key where there is a piece to turn.
+- Not brought back from Diegesis (1.3.2): blocks faded out of the shot (the camera comes closer instead), the HUD slide, the
+  flight of a taken piece into its slot, other mods' stations (going over to them, `OtherStations`, `AwayFromWork`,
+  `camera.awayStatus`), and the library's listener and behaviour APIs at Smithing's stations.
+- Scenes (1.3.2): `assets/immersive_smithing/work_views/<smiths_kind>.json`, read by the common, pure `WorkViewScene`, so
+  the GameTests parse every scene with every option. Unknown fields are ignored; a malformed one is refused by name, and
+  that station opens no view (`no_work_view`). The shots are those of 1.3.1's and beta.19.4's scenes.
 - 1.3.0 state: workpiece schema 3 (`Process` compound) with explicit v1/v2 migration and deterministic legacy ids; an
   unreadable record is kept raw in its holder. Heat is integer 0..10000 with per-holder work clocks (no offline or
   unloaded cooling); `StrictMath` keeps client prediction and server results identical.
-- 1.3.0 authority: protocol 6 (7 since 1.3.1, without the focus packet and the focus and release actions).
+- 1.3.0 authority: protocol 6 (7 in 1.3.1 without the focus packet and actions, 8 with the presentation packets, 9 since
+  1.3.2 with `FOCUS`, `RELEASE` and `FocusPacket` again).
   `WorkActionPacket` carries intents only; `SmithingActionService` validates action, finite
   numbers, loaded station and instance id, reach and sight from the real eyes, the `WorkLeases` lease (permission via
   `mayInteract` + `ForgeHooks.onRightClickBlock`), sequence and token budget. Job ownership is a time window
   (`work.jobPrioritySeconds`), never online state, so fake players and offline owners behave the same.
 - 1.3.0 input: the work keys are handled before the movement keys, because the default action key (Space) is also the
-  default jump key; a key repeat is not another press (`SmithingStationBehavior` since 1.3.1).
+  default jump key; a key repeat is not another press (`StationControls` and `WorkScreen` since 1.3.2).
 - Smithing recipes are a real `RecipeType` so they live in `data/<ns>/recipes/` (the plan suggested `data/<ns>/immersive_smithing/recipes/`, which the recipe manager would not load). Automatic recipes are inserted into the recipe manager so clients and JEI receive them.
 - `SmithingData.rebuild` runs on `ServerStartedEvent` and on `OnDatapackSyncEvent` (player == null), because tags are not bound while reload listeners run and that event fires before the recipe packet.
 - Durability quality converts incoming damage (1/multiplier with a stored fractional carry) instead of changing max durability, so arbitrary modded items, Unbreaking and Mending keep working.
@@ -319,7 +331,7 @@ Next is in-game playtesting of feel and balance, and the sibling-repo hooks (Run
 - `material/MaterialDefinition.sourcesOnly` files only add sources (Epic Knights plates); a family made only of them
   is dropped, so a plate never creates its metal.
 - `recipe/SourceRecipes` decides what may be adapted at all. These may: exact `ShapedRecipe`, `ShapelessRecipe` and `SmithingTransformRecipe` classes, and the data-carrying serializers listed there (`botania:armor_upgrade`). Any other class or serializer is `CUSTOM`: never converted, never disabled, and reported as kept. That covers subclasses and Simply Swords' `smithing_reroll`.
-- Suppression is per source recipe (`SmithingData.replacing` / `replacingUpgrade`). A native recipe is removed only when a forge recipe was generated from it (`sourceRecipe`), or makes the same item from the same metal (for upgrades, the addition's). Everything else goes to `report.retained` with a reason. A crafting recipe that adds no metal to a finished piece is a remake: it is kept, and `QualityInheritance` carries the quality.
+- Suppression is per source recipe (`SmithingData.replacing` / `replacingUpgrade`). A native recipe is removed only when a forge recipe was generated from it (`sourceRecipe`), or makes the same item from the same metal (for upgrades, the addition's). Everything else goes to `report.retained` with a reason. A crafting recipe that adds no metal to a finished piece is a remake: it is kept, and `QualityInheritance` carries the quality. That holds for the source a detected recipe names (restored in 1.3.2; 1.3.0's rewrite had lost it), never for a recipe a bundled one lists in `replaces`, which is disabled exactly.
 - Rebuilds are repeatable. `SmithingData.sourceRecipes` keeps the recipes as the last datapack load produced them (`sourceSnapshot`). It recognises its own previous output by identity (`lastWritten`), so a rebuild never analyses generated recipes or forgets one it removed.
 - The repair material decides the primary metal (`AutoRecipeDetector.primaryMaterial`, via `Item#isValidRepairItem`). Fittings of another metal become auxiliaries only while they total fewer units than the primary. A non-metal repair material is `NON_METAL_PRIMARY`, which is skipped.
 - Spartan Weaponry support is generated data (`tools/generate_spartan_compat.py`), not code: one explicit recipe per metal and type under `recipes/compat/spartanweaponry/`, conditions ordered `forge:mod_loaded` then Spartan's `type_disabled` (Forge stops at the first false condition, so Spartan's condition type is never parsed without Spartan). Toggle: server config `integrations.spartanWeaponry`.
@@ -352,21 +364,16 @@ Next is in-game playtesting of feel and balance, and the sibling-repo hooks (Run
 
 ## Known issues
 
-- Diegesis, upstream, worked around here (rechecked in beta.19.3's source; that code is unchanged in beta.19.4): the
-  pointer-edge neighbour hop keeps running under a child screen (`FocusScreen.isCovered` sees only overlays; hence the gate's
-  screen check); `interface.hide_hud: false` still hides the whole HUD (`FocusController.hudLeaves` sets `hideGui`); an
-  `inventory_drawer`'s `side` takes that neighbour edge from the pointer even with `layout: hotbar` (the keys still reach it;
-  hence `side: bottom`); `neighbors.zone` cannot be 0, so edge hops cannot be turned off without turning keys off too.
-- Diegesis: effects a client shares through the library (beta.15) are passed on to the players around without asking the station.
-  They are only a look and cannot reach the work, but a station cannot refuse them either.
-
-- GameTests with `-PsimplySwords`: `simplySwordsCostsFollowItsRecipes` fails, on the untouched 1.3.1 as well (nothing to do with
-  Diegesis). Since 1.3.0's rewrite of `SmithingData` (`3120195`) exactly the recipe a detected forge recipe names as its source is
-  disabled, and the detected `simplyswords:sword_on_a_stick` names the remake it comes from; the *Remake* decision above, the test
-  and `docs/compatibility/INVENTORY.md` say that recipe is kept. Open: keep remakes again, or change the three.
-- Build: after the Diegesis jar was swapped for one with the same API (beta.19.3 to beta.19.4), the incremental `compileJava`
-  wrote no mixin refmap and `build` packed a jar without `immersive_smithing.refmap.json`, which production mixins need.
-  `compileJava --rerun` restores it; check the jar for it before a release.
+- Build: an incremental `compileJava` once wrote no mixin refmap after a dependency jar was swapped for one with the same
+  API (Diegesis beta.19.3 to beta.19.4), and `build` packed a jar without `immersive_smithing.refmap.json`, which production
+  mixins need. Since 1.3.2 `compileJava` is never incremental, and `checkJarRefmap` (run by `assemble`) fails such a jar.
+- Work view (1.3.2): a smithy too cramped even for a camera at 30% of its distance sends the smith to World view again
+  (1.3.1 hid the blocks in the way). Untested by hand, and with camera, shader or blur mods only as far as the Ultima pack gate
+  goes.
+- Ultima binds G, the Work at station key, to six other actions too, among them Simple Voice Chat's group key: there G opens
+  Voice Chat's screen and the work view rightly stays shut under it. Every letter key is taken in that pack, so no default
+  is free; the pack should rebind one. The pack test presses Smithing's key alone (rebound to F24 for that press) and
+  records the mappings that share it (`focus_key_shared_with`).
 - Sounds reuse vanilla sound events through `sounds.json`; no custom audio yet.
 - Ultima (CurseForge pack) on the NVIDIA GPU under Hyprland/Xwayland: Forge's early loading window fails its hand-off to the game window (reproduced 2/2 without this mod; the user saw a frozen loading screen). Fixed in that instance with `earlyWindowControl = false` in `config/fml.toml` (backup `fml.toml.bak`).
 - Ultima renders first person through First-person Model (the body model, not vanilla hands), so there the stab is the third-person pose and `TongsClientExtensions#applyForgeHandTransform` is unused. Its animation mods also raise the free arm during any swing (a plain sword swing does the same; see the pack test's `packtest_sword_third_person.png`).

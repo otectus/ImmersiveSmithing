@@ -18,9 +18,10 @@ The new workpiece schema is therefore **version 3**, the protocol **"6"**.
 
 ## 2. Architecture decision: native Forge adapter, not Diegesis
 
-> Superseded by 1.3.1 (2026-11-15): the work views are Diegesis stations with an empty schema, and the library is required on
-> both sides. See `MODMAP.md`, *Decisions*, and `docs/diegesis/`. Kept as the reasoning of 1.3.0; point 1 still holds, and is why
-> the stations have no library slots.
+> Superseded by 1.3.1 (2026-11-15), which built the work views as Diegesis stations, and again by 1.3.2 (2026-11-26), which
+> removed Diegesis at the user's request. The work views are once more Smithing's own, much like this decision, but with the
+> server protocol, scenes and input of 1.3.2 (`MODMAP.md`, *Decisions*; `docs/API.md`, *The work view*). Kept as the reasoning
+> of 1.3.0.
 
 Diegesis 1.0.0-beta.9 (MIT, CurseForge 1790227, Forge range `[47,)`) was evaluated against section 12 of the handoff.
 Blockers found without needing a runtime proof:

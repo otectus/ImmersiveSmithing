@@ -29,9 +29,9 @@ A Forge mod for Minecraft 1.20.1.
 7. **Fit and finish.** Fit its handle or other components at the anvil and collect the finished piece. Optionally,
    refine it at the Smith's Grindstone or engrave it.
 
-Using a station for hands-on work flies the camera to a framed **Cinematic** view of it, a
-[Diegesis](https://modrinth.com/mod/diegesis-api) station; **World** view keeps your own view instead. The camera never
-moves your character. Stations side by side are one workshop: a movement key flies over to the forge, anvil, trough or
+Using a station for hands-on work flies the camera to a framed **Cinematic** view of it; **World** view keeps your own
+view instead. The camera never moves your character.
+Stations side by side are one workshop: a movement key flies over to the forge, anvil, trough or
 grindstone beside you, and leaves where there is none; Escape leaves at any moment. Every part can be used with the
 mouse or from the keyboard (arrow keys choose a part, Space acts), and the hotbar stays in view. Stone tongs and a stone hammer are
 enough to start, and a careful iron sword takes about a minute. Most metal weapons,
@@ -213,8 +213,6 @@ Operators (permission level 2):
 ## Requirements
 
 - Minecraft 1.20.1 with Forge 47 or later, Java 17.
-- [Diegesis](https://modrinth.com/mod/diegesis-api) `1.0.0-beta.19.3` or any later 1.x for Forge
-  ([CurseForge](https://www.curseforge.com/minecraft/mc-mods/diegesis)), on both the client and the server.
 - [Patchouli](https://modrinth.com/mod/patchouli) `1.20.1-85-FORGE` and [GeckoLib](https://modrinth.com/mod/geckolib)
   `4.8.4`, on both the client and the server.
 - Install on both the client and the server. The tested versions and the accepted ranges are in `gradle.properties`.

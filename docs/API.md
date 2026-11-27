@@ -565,8 +565,8 @@ taking damage while focused, or when the station is removed; an idle World-view 
 A committed forge job belongs to its smith for `work.jobPrioritySeconds` after their last action on it; after that anyone in
 the workshop may work, draw or cancel it (a non-owner's cancel drops the escrow at the forge). Work keeps its own clock per
 holder: a station's piece changes only while its chunk is loaded, a piece in tongs cools as the item ticks, and nothing
-changes offline or unloaded. Network protocol is `8` (1.3.1); clients and servers of other versions refuse each other at
-login.
+changes offline or unloaded. Network protocol is `9` (1.3.2: the work view's `FOCUS`, `RELEASE` and `FocusPacket`);
+clients and servers of other versions refuse each other at login.
 
 What the server tells clients is presentation only, never a score, an item or a permission:
 
@@ -579,44 +579,56 @@ What the server tells clients is presentation only, never a score, an item or a 
   stale events.
 - `SmithPosePacket`: a smith's hold on a station (taken, moved, released), to the players tracking the smith and to a
   player who starts tracking them, so someone arriving mid-work sees the current hold without a replay of old blows.
+- `FocusPacket`: the answer to a smith's `FOCUS` (open or closed, and the station), and the end of a work view the server
+  ended (closed), to that smith only (below).
 - `KnowledgePacket`: the server's reference for the Smithing Guide (process profiles, the pattern-to-profile map,
   material families with heat bands, fuel rules and example sources), at login, after a datapack reload and after
   `/immersivesmithing reload`. Bounded in size.
 
-### The work view is a Diegesis station
+### The work view
 
-Since 1.3.1 the focused work view of each station is a [Diegesis](https://github.com/Pocky-l/diegesis) station
-(required on both sides, `1.0.0-beta.19.3` or any later 1.x since 1.3.2): `immersive_smithing:smiths_forge`, `smiths_anvil`,
-`smiths_trough` and `smiths_grindstone`. They are server stations with an empty schema (no library slots, tanks, controls or
-outputs: every item moves through the actions above), turned with the block's facing, with a reach of 6 blocks. Before one
-opens, the server makes the checks of an action (reach, sight, one smith a station, protection) and tells a smith it refuses
-why; opening it takes the smith's lease there. Leaving it (Escape, the inventory key, going over to a neighbouring station,
-walking off) gives the lease back, and a lease the server ends closes the view.
-A client opens a view only from its own use of the block: a use that asks for hands-on work in Cinematic mode, the Work at
-station key (which posts the event of a use and never uses the block), or going over from a station already worked at. The
-library is the last to hear of a use, so a mod that takes the click (a wrench, a glue) has it, and no view opens. World view
-never opens one.
+Since 1.3.2 the focused work view is Smithing's own again (1.3.1 built it on Diegesis, which Smithing no longer uses). The
+client draws it and the server holds the station for the smith:
 
-The scenes are resources. Each is authored in Diegesis's scene format at
-`assets/immersive_smithing/diegesis/stations/<station>.json` (camera shot, the anvil's `fitting` glance, neighbours,
-clear view and the hotbar drawer) and registered with the player's client options laid over it (`fov`,
-`transitionSpeed`, `reducedMotion`, `side`). A resource pack can change those files, or replace a scene entirely with
-`assets/immersive_smithing/diegesis/scenes/<station>.json`, which Diegesis prefers (the client options then no longer
-apply to it). Scenes change presentation only; nothing in them widens what the server accepts. Their one node, `item` (not at
-the trough), draws nothing: it is the zone where pointing at the item the station's renderer draws shows its tooltip, and a
-scene without it has none. A station whose file in `diegesis/stations/` is missing or broken opens no view and is worked in
-World view.
+- The client asks with the action `FOCUS` (a `WorkActionPacket` at the station, with its instance). The server checks a
+  loaded station of a known kind and the exact instance the client saw (else "That station was replaced."), then a living
+  smith who is not a spectator, within `minigames.maxStationDistance` of the real eyes and with line of sight, one smith a
+  station (another smith's idle World-view hold makes way) and protection (the ordinary block-use hook, so claim and
+  protection mods apply), and tells a smith it refuses why. Admitted, the smith's lease there becomes focused and
+  `FocusPacket` answers open; refused, it answers closed and the camera never moves.
+- While the view is open the client repeats `FOCUS` every two seconds, which keeps the lease from idling out. `FOCUS` at
+  another station goes over to it: the station left is free at once, and a refusal there ends the view.
+- `RELEASE` leaves. A focused lease the server ends (damage, death, a dimension change, out of reach, the station
+  removed, or idle) sends `FocusPacket` closed, with the reason where there is one (idle has none); a smith who logs out
+  just loses the lease.
+- A client asks only from its own use of the block: a use that asks for hands-on work in Cinematic mode, or the Work at
+  station key, which never uses the block. A mod that takes the click first keeps it, and no view opens. World view never
+  asks.
 
-Other mods meet these stations as any of the library's:
+The camera is placed at the end of `Camera.setup` (`mixin/client/CameraMixin`, optional: where another camera mod keeps it
+from running, the view ends within a few frames and says so, and until the world is left no view is asked for). The
+player's body, its collision and every server check stay where the player stands. Wherever no view can be had, a use of
+the station goes on as in World view.
 
-- A `StationListener` (`Diegesis.addListener`) hears `onOpen` and `onClose` of smiths who were let in; it has no say in who is.
-  There is nothing to place, take, pour or set, so it is never asked about those. Custom actions and shared effects that a
-  client sends through the library, which it may hear, are not Smithing's and change nothing. For the work itself use the
-  events below.
-- A behaviour added with `DiegesisClient.addBehavior` runs beside Smithing's. Keys and clicks that Smithing uses do not reach
-  it.
-- Smithing listens to other mods' stations and adds a behaviour to them, only to look on: a smith who starts to work there
-  gives up a World-view hold, and sees the status of the work they left (client option `camera.awayStatus`).
+Scenes are client resources, `assets/immersive_smithing/work_views/<station>.json` for `smiths_forge`, `smiths_anvil`,
+`smiths_trough` and `smiths_grindstone` (`work/WorkViewScene` reads them). Points are `[x, y, z]` in the station's pixels,
+0 to 16 across the block with its model facing north (front at z = 0), turned with the block's facing; the client option
+`camera.side = LEFT` mirrors the shots across the middle.
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `camera.position`, `camera.target` | yes | Where the camera stands and the point it looks at (not the same point). |
+| `transition` | no | Seconds of the flight in and back, 0 to 10 (default 0.4). |
+| `glances.<id>` | no | A close-up: `position`, `target` and `time` (0 to 10, default 0.45). The anvil's `fitting` is used while components are fitted. |
+| `neighbors.range`, `neighbors.time` | no | How far each way a station beside it is looked for, 0 to 6 blocks (default 3), and the seconds of the flight over, 0 to 5 (default 0.45). |
+| `item_zone.from`, `item_zone.to` | no | Opposite corners of the box where pointing at the item the station's renderer draws (the finished piece, the piece at the wheel, the pinned drawing) shows its tooltip. Without it, none. |
+
+Unknown fields are ignored. Times are divided by the client's `camera.transitionSpeed`; a speed of 0 or reduced motion
+makes every flight a cut. A malformed file is refused, the game log naming the field, and a station whose scene is missing
+or refused opens no view and says so; it is worked in World view. Where the camera would stand in a block or not see the
+work, it comes closer along its line of sight, at most to 30% of the way; with no room even there the view does not open
+and says so. Players and mobs between the camera and the work are not drawn while it is open. Scenes change presentation
+only; nothing in them widens what the server accepts.
 
 ## The Smithing Guide (Patchouli)
 

@@ -16,7 +16,7 @@ Version numbers live only in `gradle.properties`; `processResources` expands the
 
 ## Build
 - `./gradlew compileJava` - compile only
-- `./gradlew build` - reobfuscated jar in `build/libs/`
+- `./gradlew build` - reobfuscated jar in `build/libs/`; `compileJava` is not incremental and `assemble` runs `checkJarRefmap`, which fails a jar without `immersive_smithing.refmap.json` (an incremental compile once wrote no refmap after a dependency jar was swapped)
 - `./gradlew runGameTestServer` - headless GameTests (`src/gameTest`, template `immersive_smithing:empty`); exits non-zero on failure
 - `./gradlew runGameTestServer -PcompatMods` - same, with Spartan Weaponry, Spartan Shields and Immersive Armors (Modrinth ids in `gradle.properties`); writes `run-gametest/logs/immersive_smithing_report.txt`
 - `./gradlew runClient -PsmokeTest` - loads the pack-test agent (`src/packTest`): creates a fresh flat world, checks smithing data, stages every station and screen, saves `run/screenshots/packtest_*.png`, writes `run/packtest/packtest-result.json`, quits
@@ -33,21 +33,22 @@ recipe/     SmithingRecipe + serializer, auto-detection, SmithingData (server sn
 minigame/   deterministic rules shared by client and server, patterns, SessionManager (server only)
 quality/    QualityData NBT, multipliers, attribute/mining/durability hooks
 workpiece/  hot workpiece data and its NBT codec
-work/       hands-on work: rules, profiles, leases, actions; work/station/ = the four stations as Diegesis stations
+work/       hands-on work: rules, profiles, leases, actions; WorkViews (the work view's FOCUS/RELEASE), WorkViewScene (scenes)
 work/presentation/  library-independent presentation data: EventLedger, SmithPresence, SmithClip, SmithingKnowledge
 guide/      GuideData (25 chapters -> book entries), Lessons (the 26 + 13 demonstrations: component, topic, entry, profile)
 block/ blockentity/ item/ registry/ network/ config/ command/ event/ util/ advancement/
 compat/villager/  trades; compat/spartanweaponry/ Spartan types (only after a ModList check)
 client/     everything client-only: screens, renderers, particle, tooltip, packet handlers, JEI plugin (client/compat/jei);
-            client/station/ = the Diegesis work-view client (behaviours, input routing, scenes);
+            client/station/ = the close-up work view (WorkView: flights, camera, life; WorkScreen: input; StationControls);
             client/guide/ = the Smithing Guide (Patchouli cards, GuideNavigator, HelpTopics; the only Patchouli user);
             client/compat/ponder/ = the demonstrations (the only Ponder user; reached only when Ponder is loaded);
             client/presentation/ = PresentationClock, poses (anim/ = the only playerAnimator user), rigs (geo/ = GeckoLib)
-mixin/      ItemStackMixin (durability conversion at the head of ItemStack#hurt); client/HumanoidModelMixin (tongs stab)
+mixin/      ItemStackMixin (durability conversion at the head of ItemStack#hurt); client/HumanoidModelMixin (tongs stab),
+            client/CameraMixin (the work view's camera), client/ItemInHandLayerMixin (one pair of tongs on screen)
 ```
 
 ## Key Dependencies
-- Diegesis - **required** on both sides; `implementation fg.deobf("maven.modrinth:diegesis-api:${diegesis_modrinth_id}")`, `mods.toml` range `diegesis_version_range` (beta.19.3 up to, not including, 2.0; built against beta.19.4, both tested). Moving the pin: read upstream's changelog since the pinned release, adopt each addition or write down why not (`docs/diegesis/<version>-<release>.md`), run `compileJava --rerun` before packaging (after a dependency jar was swapped for one with the same API, the incremental compile wrote no mixin refmap and `build` packed the jar without `immersive_smithing.refmap.json`), and keep the lower bound no lower than the oldest release the final code passed the GameTests, the smoke test and the pack gate with. The focused work views are Diegesis stations: `work/station` (common) and `client/station` (client) are the only places that use it, and only `com.pockyl.diegesis.api` types. A station opens only from the client's own block use, which the library hears last (server-side `Diegesis.open` does not start the client's camera); on the server `WorkLeases.admits` is asked before it opens. `OtherStations` and `AwayFromWork` only look on at other mods' stations. Scenes: `assets/immersive_smithing/diegesis/stations/`.
+- Work views - Smithing's own, no library (Diegesis, used by 1.3.1, was removed in 1.3.2). Server (`work/WorkViews`): `WorkAction.FOCUS` asks for the view, `WorkLeases.admits` is asked before `acquire(..., focus = true)`, and `FocusPacket` answers; the client repeats FOCUS every 2 s while the view is open, which keeps the lease; `RELEASE` leaves; a focused lease the server ends closes the view, with its reason if it has one. Client (`client/station`): `WorkView` (flights, camera placement, the view's life), `WorkScreen` (input, the tools over the hotbar, edge hops, tooltips), `StationControls` (the hands at one station), `CameraMixin` (`Camera.setup` TAIL, `require = 0`; if it never runs, the view ends with `camera_unavailable`). Scenes: `assets/immersive_smithing/work_views/<smiths_kind>.json`, read by `WorkViewScene` (common and pure, so the GameTests parse every scene).
 - Patchouli and GeckoLib 4 - **required** on both sides. The Smithing Guide is the Patchouli book `immersive_smithing:smithing_guide` (generated; edit `tools/guide/content.py`). The forge and grindstone block entities and the tools are GeckoLib animatables; bone phases come from `PresentationClock`, never GeckoLib's own clock.
 - playerAnimator and Ponder - **optional, clients only** (`mandatory=false`, `side="CLIENT"`), `compileOnly`, never bundled; dev runs load them (with Flywheel for Ponder) unless `-PwithoutOptionalMods`. Players get Ponder from Create. `ClientSetup` reaches `client/presentation/anim` (the only playerAnimator user, behind `SmithPoseDriver`; `NONE` when absent) and `client/compat/ponder` (the only Ponder user) only after a `ModList` check; the Ponder code poses its actor through `ActorPoses.driver()`, never playerAnimator directly. No other class may reference Ponder, Flywheel or playerAnimator. Versions and ranges: `gradle.properties`.
 - Presentation rule: the server sends `WorkEventPacket`/`SmithPosePacket`/`KnowledgePacket` (presentation only); one owner per effect, caches keyed by block entity or level identity (a demonstration's stations can share coordinates with real ones); demonstrations send nothing to the server.

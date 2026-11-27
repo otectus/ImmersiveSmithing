@@ -1,5 +1,8 @@
 # Library integration plan (1.3.1): Patchouli, Ponder, GeckoLib 4, playerAnimator
 
+> 1.3.2 (2026-11-26) removed Diegesis. Where this plan names it as the camera's owner, read Smithing's own work view
+> (`client/station/WorkView`; `docs/API.md`, *The work view*). Kept as the plan of 1.3.1.
+
 Source: `Immersive_Smithing_Patchouli_Ponder_GeckoLib_PlayerAnimator_Integration_Handoff.md` (repo root, 15 Nov 2026).
 Status and evidence: `docs/library-integration/REPORT.md` (implemented; the verification record and the remaining
 limitations are there).
