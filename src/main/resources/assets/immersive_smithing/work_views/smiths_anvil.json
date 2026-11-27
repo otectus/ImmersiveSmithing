@@ -1,0 +1,23 @@
+{
+  "$comment": "Immersive Smithing work view of this station (the format is documented in docs/API.md). Points are in the station's own pixels, 0 to 16 across the block, the model facing north (front at z = 0); the player's options (side, transition speed, reduced motion, field of view) are applied in code. A resource pack can replace this file. item_zone is where pointing at the finished piece on the face shows its tooltip.",
+  "camera": {
+    "position": [11.52, 33.83, -3.01],
+    "target": [8.0, 16.32, 8.8]
+  },
+  "transition": 0.4,
+  "glances": {
+    "fitting": {
+      "position": [9.92, 31.15, 2.51],
+      "target": [8.0, 16.32, 10.4],
+      "time": 0.45
+    }
+  },
+  "neighbors": {
+    "range": 3,
+    "time": 0.45
+  },
+  "item_zone": {
+    "from": [3.2, 15.04, 4.48],
+    "to": [12.8, 18.88, 14.08]
+  }
+}

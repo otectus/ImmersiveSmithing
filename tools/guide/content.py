@@ -498,7 +498,7 @@ ENTRIES += [
         T('Stations side by side',
           'A movement key, or the pointer resting at the edge of the screen, flies over to the station beside yours; where '
           'there is none, a movement key leaves. Escape, the inventory key or the work-at-station key leave at once; the chat '
-          'key leaves and opens the chat. At another mod\'s station the work you left keeps its status on screen.'),
+          'key leaves and opens the chat.'),
         CONTROLS('world'),
         CONTROLS('world_more'),
         T('Comfort',

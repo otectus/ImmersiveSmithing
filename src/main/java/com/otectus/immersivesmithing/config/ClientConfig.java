@@ -12,7 +12,7 @@ public final class ClientConfig {
 
     /**
      * How the view behaves while working at a station; both play by identical rules and reach the same quality. CINEMATIC: the
-     * station's work view (a Diegesis station). WORLD: no work view. 1.3.0's SHOULDER is read as CINEMATIC.
+     * station's work view, a framed close-up. WORLD: no work view. 1.3.0's SHOULDER is read as CINEMATIC.
      */
     public enum CameraMode { CINEMATIC, WORLD }
 
@@ -31,7 +31,6 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.DoubleValue CAMERA_TRANSITION_SPEED;
     public static final ForgeConfigSpec.EnumValue<Side> CAMERA_SIDE;
     public static final ForgeConfigSpec.IntValue CAMERA_FOV;
-    public static final ForgeConfigSpec.BooleanValue AWAY_STATUS;
     public static final ForgeConfigSpec.BooleanValue REDUCED_MOTION;
     public static final ForgeConfigSpec.BooleanValue SHOW_WORK_GUIDES;
     public static final ForgeConfigSpec.BooleanValue EXPANDED_STATUS;
@@ -63,9 +62,9 @@ public final class ClientConfig {
                 .define("showNumericQualityScores", false);
         b.pop();
         b.comment("Working at a station").push("camera");
-        CAMERA_MODE = b.comment("CINEMATIC: using a station for hands-on work flies the camera to its framed work view (a Diegesis",
-                        "station; stations side by side are reached with the movement keys). WORLD: no camera movement at all; work",
-                        "with ordinary clicks. Every mode reaches the same quality.")
+        CAMERA_MODE = b.comment("CINEMATIC: using a station for hands-on work flies the camera to its framed work view (stations side",
+                        "by side are reached with the movement keys). WORLD: no camera movement at all; work with ordinary clicks.",
+                        "Every mode reaches the same quality.")
                 .defineEnum("mode", CameraMode.CINEMATIC);
         CAMERA_TRANSITION_SPEED = b.comment("Speed of the camera's flights into and out of a work view, over to a station beside it and to",
                         "the fitting close-up. 0 cuts directly.")
@@ -74,9 +73,6 @@ public final class ClientConfig {
                 .defineEnum("side", Side.RIGHT);
         CAMERA_FOV = b.comment("Field of view of the work view, in degrees. Your saved FOV is never changed.")
                 .defineInRange("fov", 55, 30, 90);
-        AWAY_STATUS = b.comment("While you work at another mod's Diegesis station near smithing work you left (a billet in the fire, a piece",
-                        "cooling), keep that work's status on screen.")
-                .define("awayStatus", true);
         b.pop();
         b.comment("Accessibility. These options only change presentation; they never widen what counts as a valid action.").push("accessibility");
         REDUCED_SCREEN_SHAKE = b.define("reducedScreenShake", false);
@@ -93,7 +89,7 @@ public final class ClientConfig {
         SOUND_CUE_VOLUME = b.comment("Volume of those cues.").defineInRange("soundCueVolume", 0.8, 0.0, 1.0);
         FEEDBACK_LABEL_MS = b.comment("How long a work result (\"Too cold\", \"Overworked\") stays readable beside the piece, in milliseconds.")
                 .defineInRange("feedbackLabelMs", 2500, 500, 10000);
-        REDUCED_MOTION = b.comment("No camera flights (direct cuts), no HUD slide, no camera shake, no follow shots and no extra tool sway.")
+        REDUCED_MOTION = b.comment("No camera flights (direct cuts), no camera shake, no follow shots and no extra tool sway.")
                 .define("reducedMotion", false);
         SHOW_WORK_GUIDES = b.comment("Chalk marks, socket cues and the outline of the part under the cursor.")
                 .define("showWorkGuides", true);

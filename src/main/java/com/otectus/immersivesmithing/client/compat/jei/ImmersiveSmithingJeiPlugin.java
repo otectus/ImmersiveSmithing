@@ -1,7 +1,7 @@
 package com.otectus.immersivesmithing.client.compat.jei;
 
 import com.otectus.immersivesmithing.ImmersiveSmithing;
-import com.otectus.immersivesmithing.client.station.SmithingStationsClient;
+import com.otectus.immersivesmithing.client.station.WorkViewClient;
 import com.otectus.immersivesmithing.item.SmithingTier;
 import com.otectus.immersivesmithing.recipe.SmithingRecipe;
 import com.otectus.immersivesmithing.registry.ModItems;
@@ -40,7 +40,7 @@ public class ImmersiveSmithingJeiPlugin implements IModPlugin {
     private static final Predicate<Screen> RECIPE_PAGE = IRecipesGui.class::isInstance;
 
     public ImmersiveSmithingJeiPlugin() {
-        SmithingStationsClient.registerOverlay(RECIPE_PAGE);
+        WorkViewClient.registerOverlay(RECIPE_PAGE);
     }
 
     @Override
@@ -49,12 +49,12 @@ public class ImmersiveSmithingJeiPlugin implements IModPlugin {
     }
 
     /**
-     * JEI's recipe keys over an item in a work view. Asked by the work view itself: JEI takes keys only on screens that have a
-     * handler for their class, and the class of a Diegesis station's screen is every mod's that uses the library.
+     * JEI's recipe keys over an item in a work view. Asked by the work view itself: JEI takes keys only on screens with a handler
+     * for their class, and such a handler would also lay JEI's ingredient list over the work view.
      */
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
-        SmithingStationsClient.setRecipeKeys((item, key) -> {
+        WorkViewClient.setRecipeKeys((item, key) -> {
             IJeiKeyMappings keys = runtime.getKeyMappings();
             RecipeIngredientRole role = keys.getShowRecipe().isActiveAndMatches(key) ? RecipeIngredientRole.OUTPUT
                     : keys.getShowUses().isActiveAndMatches(key) ? RecipeIngredientRole.INPUT : null;
@@ -66,7 +66,7 @@ public class ImmersiveSmithingJeiPlugin implements IModPlugin {
 
     @Override
     public void onRuntimeUnavailable() {
-        SmithingStationsClient.setRecipeKeys((item, key) -> false);
+        WorkViewClient.setRecipeKeys((item, key) -> false);
     }
 
     @Override

@@ -17,9 +17,9 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /**
  * Forge-bus client hooks of station work outside the work view: World-view input and effects each tick, and the World-view
- * status readout. While the player works at a station, the work view is a Diegesis station: Diegesis owns the camera, the
- * field of view and the hidden hands, crosshair and block outline, and {@code client.station} owns the input. Registered
- * from {@link ClientSetup}, so it only ever loads on a client.
+ * status readout. While the player works at a station, the work view ({@code client.station}) owns the camera, the field of
+ * view, the hidden hands, crosshair and block outline, and the input. Registered from {@link ClientSetup}, so it only ever
+ * loads on a client.
  */
 public final class WorkClientEvents {
 

@@ -22,8 +22,8 @@ import vazkii.patchouli.api.PatchouliAPI;
  *       lesson; when the tutorial closes, the book opens again at that page. Nothing else is remembered.</li>
  *   <li>Help (the help key at a station, in a work view or the World view, and the "?" of the pattern book and the
  *       Maker's Mark) goes to the page for the refusal on screen, the part in question or the station
- *       ({@link HelpTopics}). It first stops a held action through the station's own intent path, leaves the view (Diegesis
- *       flies the camera back and the server releases the hold), and opens the documentation only once the camera is
+ *       ({@link HelpTopics}). It first stops a held action through the station's own intent path, leaves the view (the
+ *       camera flies back and the server releases the hold), and opens the documentation only once the camera is
  *       back. Nothing is kept that would let the work resume: working again takes a fresh, valid use of the station.</li>
  * </ul>
  * Reading never pauses a server: heat, cooling and other smiths go on (the pages that matter say so).
@@ -126,7 +126,7 @@ public final class GuideNavigator {
 
     /**
      * Help: the held action stops at once (through the station's ordinary intents: an edge lifted off the wheel, a held
-     * piece lifted as releasing the button would), a work view ends (Diegesis flies the camera back, the server releases
+     * piece lifted as releasing the button would), a work view ends (the camera flies back, the server releases
      * the hold and the lease), and the topic opens once the camera is back (or after {@link #HELP_WAIT_TICKS}). Pressed
      * with the help key, a tap opens the guide page and holding the key opens the demonstration instead; from a button
      * the guide page opens. Nothing is kept that would let the work resume: working again takes a fresh use.

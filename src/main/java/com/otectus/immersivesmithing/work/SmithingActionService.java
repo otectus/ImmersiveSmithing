@@ -15,13 +15,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The single entry point for station intents from clients, in both the focused work view (a Diegesis station) and World
- * view. Before any station
- * code runs it checks, in order: a known action; finite numbers; a loaded station of a known kind at that position and the
- * exact station instance the client aimed at (a replaced block is a different station); a living, non-spectating smith
- * within reach of the real player's eyes and in their line of sight; the control lease (one writer per station, permission
- * checked when taken); a strictly growing sequence number (duplicates and replays are dropped); and a per-smith action
- * budget. The station classes then validate tools, piece state and timing themselves.
+ * The single entry point for station intents from clients, in both the focused work view and World view. Opening and
+ * leaving the work view go to {@link WorkViews}. Before any other station code runs it checks, in order: a known action;
+ * finite numbers; a loaded station of a known kind at that position and the exact station instance the client aimed at (a
+ * replaced block is a different station); a living, non-spectating smith within reach of the real player's eyes and in
+ * their line of sight; the control lease (one writer per station, permission checked when taken); a strictly growing
+ * sequence number (duplicates and replays are dropped); and a per-smith action budget. The station classes then validate
+ * tools, piece state and timing themselves.
  */
 public final class SmithingActionService {
 
@@ -33,7 +33,18 @@ public final class SmithingActionService {
         if (!level.isLoaded(pos)) return;
         BlockEntity be = level.getBlockEntity(pos);
         WorkLeases.Station kind = stationOf(be);
-        if (kind == null) return;
+        if (action == WorkAction.RELEASE) {
+            WorkViews.release(player, pos);
+            return;
+        }
+        if (kind == null) {
+            if (action == WorkAction.FOCUS) WorkViews.refused(player, pos);
+            return;
+        }
+        if (action == WorkAction.FOCUS) {
+            WorkViews.focus(player, pos, kind, be, packet.instance());
+            return;
+        }
         if (instanceOf(be) != packet.instance()) return;
         if (!player.isAlive() || player.isSpectator()) return;
         if (!WorkLeases.inReach(player, pos) || !WorkLeases.canSee(player, pos)) {

@@ -34,8 +34,8 @@ public final class ClientSetup {
         modBus.addListener(ClientSetup::onRegisterOverlays);
         MinecraftForge.EVENT_BUS.addListener(ClientConfigSync::onLoggingOut);
         MinecraftForge.EVENT_BUS.register(WorkClientEvents.class);
-        // The stations' work views are Diegesis stations.
-        com.otectus.immersivesmithing.client.station.SmithingStationsClient.init(modBus);
+        // The stations' work views: Smithing's own close-up camera and screen.
+        com.otectus.immersivesmithing.client.station.WorkViewClient.init(modBus);
         // The smith's body poses (optional playerAnimator): one layer per client player, registered before any player
         // exists. Without it ActorPoses keeps SmithPoseDriver.NONE and players show the vanilla swing.
         if (net.minecraftforge.fml.ModList.get().isLoaded("playeranimator")) PoseHook.init();

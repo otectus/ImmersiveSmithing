@@ -86,10 +86,10 @@ public final class LibraryIntegrationGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void protocolIsExactlyEight(GameTestHelper h) {
-        if (!"8".equals(ModNetwork.VERSION)) h.fail("protocol " + ModNetwork.VERSION + ", expected 8");
-        if (!ModNetwork.accepts("8")) h.fail("protocol 8 refused");
-        for (String other : new String[]{"7", "9", "", "ABSENT🤔"}) if (ModNetwork.accepts(other)) h.fail("protocol " + other + " accepted");
+    public static void protocolIsExactlyNine(GameTestHelper h) {
+        if (!"9".equals(ModNetwork.VERSION)) h.fail("protocol " + ModNetwork.VERSION + ", expected 9");
+        if (!ModNetwork.accepts("9")) h.fail("protocol 9 refused");
+        for (String other : new String[]{"7", "8", "10", "", "ABSENT🤔"}) if (ModNetwork.accepts(other)) h.fail("protocol " + other + " accepted");
         h.succeed();
     }
 

@@ -49,9 +49,6 @@ public class ImmersiveSmithing {
         // Used by built-in data before any datapack loads, so it is registered with the mod.
         net.minecraftforge.common.crafting.CraftingHelper.register(com.otectus.immersivesmithing.compat.ModVersionCondition.Serializer.INSTANCE);
 
-        // The stations' focused work views, the same on both sides (Diegesis loads before this mod).
-        com.otectus.immersivesmithing.work.station.SmithingStations.register();
-
         ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 

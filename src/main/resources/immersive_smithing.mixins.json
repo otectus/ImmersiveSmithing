@@ -27,6 +27,7 @@
     "BoomsticksThrownDamageMixin"
   ],
   "client": [
+    "client.CameraMixin",
     "client.HumanoidModelMixin",
     "client.ItemInHandLayerMixin"
   ],

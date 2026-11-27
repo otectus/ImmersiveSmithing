@@ -10,16 +10,19 @@ stops presenting (for example stuck on Forge's early loading screen) is detected
 reaching the title screen. The immersive_smithing_packtest agent (build/libs/*-packtest.jar) then creates a flat world,
 checks the smithing data, takes framebuffer screenshots and quits.
 
-Required dependencies the pack lacks, or has only in an older release than the pinned one (Diegesis, Patchouli, GeckoLib),
+Required dependencies the pack lacks, or has only in an older release than the pinned one (Patchouli, GeckoLib),
 come into the copy as the pinned production jars Gradle downloaded (versions from gradle.properties), so the copy can load
 the mod; the summary names what was replaced. Ponder and playerAnimator are optional and never added: the run uses whatever
 the pack has. The real instance is never changed. --extra-mods adds more jars (for example Create, to bring Ponder and play
 the demonstrations); --leave-out leaves pack jars out of the copy, for a pack that does not load as it stands.
 
+A run in which one of the pack's own mods fails to construct (Ultima's Epic Knights Addon now and then loses a race for its
+config) says nothing about this mod: it is run again in a fresh copy, <label>-retry<n>, up to --retries times (default 2).
+
 Usage:
   python3 tools/packtest/ultima_pack_test.py [--label NAME] [--without-mod] [--mod-jar PATH]
          [--early-window-control true|false] [--no-world] [--expect spartan,shields,upgrades] [--timeout 900]
-         [--extra-mods PATH...] [--leave-out NAME...]
+         [--extra-mods PATH...] [--leave-out NAME...] [--retries 2]
 Exit code 0 = PASS.
 """
 import argparse
@@ -60,7 +63,6 @@ def gradle_property(name):
 # gradle.properties keys of the path's {v} and of the version). A pack without one, or with an older release, gets the pinned
 # production jar Gradle downloaded.
 REQUIRED = [
-    ('diegesis', ('diegesis',), 'maven.modrinth/diegesis-api/{v}', 'diegesis-api-{v}.jar', 'diegesis_modrinth_id', 'diegesis_version'),
     ('patchouli', ('patchouli',), 'vazkii.patchouli/Patchouli/{v}', 'Patchouli-{v}.jar', 'patchouli_version', 'patchouli_version'),
     ('geckolib', ('geckolib',), 'software.bernie.geckolib/geckolib-forge-1.20.1/{v}', 'geckolib-forge-1.20.1-{v}.jar', 'geckolib_version',
      'geckolib_version'),
@@ -261,6 +263,8 @@ def main():
     parser.add_argument('--timeout', type=int, default=900)
     parser.add_argument('--observe-after-title', type=int, default=30,
                         help='seconds to keep watching after the title screen when no agent runs')
+    parser.add_argument('--retries', type=int, default=2,
+                        help='fresh runs after one in which a pack mod (not this one) failed to construct')
     args = parser.parse_args()
     for extra in args.extra_mods:
         if not extra.is_file() or extra.suffix != '.jar':
@@ -268,22 +272,43 @@ def main():
     for name in args.leave_out:
         if not (PACK / 'mods' / name).is_file():
             parser.error(f'The pack has no jar of this name: {name}')
+    for n in range(args.retries + 1):
+        label = args.label if n == 0 else f'{args.label}-retry{n}'
+        passed, work = attempt(args, label)
+        failed = pack_mod_failed(work)
+        if passed or failed is None or n == args.retries:
+            break
+        print(f'[packtest] the pack\'s {failed} failed to construct, not this mod: running again in a fresh copy', flush=True)
+    sys.exit(0 if passed else 1)
 
+
+def pack_mod_failed(work):
+    """The id of a mod other than this one (or its test agent) that failed to construct in the run, or None."""
+    log = work / 'client.log'
+    text = log.read_text(errors='replace') if log.is_file() else ''
+    for mod_id in re.findall(r'Failed to create mod instance\. ModID: ([a-z0-9_.-]+)', text):
+        if not mod_id.startswith('immersive_smithing'):
+            return mod_id
+    return None
+
+
+def attempt(args, label):
+    """One run of the pack in a fresh copy, build/packtest/<label>/: (whether it passed, the copy)."""
     libs = ROOT / 'build' / 'libs'
     mod_jar = agent_jar = None
     if not args.without_mod:
         mod_jar = args.mod_jar or max((p for p in libs.glob('immersive-smithing-*.jar') if not p.stem.endswith(('-packtest', '-slim'))),
                                       key=lambda p: p.stat().st_mtime)
         agent_jar = max(libs.glob('immersive-smithing-*-packtest.jar'), key=lambda p: p.stat().st_mtime)
-    work = ROOT / 'build' / 'packtest' / args.label
+    work = ROOT / 'build' / 'packtest' / label
     if work.exists():
         raise SystemExit(f'Refusing to reuse {work}')
     work.mkdir(parents=True)
     replaced, pinned = required_jars() if mod_jar else ([], [])
     linked = build_instance(work, mod_jar, agent_jar, args.early_window_control, [*replaced, *args.leave_out])
     given = {extra.name.lower() for extra in args.extra_mods}
-    args.extra_mods += [jar for jar in pinned if jar.name.lower() not in given]
-    for extra in args.extra_mods:
+    extras = [*args.extra_mods, *(jar for jar in pinned if jar.name.lower() not in given)]
+    for extra in extras:
         destination = work / 'mods' / extra.name
         if destination.exists():
             raise SystemExit(f'Extra jar duplicates a pack filename: {extra.name}')
@@ -293,7 +318,7 @@ def main():
         props = {'immersive_smithing.packtest.output': str(work), 'immersive_smithing.packtest.world': str(not args.no_world).lower(),
                  'immersive_smithing.packtest.expect': args.expect}
     cmd = launch_command(work, props)
-    artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in [mod_jar, agent_jar, *args.extra_mods] if p}
+    artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in [mod_jar, agent_jar, *extras] if p}
     (work / 'launch.json').write_text(json.dumps({'command': cmd, 'artifacts': artifacts, 'pack_jars': linked,
                                                   'pack_jars_replaced': replaced, 'pack_jars_left_out': args.leave_out,
                                                   'early_window_control': args.early_window_control}, indent=2))
@@ -375,7 +400,7 @@ def main():
           f'agent={result and result.get("pass")}, own stack traces={len(own_frames)}, own errors={len(own_errors)}, '
           f'crash reports={len(crashes)}')
     print(f'[packtest] evidence: {work}/summary.json, {work}/client.log, {captures}/')
-    sys.exit(0 if passed else 1)
+    return passed, work
 
 
 # Frames from these packages never decide who threw: the first frame outside them names the responsible mod.

@@ -282,9 +282,11 @@ public final class SmithingData {
         // replaces (the bundled integration data) decides exactly; everything else follows the analysis below.
         Map<Item, List<SmithingRecipe>> forgeByResult = new HashMap<>();
         Map<Item, Set<ResourceLocation>> declared = new HashMap<>();
+        Set<ResourceLocation> listed = new HashSet<>();
         active.forEach(r -> {
             forgeByResult.computeIfAbsent(r.resultItem(), k -> new ArrayList<>()).add(r);
             if (!r.replaces().isEmpty()) declared.computeIfAbsent(r.resultItem(), k -> new HashSet<>()).addAll(r.replaces());
+            listed.addAll(r.replaces());
             if (r.sourceRecipe() != null) declared.computeIfAbsent(r.resultItem(), k -> new HashSet<>()).add(r.sourceRecipe());
         });
         Map<ResourceLocation, Item> suppressed = new HashMap<>();
@@ -320,8 +322,14 @@ public final class SmithingData {
                 if (named != null) {
                     if (r.getType() != RecipeType.CRAFTING && r.getType() != RecipeType.SMITHING) continue;
                     SourceRecipes.Kind kind = SourceRecipes.kind(r);
+                    AutoRecipeDetector.Analysis analysis = r.getType() == RecipeType.CRAFTING ? analyses.get(r.getId()) : null;
                     if (!named.contains(r.getId())) {
                         kept = "not one of the native recipes the built-in forge recipe replaces (kept by design)";
+                    } else if (analysis != null && !analysis.hasMetal() && analysis.base() != null && !listed.contains(r.getId())) {
+                        // A detected recipe's source with no raw metal only remakes a finished piece (a sword set on a shaft):
+                        // it stays next to the forge recipe that makes the result outright, and the result inherits the
+                        // piece's quality. A recipe's own replaces list (the bundled integration data) still decides exactly.
+                        kept = "remakes a finished piece without adding metal; kept next to the forge recipe";
                     } else if (r.getType() == RecipeType.CRAFTING && !kind.isCrafting()) {
                         kept = "custom recipe type " + SourceRecipes.describe(r) + " is never disabled";
                     } else if (r.getType() == RecipeType.SMITHING && kind != SourceRecipes.Kind.SMITHING_UPGRADE) {

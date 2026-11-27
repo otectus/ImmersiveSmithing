@@ -92,7 +92,7 @@ public final class StationNotices {
     private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
         if (NOTICES.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        // In a work view Diegesis takes the HUD away; the station screen draws them there (renderInWorkView).
+        // In a work view the HUD steps aside; the work view's screen draws them there (renderInWorkView).
         if (mc.options.hideGui || mc.screen != null || StationFocus.active()) return;
         // Above the action bar and whatever the HUD stacked above the hotbar (health, armour, air, mounts).
         draw(g, width, height, height - Math.max(70, Math.max(gui.leftHeight, gui.rightHeight) + 24), false);

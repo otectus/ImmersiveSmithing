@@ -56,6 +56,11 @@ public final class ClientPacketHandler {
         com.otectus.immersivesmithing.client.presentation.SmithingPresentation.onSmithPose(packet);
     }
 
+    /** The server's answer about a work view: open, or closed (refused, or ended by the server). */
+    public static void focus(com.otectus.immersivesmithing.network.packet.FocusPacket packet) {
+        StationFocus.answer(packet.open(), packet.pos());
+    }
+
     public static void knowledge(com.otectus.immersivesmithing.network.packet.KnowledgePacket packet) {
         com.otectus.immersivesmithing.client.guide.KnowledgeView.install(packet);
     }

@@ -151,23 +151,25 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
                 // The component that fits next lifts slightly: the cue for what the next action uses.
                 scale *= 1.0F + 0.08F * Mth.sin((anvil.clock() % 40) / 40F * Mth.TWO_PI);
             }
-            renderComponent(anvil, shown, i, at, yaw, scale, pose, buffers, light);
+            renderComponent(anvil, shown, i, at, yaw, scale, pose, buffers, light, 1F);
             if (!s.attached() && quenched && guides) {
                 boolean aimed = target != null && target.kind() == WorkTargets.Kind.SOCKET && target.index() == i;
-                renderComponent(anvil, shown, i, socket, seatedYaw, SEATED, pose, SeeThrough.faded(buffers, aimed ? 0.6F : 0.35F), light);
+                renderComponent(anvil, shown, i, socket, seatedYaw, SEATED, pose, buffers, light, aimed ? 0.6F : 0.35F);
             }
         }
     }
 
+    /** A component lying at {@code at}; below an {@code opacity} of 1 it is only a hint of where it goes ({@link SeeThrough}). */
     private void renderComponent(SmithsAnvilBlockEntity anvil, ItemStack shown, int seed, Vec3 at, float yaw, float scale, PoseStack pose,
-                                 MultiBufferSource buffers, int light) {
+                                 MultiBufferSource buffers, int light, float opacity) {
         pose.pushPose();
         pose.translate(at.x, at.y + 0.01, at.z);
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
         pose.mulPose(Axis.XP.rotationDegrees(-90F));
         pose.mulPose(Axis.ZP.rotationDegrees(-45F));
         pose.scale(scale, scale, scale);
-        itemRenderer.renderStatic(shown, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers, anvil.getLevel(), seed);
+        if (opacity < 1F) SeeThrough.renderItem(itemRenderer, shown, pose, buffers, light, anvil.getLevel(), seed, opacity);
+        else itemRenderer.renderStatic(shown, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY, pose, buffers, anvil.getLevel(), seed);
         pose.popPose();
     }
 

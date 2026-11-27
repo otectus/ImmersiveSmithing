@@ -6,6 +6,7 @@ import com.otectus.immersivesmithing.network.packet.CastIngotsPacket;
 import com.otectus.immersivesmithing.network.packet.CastResultPacket;
 import com.otectus.immersivesmithing.network.packet.CloseSessionPacket;
 import com.otectus.immersivesmithing.network.packet.ConfigSyncPacket;
+import com.otectus.immersivesmithing.network.packet.FocusPacket;
 import com.otectus.immersivesmithing.network.packet.GrindstonePreviewPacket;
 import com.otectus.immersivesmithing.network.packet.KnowledgePacket;
 import com.otectus.immersivesmithing.network.packet.OpenForgeScreenPacket;
@@ -24,14 +25,15 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /**
  * Small, purpose-specific packets. Clients report intents only; the server owns every outcome. Protocol 6 (1.3.0's
  * hands-on stations) replaced the minigame packets with {@link WorkActionPacket} and {@link WorkEventPacket}; protocol 7
- * (1.3.1) moved the focused work view to Diegesis, whose own messages open and close it, so the focus packet and the
- * focus and release actions are gone; protocol 8 (1.3.1's library integration) gave every {@link WorkEventPacket} its
+ * (1.3.1) moved the focused work view to Diegesis, whose own messages opened and closed it, so the focus packet and the
+ * focus and release actions went; protocol 8 (1.3.1's library integration) gave every {@link WorkEventPacket} its
  * identity (dimension, station instance, server serial, actor UUID, hand, piece, game time) and added the presentation
- * state packets {@link SmithPosePacket} and {@link KnowledgePacket}. Client and server must match exactly, and a mismatched
- * pair is refused at login.
+ * state packets {@link SmithPosePacket} and {@link KnowledgePacket}; protocol 9 (1.3.2) draws the work view in Smithing
+ * again, so the {@code FOCUS} and {@code RELEASE} actions and {@link FocusPacket} are back. Client and server must match
+ * exactly, and a mismatched pair is refused at login.
  */
 public final class ModNetwork {
-    public static final String VERSION = "8";
+    public static final String VERSION = "9";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(ImmersiveSmithing.id("main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -51,7 +53,7 @@ public final class ModNetwork {
         return CLIENT_SENT.get();
     }
 
-    /** Whether a peer's protocol version is accepted (exactly this one); the GameTests check the refusal of 7. */
+    /** Whether a peer's protocol version is accepted (exactly this one); the GameTests check the refusal of 8. */
     public static boolean accepts(String version) {
         return VERSION.equals(version);
     }
@@ -92,6 +94,9 @@ public final class ModNetwork {
         CHANNEL.messageBuilder(KnowledgePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(KnowledgePacket::encode).decoder(KnowledgePacket::decode)
                 .consumerMainThread(KnowledgePacket::handle).add();
+        CHANNEL.messageBuilder(FocusPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(FocusPacket::encode).decoder(FocusPacket::decode)
+                .consumerMainThread(FocusPacket::handle).add();
         // Client -> server
         CHANNEL.messageBuilder(SelectForgeRecipePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(SelectForgeRecipePacket::encode).decoder(SelectForgeRecipePacket::decode)

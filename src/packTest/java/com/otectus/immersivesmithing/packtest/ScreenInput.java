@@ -7,8 +7,8 @@ import net.minecraftforge.client.ForgeHooksClient;
 
 /**
  * Key and mouse input to a screen the way the game delivers it: Forge's screen event before the screen, the screen, then
- * Forge's event after it when the screen did not take it. A Diegesis station screen's input therefore reaches Immersive
- * Smithing's handlers first, exactly as a player's key press does.
+ * Forge's event after it when the screen did not take it. The work view's screen therefore gets its input exactly as from a
+ * player's key press.
  */
 final class ScreenInput {
 

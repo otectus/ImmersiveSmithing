@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The focused smith's own hammer, drawn at the anvil where the work is (in the work view Diegesis hides the first-person
- * hand and the scene hides the smith's own body, so there is exactly one hammer on screen). A blow is predicted at once: lift, a fast downswing, then it rests on the
+ * The focused smith's own hammer, drawn at the anvil where the work is (the work view hides the first-person hand and the
+ * smith's own body, so there is exactly one hammer on screen). A blow is predicted at once: lift, a fast downswing, then it rests on the
  * metal until the server accepts or refuses the blow; only then does the material change, the sound play and the
  * hammer rebound. Observers do not see this tool; they see the smith's own arm swing and the accepted impact.
  */

@@ -82,7 +82,7 @@ public final class HelpTopics {
 
     static {
         failure(BUSY, "station_in_use", "station_protected", "job_owned", "job_in_progress", "job_unreadable");
-        failure(TOO_FAR, "too_far", "no_work_view");
+        failure(TOO_FAR, "too_far", "no_work_view", "no_room_for_view", "camera_unavailable", "station_changed");
         failure(TONGS, "tongs_needed", "empty_tongs_needed");
         failure(DROPPED, "workpiece_unreadable");
         failure(FORGE_LOAD, "forge_empty", "fuel_goes_below", "metal_goes_above");

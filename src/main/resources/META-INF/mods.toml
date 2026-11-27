@@ -25,14 +25,6 @@ Metal equipment is forged, not crafted. Melt metal in the Smith's Forge, heat th
     ordering="NONE"
     side="BOTH"
 
-# The stations' focused work views are Diegesis stations. Required on clients and servers; any 1.x from the tested release on.
-[[dependencies.${mod_id}]]
-    modId="diegesis"
-    mandatory=true
-    versionRange="${diegesis_version_range}"
-    ordering="AFTER"
-    side="BOTH"
-
 # The Smithing Guide is a Patchouli book (registered from data on both sides).
 [[dependencies.${mod_id}]]
     modId="patchouli"

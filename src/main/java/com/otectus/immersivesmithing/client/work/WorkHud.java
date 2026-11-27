@@ -53,8 +53,8 @@ public final class WorkHud {
     }
 
     /**
-     * Space kept free at the bottom of a work view: the hotbar Diegesis keeps there (22), each row of tools it shows over it
-     * (22 and a gap of 2) and a gap.
+     * Space kept free at the bottom of a work view: the hotbar kept there (22), each row of tools shown over it (20 and a gap of
+     * 4) and a gap.
      */
     private static int workViewBottom() {
         return 22 + 24 * StationFocus.toolRows() + 4;
@@ -108,32 +108,6 @@ public final class WorkHud {
         // Above and to the right of the crosshair: station messages stack upwards from the hotbar, below it.
         int h = Math.min(panelHeight(font, lines, panelWidth), height / 2 - 10);
         draw(g, font, lines, width / 2 + 14, Math.max(4, height / 2 - 6 - h), panelWidth, h);
-    }
-
-    /** Whether something at a station changes by itself: a billet or a resting piece, a hot piece on the anvil, a piece in the water. */
-    public static boolean goesOn(@Nullable BlockEntity be) {
-        if (be instanceof SmithsForgeBlockEntity forge) return forge.job() != null || forge.restOccupied();
-        if (be instanceof SmithsAnvilBlockEntity anvil) return anvil.workpiece() != null && !anvil.workpiece().stage().quenched();
-        return be instanceof SmithsTroughBlockEntity trough && trough.occupied();
-    }
-
-    /** At another mod's station: what goes on at the smithing station left, as the World view says it, where a work view has its status. */
-    public static void renderAway(GuiGraphics g, Font font, Level level, BlockPos pos, WorkLeases.Station kind, int width, int height) {
-        List<Line> lines = new ArrayList<>(lines(level, pos, kind, null, false));
-        if (lines.isEmpty()) return;
-        lines.add(0, Line.text(away(level, pos), DIM));
-        int panelWidth = panelWidth(width);
-        int x = ClientConfig.get(ClientConfig.CAMERA_SIDE) == ClientConfig.Side.LEFT ? width - panelWidth - 8 : 8;
-        draw(g, font, lines, x, 8, panelWidth, height / 2);
-    }
-
-    /** Spoken on arriving at another mod's station: what goes on at the smithing station left. */
-    public static Component narrationAway(Level level, BlockPos pos, WorkLeases.Station kind) {
-        return Component.empty().append(away(level, pos)).append(". ").append(narration(level, pos, kind, null));
-    }
-
-    private static Component away(Level level, BlockPos pos) {
-        return Component.translatable("hud.immersive_smithing.away", level.getBlockState(pos).getBlock().getName());
     }
 
     private static int lineHeight(Font font, Line line, int panelWidth) {

@@ -14,7 +14,6 @@ import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.client.screen.PatternBookScreen;
 import com.otectus.immersivesmithing.client.station.StationFocus;
-import com.pockyl.diegesis.api.client.DiegesisClient;
 import com.otectus.immersivesmithing.client.work.WorkClient;
 import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.registry.ModLootModifiers;
@@ -354,16 +353,14 @@ public final class ClientPackTest {
                 int after = anvilProgress(mc);
                 checks.put("world_view_progress", worldViewProgress + " -> " + after);
                 checks.put("world_view_strike_accepted", worldViewProgress >= 0 && after > worldViewProgress);
-                // Cinematic again: a real right click with the hammer on the anvil's waiting piece opens its work view,
-                // through Diegesis's own use of the block.
+                // Cinematic again: a real right click with the hammer on the anvil's waiting piece opens its work view.
                 converge(ClientConfig.CAMERA_MODE, ClientConfig.CameraMode.CINEMATIC);
                 KeyMapping.click(mc.options.keyUse.getKey());
             }
             case 340 -> {
                 checks.put("use_opens_work_view", StationFocus.focusedOn(workAnvil));
-                checks.put("work_view_station", DiegesisClient.focusedStation().map(v -> v.type().id().toString()).orElse("none"));
-                checks.put("work_view_is_diegesis_station", DiegesisClient.focusedStation()
-                        .map(v -> v.type().id().equals(ImmersiveSmithing.id("smiths_anvil"))).orElse(false));
+                checks.put("work_view_station", String.valueOf(StationFocus.kind()));
+                checks.put("work_view_screen_on_top", StationFocus.isStationScreen(mc.screen));
                 shot(mc, "packtest_anvil_work_view");
                 StationFocus.leave();
             }
@@ -445,13 +442,13 @@ public final class ClientPackTest {
             case 725 -> shot(mc, "packtest_pattern_book_long_320x240");
             case 730 -> focusStation(mc, workAnvil);
             case 750 -> focusShot(mc, workAnvil, "packtest_anvil_focus_320x240");
-            // The tools Diegesis shows over the hotbar: a click on the first brings it into the hotbar and into the hand.
+            // The tools shown over the hotbar: a click on the first brings it into the hotbar and into the hand.
             case 751 -> clickToolOverHotbar(mc);
             case 754 -> {
                 checks.put("tool_over_hotbar_taken", !toolOverHotbar.isEmpty() && mc.player.getInventory().selected < 9
                         && ItemStack.isSameItemSameTags(mc.player.getMainHandItem(), toolOverHotbar));
                 checks.put("tool_over_hotbar_item", toolOverHotbar.isEmpty() ? "none" : toolOverHotbar.getItem().toString());
-                // The chat key leaves the work view and opens the chat (Diegesis's station screen ignores it otherwise).
+                // The chat key leaves the work view and opens the chat.
                 if (StationFocus.isStationScreen(mc.screen)) ScreenInput.tap(mc.screen, ScreenInput.key(mc.options.keyChat, org.lwjgl.glfw.GLFW.GLFW_KEY_T));
             }
             case 755 -> {
@@ -476,8 +473,9 @@ public final class ClientPackTest {
             case 795 -> accessibility(true);
             case 805 -> {
                 checks.put("accessibility_mode_applied", accessibility(true));
-                checks.put("reduced_motion_takes_blocks_at_once", java.util.Optional.ofNullable(com.otectus.immersivesmithing.client.station.StationScenes.INSTANCE
-                        .withOptions(ImmersiveSmithing.id("smiths_forge"))).map(json -> json.getAsJsonObject("clear_view").get("fade").getAsFloat() == 0F).orElse(false));
+                var forgeScene = com.otectus.immersivesmithing.client.station.WorkViewScenes.INSTANCE.scene(com.otectus.immersivesmithing.work.WorkLeases.Station.FORGE);
+                checks.put("reduced_motion_cuts_the_flights", forgeScene != null && forgeScene.transitionSeconds(new com.otectus.immersivesmithing.work.WorkViewScene.Options(
+                        ClientConfig.get(ClientConfig.CAMERA_TRANSITION_SPEED), ClientConfig.get(ClientConfig.REDUCED_MOTION), false)) == 0F);
                 focusShot(mc, workForge, "packtest_forge_accessibility");
             }
             case 810 -> focusStation(mc, workAnvil);
@@ -805,7 +803,7 @@ public final class ClientPackTest {
         if (checks.containsKey("hands_on_flow_completed")) return; // the grindstone pass reports itself
         checks.put("hands_on_flow", smithDriver.evidence);
         checks.put("hands_on_flow_completed", true);
-        // Diegesis's part of the run: the views went over between neighbouring stations, and the anvil's fitting close-up ran.
+        // The work view's part of the run: it went over between neighbouring stations, and the anvil's fitting close-up ran.
         checks.put("hands_on_neighbor_hops", smithDriver.evidence.getOrDefault("neighbor_hops", 0) instanceof Integer hops && hops > 0);
         checks.put("anvil_fitting_glance", Boolean.TRUE.equals(smithDriver.evidence.get("fitting_glance")));
         checks.put("anvil_finished_tooltip", Boolean.TRUE.equals(smithDriver.evidence.get("finished_tooltip")));
@@ -887,31 +885,33 @@ public final class ClientPackTest {
     }
 
     /**
-     * Asks for the Cinematic work view of a station (a Diegesis station), leaving any other one first. The request is made
+     * Asks for the Cinematic work view of a station, leaving any other one first. The request is made
      * once the camera has flown back from the view left ({@link #waitForWorkView}).
      */
     private static void focusStation(Minecraft mc, BlockPos pos) {
         if (pos == null) return;
         converge(ClientConfig.CAMERA_MODE, ClientConfig.CameraMode.CINEMATIC);
         if (StationFocus.focusedOn(pos)) return;
-        if (DiegesisClient.isFocused()) StationFocus.leave();
+        if (StationFocus.active()) StationFocus.leave();
         else if (mc.screen != null) mc.setScreen(null);
         pendingFocus = pos;
         pendingSince = worldTicks;
     }
 
     /**
-     * A left click on the first tool Diegesis shows over the hotbar (at {@code HotbarLayout}'s place for it), through the
-     * station screen's own events; the pointer is moved there first, as a frame would note it.
+     * A left click on the first tool shown over the hotbar, through the work view's own screen events; the pointer rests there
+     * first, as a player's would, and the tool under it is read (its tooltip).
      */
     private static void clickToolOverHotbar(Minecraft mc) {
         toolOverHotbar = ItemStack.EMPTY;
-        if (mc.player == null || !StationFocus.isStationScreen(mc.screen)) return;
-        double x = mc.getWindow().getGuiScaledWidth() / 2 - 80, y = mc.getWindow().getGuiScaledHeight() - 35;
-        mc.screen.mouseMoved(x, y);
-        toolOverHotbar = DiegesisClient.hoveredStack().copy();
-        ScreenInput.click(mc.screen, x, y, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
-        ScreenInput.unclick(mc.screen, x, y, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        if (mc.player == null || !(mc.screen instanceof com.otectus.immersivesmithing.client.station.WorkScreen screen)) return;
+        double[] at = screen.toolCenter(0);
+        if (at == null) return;
+        com.otectus.immersivesmithing.client.station.WorkScreen.forcedPointer = at;
+        toolOverHotbar = StationFocus.pointedItem().copy();
+        com.otectus.immersivesmithing.client.station.WorkScreen.forcedPointer = null;
+        ScreenInput.click(mc.screen, at[0], at[1], org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ScreenInput.unclick(mc.screen, at[0], at[1], org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT);
     }
 
     /** A shot of a station's work view, taken once its camera has arrived; {@code leave} leaves the view afterwards. */
@@ -932,7 +932,7 @@ public final class ClientPackTest {
      */
     private static boolean waitForWorkView(Minecraft mc) {
         if (pendingFocus != null) {
-            if (DiegesisClient.isFocused() || mc.screen != null) {
+            if (StationFocus.anyStation() || mc.screen != null) {
                 if (worldTicks - pendingSince > 200) {
                     log("work view of " + pendingFocus.toShortString() + " could not be asked for");
                     pendingFocus = null;
@@ -945,8 +945,8 @@ public final class ClientPackTest {
             return false;
         }
         if (pendingShot != null) {
-            boolean ready = pendingShotPos != null && StationFocus.focusedOn(pendingShotPos) && DiegesisClient.arrival() >= 1F
-                    && mc.screen != null && DiegesisClient.isStationScreen(mc.screen);
+            boolean ready = pendingShotPos != null && StationFocus.focusedOn(pendingShotPos) && StationFocus.ready()
+                    && StationFocus.isStationScreen(mc.screen);
             if (!ready && worldTicks - pendingSince < 200) return true;
             checks.put(pendingShot + "_view_open", ready);
             shot(mc, pendingShot);
@@ -1139,7 +1139,7 @@ public final class ClientPackTest {
                     focusShot(mc, workAnvil, "packtest_anvil_focus_scale_4", true);
                     return;
                 }
-                if (pendingShot != null || DiegesisClient.isFocused()) return; // the camera still flies back
+                if (pendingShot != null || StationFocus.anyStation()) return; // the camera still flies back
                 GuideNavigator.openChapter(2);
                 advance(t, 15);
             }
@@ -2005,7 +2005,7 @@ public final class ClientPackTest {
 
     private static void finish(Minecraft mc, boolean pass, String reason) {
         finished = true;
-        if (DiegesisClient.isFocused()) StationFocus.leave();
+        if (StationFocus.active()) StationFocus.leave();
         if (originalCameraMode != null) converge(ClientConfig.CAMERA_MODE, originalCameraMode);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("pass", pass);

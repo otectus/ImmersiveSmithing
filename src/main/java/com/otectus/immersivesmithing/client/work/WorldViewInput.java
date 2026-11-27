@@ -38,8 +38,8 @@ import org.jetbrains.annotations.Nullable;
  * Station input without a work view. A physical input is resolved exactly once, before anything else happens: either it
  * becomes one station intent (and vanilla's attack or use is cancelled, so a hammer blow never also breaks the anvil or
  * hits a bystander), or it is left entirely to vanilla block use, which reaches the same server actions. In Cinematic mode,
- * using a station where hands-on work waits opens its work view instead: the use goes on to Diegesis, which opens the
- * station ({@link StationFocus}).
+ * using a station where hands-on work waits asks for its work view instead, and the block is not used
+ * ({@link StationFocus}); where no view can be had there, the use goes on as in World view.
  */
 public final class WorldViewInput {
 
@@ -52,7 +52,6 @@ public final class WorldViewInput {
         BlockEntity be = mc.level.getBlockEntity(pos);
         WorkLeases.Station kind = SmithingActionService.stationOf(be);
         if (kind == null) return;
-        StationFocus.worked(pos);
         Direction facing = WorkTargets.facing(mc.level, pos);
         Vec3 local = StationLayout.toLocal(pos, facing, hit.getLocation());
         if (event.isAttack()) {
@@ -73,9 +72,11 @@ public final class WorldViewInput {
             return;
         }
         if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
-        if (ClientConfig.get(ClientConfig.CAMERA_MODE) != ClientConfig.CameraMode.WORLD && focusWanted(player, be, local)) {
-            // Not cancelled: the use goes on to Diegesis, the last to hear of it, whose open condition expects this station.
-            StationFocus.expect(pos);
+        if (ClientConfig.get(ClientConfig.CAMERA_MODE) != ClientConfig.CameraMode.WORLD && focusWanted(player, be, local)
+                && StationFocus.request(hit)) {
+            // Hands-on work waits here: the work view is asked for, and the block is not used. Where no view can be had (no
+            // room, no scene, no camera), the use goes on below as in World view.
+            event.setCanceled(true);
             event.setSwingHand(false);
             return;
         }

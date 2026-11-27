@@ -7,6 +7,7 @@ import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.client.screen.PatternBookScreen;
 import com.otectus.immersivesmithing.client.station.StationFocus;
+import com.otectus.immersivesmithing.client.station.WorkScreen;
 import com.otectus.immersivesmithing.client.work.WorkKeys;
 import com.otectus.immersivesmithing.client.work.WorkTargets;
 import com.otectus.immersivesmithing.config.ClientConfig;
@@ -42,7 +43,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import com.pockyl.diegesis.api.client.DiegesisClient;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
@@ -349,8 +349,7 @@ final class SmithDriver {
                 } else if (focused(mc, anvil) && a.workpiece() != null) {
                     // The anvil's fitting close-up (a glance of its scene) glides in first; the shot and the fitting wait
                     // for it, or for two seconds without it (then the check fails).
-                    var view = StationFocus.view();
-                    boolean close = view != null && view.currentGlance().filter("fitting"::equals).isPresent();
+                    boolean close = "fitting".equals(StationFocus.glance());
                     if (close && glanceAt < 0) glanceAt = total;
                     if (close) evidence.put("fitting_glance", true);
                     if ((close && since(glanceAt) < 12) || (!close && age < 40)) break;
@@ -375,10 +374,10 @@ final class SmithDriver {
                 }
                 int slot = finishedSlot(mc);
                 if (slot < 0 || slot > 8) throw fail("the finished piece is not in the hotbar");
-                if (DiegesisClient.isFocused()) StationFocus.leave();
+                if (StationFocus.active()) StationFocus.leave();
                 hotbar(mc, slot);
-                // Diegesis takes no use of a station block until the camera has flown back.
-                if (!atStand(mc, grindstone) || !handReady() || mc.screen != null || DiegesisClient.isFocused()) break;
+                // The grindstone is used once the camera has flown back.
+                if (!atStand(mc, grindstone) || !handReady() || mc.screen != null || StationFocus.anyStation()) break;
                 if (since(lastPress) >= 40) {
                     QualityData quality = QualityData.get(mc.player.getMainHandItem()).orElseThrow(() -> fail("the finished piece has no quality"));
                     refineEfficacy = quality.forgeScore() >= 100 && quality.anvilScore() < 100;
@@ -554,12 +553,13 @@ final class SmithDriver {
         if (pointedAt < 0) pointedAt = total;
         Vec3 piece = com.otectus.immersivesmithing.work.StationLayout.toWorld(anvil, WorkTargets.facing(mc.level, anvil),
                 com.otectus.immersivesmithing.work.StationLayout.ANVIL_WORK_CENTER);
-        DiegesisClient.toScreen(piece).ifPresent(p -> com.pockyl.diegesis.impl.client.focus.FocusScreen.forcedMouse = new double[]{p.x, p.y});
+        double[] at = StationFocus.toScreen(piece);
+        if (at != null) WorkScreen.forcedPointer = at;
         boolean read = StationFocus.pointedItem().is(result) && QualityData.get(StationFocus.pointedItem()).isPresent();
         if (since(pointedAt) < (read ? 6 : 20)) return false;
         evidence.put("finished_tooltip", read);
         moment("finished_tooltip");
-        com.pockyl.diegesis.impl.client.focus.FocusScreen.forcedMouse = null;
+        WorkScreen.forcedPointer = null;
         return true;
     }
 
@@ -580,7 +580,7 @@ final class SmithDriver {
     }
 
     private void complete() {
-        if (DiegesisClient.isFocused()) StationFocus.leave();
+        if (StationFocus.active()) StationFocus.leave();
         evidence.put("focus_views_opened", focusOpens);
         evidence.put("neighbor_hops", neighborHops);
         evidence.put("client_ticks", total);
@@ -598,12 +598,12 @@ final class SmithDriver {
         if (StationFocus.focusedOn(pos)) {
             goingTo = null;
             // The camera has arrived (actions wait for it) and the station screen is on top.
-            return StationFocus.ready() && mc.screen != null && DiegesisClient.isStationScreen(mc.screen);
+            return StationFocus.ready() && StationFocus.isStationScreen(mc.screen);
         }
         BlockPos at = StationFocus.pos();
         if (at != null && goOver(mc, at, pos)) return false;
         if (pos.equals(goingTo) && since(goOverAt) < GO_OVER_TICKS) return false; // flying over
-        if (DiegesisClient.isFocused()) {
+        if (StationFocus.anyStation()) {
             StationFocus.leave();
             return false;
         }
@@ -623,7 +623,7 @@ final class SmithDriver {
      */
     private boolean goOver(Minecraft mc, BlockPos from, BlockPos to) {
         if (to.equals(goingTo)) return since(goOverAt) < GO_OVER_TICKS;
-        if (mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return false;
+        if (!StationFocus.isStationScreen(mc.screen)) return false;
         Vec3 look = new Vec3(mc.gameRenderer.getMainCamera().getLookVector());
         Vec3 forward = new Vec3(look.x, 0, look.z);
         if (forward.lengthSqr() < 1e-6) return false;
@@ -666,7 +666,7 @@ final class SmithDriver {
     private boolean press(Minecraft mc, WorkTargets.Kind kind, int index, boolean release) {
         BlockPos pos = StationFocus.pos();
         var station = StationFocus.kind();
-        if (pos == null || station == null || mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return false;
+        if (pos == null || station == null || !StationFocus.isStationScreen(mc.screen)) return false;
         List<WorkTargets.Target> targets = WorkTargets.list(mc.level, pos, station);
         for (int i = 0; i < targets.size(); i++) {
             WorkTargets.Target t = targets.get(i);
@@ -683,14 +683,14 @@ final class SmithDriver {
     }
 
     private void pressKey(Minecraft mc, KeyMapping mapping, int fallback) {
-        if (mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return;
+        if (!StationFocus.isStationScreen(mc.screen)) return;
         ScreenInput.tap(mc.screen, ScreenInput.key(mapping, fallback));
         lastPress = total;
     }
 
     /** The player's use binding in the work view (the secondary action), mouse or key. */
     private void pressUse(Minecraft mc) {
-        if (mc.screen == null || !DiegesisClient.isStationScreen(mc.screen)) return;
+        if (!StationFocus.isStationScreen(mc.screen)) return;
         InputConstants.Key use = mc.options.keyUse.getKey();
         if (use.getType() == InputConstants.Type.MOUSE) {
             ScreenInput.click(mc.screen, mc.screen.width / 2.0, mc.screen.height / 2.0, use.getValue());
@@ -704,7 +704,7 @@ final class SmithDriver {
     private void releaseKey(Minecraft mc) {
         if (!keyDown) return;
         keyDown = false;
-        if (mc.screen != null && DiegesisClient.isStationScreen(mc.screen)) ScreenInput.release(mc.screen, ScreenInput.key(WorkKeys.ACT, GLFW.GLFW_KEY_ENTER));
+        if (StationFocus.isStationScreen(mc.screen)) ScreenInput.release(mc.screen, ScreenInput.key(WorkKeys.ACT, GLFW.GLFW_KEY_ENTER));
     }
 
     /** Hotbar selection as the number keys make it; the slot reaches the server on the next tick. */
@@ -764,9 +764,8 @@ final class SmithDriver {
     private IllegalStateException fail(String reason) {
         Minecraft mc = Minecraft.getInstance();
         evidence.put("failed_screen", mc.screen == null ? "none" : mc.screen.getClass().getName());
-        evidence.put("failed_focus", "diegesis=" + DiegesisClient.isFocused() + " arrival=" + DiegesisClient.arrival() + " station="
-                + DiegesisClient.focusedStation().map(v -> v.type().id() + "@" + v.pos().toShortString() + " focused=" + v.isFocused()).orElse("none")
-                + " smithing=" + (StationFocus.pos() == null ? "none" : StationFocus.pos().toShortString()));
+        evidence.put("failed_focus", "view=" + StationFocus.anyStation() + " arrival=" + StationFocus.arrival() + " ready=" + StationFocus.ready()
+                + " station=" + (StationFocus.pos() == null ? "none" : StationFocus.pos().toShortString()));
         evidence.put("failed_last_notice", com.otectus.immersivesmithing.client.StationNotices.latest());
         evidence.put("failed_last_press", lastPressInfo);
         if (mc.player != null) evidence.put("failed_main_hand", mc.player.getMainHandItem().toString());
