@@ -42,7 +42,8 @@ import java.util.function.Supplier;
  */
 public final class OvergearedCompat {
     public static final String MOD_ID = "overgeared";
-    private static final Set<String> OVERGEARED_NAMESPACES = Set.of("overgeared", "overgearedspartan", "overgearedxsimplyswords");
+    private static final Set<String> OVERGEARED_NAMESPACES = Set.of(
+            "overgeared", "overgearedspartan", "overgearedxsimplyswords", "overgeared_epic_knights", "overgeared_iaf");
 
     private static final TagKey<Item> TAG_HEATED_METALS = TagKey.create(Registries.ITEM, new ResourceLocation(MOD_ID, "heated_metals"));
     private static final TagKey<Item> TAG_HOT_ITEMS = TagKey.create(Registries.ITEM, new ResourceLocation(MOD_ID, "hot_items"));
@@ -99,7 +100,9 @@ public final class OvergearedCompat {
             } else if (OVERGEARED_NAMESPACES.contains(recipeId.getNamespace())
                     && (EquipmentClassifier.isCandidate(result) || isOvergearedPartItem(result.getItem()))) {
                 ownedRecipe = true;
-            } else if (consumesOvergearedMarker(recipe, markerItems, markerStacks)) {
+            } else if ((EquipmentClassifier.isCandidate(result) || isOvergearedPartItem(result.getItem())
+                    || OVERGEARED_NAMESPACES.contains(BuiltInRegistries.ITEM.getKey(result.getItem()).getNamespace()))
+                    && consumesOvergearedMarker(recipe, markerItems, markerStacks)) {
                 ownedRecipe = true;
             }
             if (ownedRecipe) {
@@ -168,7 +171,7 @@ public final class OvergearedCompat {
     /** Maps verified preheated Overgeared ingots into ordinary molten families; excludes unrefined alloys. */
     public static Optional<PreheatedSource> resolvePreheatedIngot(ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
-        if (!isActive() && !MazusFurnacesCompat.isActive()) return Optional.empty();
+        if (!isActive()) return Optional.empty();
         if (isUnfinishedOrFailedOrCast(stack)) return Optional.empty();
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         ResourceLocation family = PREHEATED_INGOTS.get(id);
@@ -182,7 +185,7 @@ public final class OvergearedCompat {
      */
     public static double preheatFreshness(ItemStack stack, @Nullable Level level) {
         if (stack.isEmpty() || level == null) return 0.0;
-        if (!isActive() && !MazusFurnacesCompat.isActive()) return 0.0;
+        if (!isActive()) return 0.0;
         if (isUnfinishedOrFailedOrCast(stack)) return 0.0;
         CompoundTag tag = stack.getTag();
         long heatedSince = -1L;

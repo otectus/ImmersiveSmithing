@@ -198,6 +198,8 @@ public class SmithsForgeBlock extends BaseEntityBlock {
         boolean upper = local.y >= 0.5;
         StationLayout.ForgePart part = StationLayout.forgePart(local);
         Item item = held.getItem();
+        ItemStack offhand = player.getOffhandItem();
+        boolean offhandTongs = offhand.getItem() instanceof SmithingTongsItem;
 
         if (item instanceof SmithingTongsItem) {
             ForgeActions.useTongs(player, forge, hand, part, sneaking);
@@ -213,8 +215,13 @@ public class SmithsForgeBlock extends BaseEntityBlock {
             return;
         }
         if (held.isEmpty()) {
-            if (part == StationLayout.ForgePart.BOOK) ForgeActions.openBook(player, forge, hand);
+            if (part == StationLayout.ForgePart.BOOK) ForgeActions.openBook(player, forge, null);
             else if (sneaking && part == StationLayout.ForgePart.TRAY && forge.job() != null) ForgeActions.cancel(player, forge);
+            else if (offhandTongs && (part == StationLayout.ForgePart.TRAY && !sneaking
+                    || part == StationLayout.ForgePart.REHEAT
+                    || (part == StationLayout.ForgePart.BASIN && sneaking && WorkpieceCodec.isHolding(offhand) && forge.deposits().isEmpty()))) {
+                ForgeActions.useTongs(player, forge, InteractionHand.OFF_HAND, part, sneaking);
+            }
             else if (!sneaking) describe(player, forge);
             else if (upper) extractDeposit(player, forge);
             else extractFuel(player, forge);
@@ -240,13 +247,25 @@ public class SmithsForgeBlock extends BaseEntityBlock {
         boolean metal = MaterialResolver.resolve(held).isPresent();
         boolean fuel = SmithsForgeBlockEntity.isFuel(held);
         if (upper) {
-            if (metal) insertMetal(player, forge, held, sneaking);
+            if (part == StationLayout.ForgePart.BOOK && !sneaking) ForgeActions.openBook(player, forge, null);
+            else if (offhandTongs && (part == StationLayout.ForgePart.TRAY && !sneaking && (!metal || forge.job() != null || forge.hasUnreadableJob() || forge.plan() != null)
+                    || part == StationLayout.ForgePart.REHEAT
+                    || (part == StationLayout.ForgePart.BASIN && sneaking && WorkpieceCodec.isHolding(offhand) && forge.deposits().isEmpty()))) {
+                ForgeActions.useTongs(player, forge, InteractionHand.OFF_HAND, part, sneaking);
+            }
+            else if (metal) insertMetal(player, forge, held, sneaking);
+            else if (part == StationLayout.ForgePart.BOOK) ForgeActions.openBook(player, forge, null);
             else if (fuel) Feedback.fail(player, "fuel_goes_below");
-            else if (part == StationLayout.ForgePart.BOOK) ForgeActions.openBook(player, forge, hand);
             else Feedback.fail(player, "not_metal", held.getHoverName());
         } else {
-            if (fuel) insertFuel(player, forge, held, sneaking);
+            if (offhandTongs && part == StationLayout.ForgePart.REHEAT && (WorkpieceCodec.isHolding(offhand) || forge.restOccupied())) {
+                ForgeActions.useTongs(player, forge, InteractionHand.OFF_HAND, part, sneaking);
+            }
+            else if (fuel) insertFuel(player, forge, held, sneaking);
             else if (metal) Feedback.fail(player, "metal_goes_above");
+            else if (offhandTongs && (part == StationLayout.ForgePart.TRAY && !sneaking || part == StationLayout.ForgePart.REHEAT)) {
+                ForgeActions.useTongs(player, forge, InteractionHand.OFF_HAND, part, sneaking);
+            }
             else Feedback.fail(player, "not_fuel", held.getHoverName());
         }
     }

@@ -11,6 +11,7 @@ import com.otectus.immersivesmithing.material.MaterialFamily;
 import com.otectus.immersivesmithing.material.MaterialUnits;
 import com.otectus.immersivesmithing.minigame.SessionManager;
 import com.otectus.immersivesmithing.recipe.AuxInventory;
+import com.otectus.immersivesmithing.recipe.EscrowInputs;
 import com.otectus.immersivesmithing.recipe.ForgeRecipeSelection;
 import com.otectus.immersivesmithing.recipe.ResultAssembler;
 import com.otectus.immersivesmithing.recipe.SmithingData;
@@ -107,7 +108,7 @@ public final class ForgeActions {
         return false;
     }
 
-    public static void openBook(ServerPlayer player, SmithsForgeBlockEntity forge, InteractionHand hand) {
+    public static void openBook(ServerPlayer player, SmithsForgeBlockEntity forge, @Nullable InteractionHand preferred) {
         if (forge.isLocked() && !player.getUUID().equals(forge.sessionOwner())) {
             Feedback.fail(player, "station_in_use");
         } else if (!forge.deposits().isEmpty()) {
@@ -115,9 +116,11 @@ public final class ForgeActions {
         } else if (forge.moltenUnits() <= 0) {
             Feedback.fail(player, "forge_empty");
         } else {
-            ItemStack held = player.getItemInHand(hand);
+            InteractionHand tongsHand = resolveAnyTongsHand(player, preferred);
+            InteractionHand packetHand = tongsHand != null ? tongsHand : InteractionHand.MAIN_HAND;
+            ItemStack held = tongsHand != null ? player.getItemInHand(tongsHand) : player.getMainHandItem();
             SmithingTier tier = held.getItem() instanceof SmithingToolItem tool ? tool.tier() : SmithingTier.STONE;
-            SessionManager.openForge(player, forge, hand, tier);
+            SessionManager.openForge(player, forge, packetHand, tier);
         }
     }
 
@@ -133,7 +136,11 @@ public final class ForgeActions {
      * the metal is reserved, the exact component stacks go into escrow and the billet is cast on the tray. The target stack,
      * recovery cap, process profile and heat bands are frozen into the job.
      */
-    public static void commit(ServerPlayer player, SmithsForgeBlockEntity forge, InteractionHand hand) {
+    public static void commit(ServerPlayer player, SmithsForgeBlockEntity forge, @Nullable InteractionHand preferred) {
+        if (forge.isLockedFor(player.getUUID())) {
+            Feedback.fail(player, "station_in_use");
+            return;
+        }
         if (forge.job() != null || forge.hasUnreadableJob()) {
             Feedback.fail(player, "job_in_progress");
             return;
@@ -153,6 +160,11 @@ public final class ForgeActions {
             Feedback.fail(player, "plan_wrong_metal", recipe.familyName(), recipe.result().getHoverName());
             return;
         }
+        InteractionHand tongsHand = resolveEmptyTongsHand(player, preferred);
+        if (tongsHand == null) {
+            Feedback.fail(player, "empty_tongs_needed");
+            return;
+        }
         Optional<Component> denied = ImmersiveSmithingAPI.recipeDenial(player, recipe);
         if (denied.isPresent()) {
             Feedback.fail(player, denied.get());
@@ -164,11 +176,23 @@ public final class ForgeActions {
                     MaterialUnits.describe(units - forge.availableUnits())));
             return;
         }
-        int protectedSlot = ForgeRecipeSelection.protectedSlot(player, hand);
+        int protectedSlot = ForgeRecipeSelection.protectedSlot(player, tongsHand);
         var missing = AuxInventory.firstMissing(player, recipe.auxiliary(), protectedSlot);
         if (missing.isPresent()) {
             Feedback.fail(player, Component.translatable("screen.immersive_smithing.forge.needs_component",
                     missing.get().count(), missing.get().displayStack().getHoverName()));
+            return;
+        }
+        ProcessProfile profile = ProcessResolver.resolve(recipe);
+        Optional<List<ItemStack>> previewOpt = AuxInventory.preview(player, recipe.auxiliary(), protectedSlot);
+        if (previewOpt.isEmpty() || EscrowInputs.bind(recipe, previewOpt.get()).isEmpty()) {
+            Feedback.fail(player, "result_unavailable");
+            return;
+        }
+        List<ItemStack> previewEscrow = previewOpt.get();
+        List<ProcessState.Socket> previewSockets = ProcessResolver.sockets(recipe, previewEscrow, profile);
+        if (!ProcessResolver.fitsRepresentation(previewEscrow, previewSockets)) {
+            Feedback.fail(player, "too_many_components");
             return;
         }
         List<ItemStack> escrow = AuxInventory.take(player, recipe.auxiliary(), protectedSlot);
@@ -182,7 +206,6 @@ public final class ForgeActions {
             Feedback.fail(player, "result_unavailable");
             return;
         }
-        ProcessProfile profile = ProcessResolver.resolve(recipe);
         ForgeJob job = new ForgeJob();
         job.id = UUID.randomUUID();
         job.owner = player.getUUID();
@@ -202,7 +225,7 @@ public final class ForgeActions {
         forge.beginJob(job);
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.FORGE_CAST.get(), SoundSource.BLOCKS, 0.9F, 0.9F);
-        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.COMMIT, player, WorkEvents.tongsHand(player), 0, StationLayout.TRAY_CENTER, 1F, 0, job.id);
+        WorkEvents.send(level, forge.getBlockPos(), WorkEvents.COMMIT, player, tongsHand, 0, StationLayout.TRAY_CENTER, 1F, 0, job.id);
         Feedback.info(player, "job_committed", target.getHoverName(), MaterialUnits.describe(units));
     }
 
@@ -219,7 +242,7 @@ public final class ForgeActions {
 
     public static void pump(ServerPlayer player, SmithsForgeBlockEntity forge, int sequence) {
         if (!forge.pump()) return; // the previous stroke is still moving: not extra air
-        forge.touchJob(player.level().getGameTime());
+        forge.touchJob(player.getUUID(), player.level().getGameTime());
         ServerLevel level = player.serverLevel();
         WorkEvents.send(level, forge.getBlockPos(), WorkEvents.PUMP, player,
                 WorkEvents.handToward(player, StationLayout.toWorld(forge.getBlockPos(), forge.getBlockState().getValue(
@@ -243,7 +266,7 @@ public final class ForgeActions {
         int next = position < 0 ? Math.floorMod(job.position + 1, ThermalRules.TRAY_POSITIONS)
                 : Math.max(0, Math.min(ThermalRules.TRAY_POSITIONS - 1, position));
         forge.turnBillet(next);
-        forge.touchJob(player.level().getGameTime());
+        forge.touchJob(player.getUUID(), player.level().getGameTime());
         WorkEvents.send(player.serverLevel(), forge.getBlockPos(), WorkEvents.TURN, player, tongsHand, sequence, StationLayout.trayZone(next, 1), 1F, next,
                 job.id);
     }
@@ -411,6 +434,20 @@ public final class ForgeActions {
 
     static boolean isEmptyTongs(ItemStack stack) {
         return stack.getItem() instanceof SmithingTongsItem && !WorkpieceCodec.isHolding(stack);
+    }
+
+    @Nullable
+    public static InteractionHand resolveEmptyTongsHand(ServerPlayer player, @Nullable InteractionHand preferred) {
+        if (preferred != null && isEmptyTongs(player.getItemInHand(preferred))) return preferred;
+        return findTongs(player, false);
+    }
+
+    @Nullable
+    private static InteractionHand resolveAnyTongsHand(ServerPlayer player, @Nullable InteractionHand preferred) {
+        InteractionHand empty = resolveEmptyTongsHand(player, preferred);
+        if (empty != null) return empty;
+        if (preferred != null && player.getItemInHand(preferred).getItem() instanceof SmithingTongsItem) return preferred;
+        return findTongs(player, true);
     }
 
     /** The hand holding tongs (loaded or empty as asked), main hand first. */

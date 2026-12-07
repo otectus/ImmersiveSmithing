@@ -69,12 +69,12 @@ public final class SmithingActionService {
         switch (action) {
             case PUMP -> ForgeActions.pump(player, forge, seq);
             case TURN -> ForgeActions.turn(player, forge, target, seq);
-            case COMMIT -> ForgeActions.commit(player, forge, InteractionHand.MAIN_HAND);
+            case COMMIT -> ForgeActions.commit(player, forge, null);
             case DRAW -> ForgeActions.draw(player, forge, null, seq);
             case CANCEL_JOB -> ForgeActions.cancel(player, forge);
             case REST_PLACE -> ForgeActions.restPlace(player, forge, null);
             case REST_TAKE -> ForgeActions.restTake(player, forge, null);
-            case BOOK -> ForgeActions.openBook(player, forge, InteractionHand.MAIN_HAND);
+            case BOOK -> ForgeActions.openBook(player, forge, null);
             default -> { }
         }
     }

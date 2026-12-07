@@ -46,9 +46,10 @@ public final class ForgeRecipeSelection {
      */
     public static List<Offer> offers(Player player, SmithsForgeBlockEntity forge, int protectedSlot) {
         List<Offer> out = new java.util.ArrayList<>();
+        int available = forge.availableUnits();
         for (SmithingRecipe r : SmithingData.current().recipesFor(forge.family())) {
             int units = unitsFor(player, r);
-            int shortfall = Math.max(0, units - forge.moltenUnits());
+            int shortfall = Math.max(0, units - available);
             AuxiliaryIngredient missing = shortfall > 0 ? null : AuxInventory.firstMissing(player, r.auxiliary(), protectedSlot).orElse(null);
             Component denial = shortfall > 0 || missing != null ? null : denial(player, r).orElse(null);
             out.add(new Offer(r, units, shortfall, missing, denial));
@@ -57,14 +58,17 @@ public final class ForgeRecipeSelection {
         return out;
     }
 
-    /** The inventory slot holding the tongs, which must never be consumed as an ingredient. */
-    public static int protectedSlot(Player player, InteractionHand hand) {
+    /** The inventory slot holding the tongs, or -1 if that hand does not currently hold tongs. */
+    public static int protectedSlot(Player player, @Nullable InteractionHand hand) {
+        if (hand == null) return -1;
+        if (!(player.getItemInHand(hand).getItem() instanceof com.otectus.immersivesmithing.item.SmithingTongsItem)) return -1;
         return hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
     }
 
     public static List<SmithingRecipe> eligible(Player player, SmithsForgeBlockEntity forge, int protectedSlot) {
+        int available = forge.availableUnits();
         return SmithingData.current().recipesFor(forge.family()).stream()
-                .filter(r -> unitsFor(player, r) <= forge.moltenUnits())
+                .filter(r -> unitsFor(player, r) <= available)
                 .filter(r -> AuxInventory.hasAll(player, r.auxiliary(), protectedSlot))
                 .filter(r -> denial(player, r).isEmpty())
                 .sorted(Comparator.comparing(r -> BuiltInRegistries.ITEM.getKey(r.resultItem()).toString()))
@@ -88,14 +92,15 @@ public final class ForgeRecipeSelection {
         if (all.isEmpty()) {
             return Component.translatable("message.immersive_smithing.material_unsupported", family);
         }
+        int available = forge.availableUnits();
         int cheapest = all.stream().mapToInt(r -> unitsFor(player, r)).min().orElse(0);
-        if (cheapest > forge.moltenUnits()) {
+        if (cheapest > available) {
             return Component.translatable("message.immersive_smithing.not_enough_metal", family,
-                    MaterialUnits.describe(forge.moltenUnits()), MaterialUnits.describe(cheapest));
+                    MaterialUnits.describe(available), MaterialUnits.describe(cheapest));
         }
         Component denied = null;
         for (SmithingRecipe r : all) {
-            if (unitsFor(player, r) > forge.moltenUnits()) continue;
+            if (unitsFor(player, r) > available) continue;
             Optional<AuxiliaryIngredient> missing = AuxInventory.firstMissing(player, r.auxiliary(), protectedSlot);
             if (missing.isPresent()) {
                 return Component.translatable("message.immersive_smithing.missing_auxiliary", missing.get().count(),

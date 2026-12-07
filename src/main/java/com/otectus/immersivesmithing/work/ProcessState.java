@@ -30,7 +30,8 @@ public final class ProcessState {
 
     /** Heat stored on an item (tongs, a dropped piece) is current as written; holders with a clock bake against it. */
     public static final long ITEM_HELD = -1L;
-    public static final int MAX_STACKS_PER_SOCKET = 8;
+    public static final int MAX_SOCKETS = 64;
+    public static final int MAX_STACKS_PER_SOCKET = 64;
 
     /** A fitting socket and the exact reserved stacks that go into it. */
     public record Socket(String name, List<ItemStack> stacks, boolean attached) {
@@ -303,7 +304,7 @@ public final class ProcessState {
         s.quenchPos = tag.contains("QuenchPos", Tag.TAG_COMPOUND) ? NbtUtils.readBlockPos(tag.getCompound("QuenchPos")) : null;
         ListTag socketList = tag.getList("Sockets", Tag.TAG_COMPOUND);
         List<Socket> sockets = new ArrayList<>();
-        for (int i = 0; i < Math.min(socketList.size(), ProcessProfile.MAX_SOCKETS); i++) {
+        for (int i = 0; i < Math.min(socketList.size(), MAX_SOCKETS); i++) {
             CompoundTag c = socketList.getCompound(i);
             ListTag stacks = c.getList("Stacks", Tag.TAG_COMPOUND);
             List<ItemStack> items = new ArrayList<>();

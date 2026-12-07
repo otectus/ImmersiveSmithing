@@ -80,36 +80,58 @@ public final class ProcessResolver {
      * stacks bound to it (NBT included). Consumed equipment is assimilated into the piece and never fitted.
      */
     public static List<ProcessState.Socket> sockets(SmithingRecipe recipe, List<ItemStack> escrow, ProcessProfile profile) {
-        int[] left = escrow.stream().mapToInt(ItemStack::getCount).toArray();
-        List<ProcessState.Socket> out = new ArrayList<>();
         List<AuxiliaryIngredient> roles = recipe.auxiliary();
+        if (roles.isEmpty() || escrow.isEmpty()) return List.of();
+        com.otectus.immersivesmithing.recipe.AuxAllocation.Plan plan = com.otectus.immersivesmithing.recipe.AuxAllocation.bindEscrow(escrow, roles)
+                .or(() -> com.otectus.immersivesmithing.recipe.AuxAllocation.solve(
+                        com.otectus.immersivesmithing.recipe.AuxAllocation.escrowSlots(escrow), roles, false))
+                .orElse(null);
+        if (plan == null) return List.of();
+        List<ProcessState.Socket> out = new ArrayList<>();
         for (int r = 0; r < roles.size(); r++) {
             AuxiliaryIngredient role = roles.get(r);
-            int need = role.count();
+            if (role.consumesEquipment()) continue;
             List<ItemStack> bound = new ArrayList<>();
-            for (int i = 0; i < escrow.size() && need > 0; i++) {
-                ItemStack stack = escrow.get(i);
-                if (left[i] <= 0 || !role.ingredient().test(stack)) continue;
-                int amount = Math.min(left[i], need);
-                left[i] -= amount;
-                need -= amount;
-                if (!role.consumesEquipment()) bound.add(stack.copyWithCount(amount));
+            for (com.otectus.immersivesmithing.recipe.AuxAllocation.Assignment a : plan.forRole(r)) {
+                bound.add(escrow.get(a.slotIndex()).copyWithCount(a.count()));
             }
-            if (role.consumesEquipment() || bound.isEmpty()) continue;
-            String name = r < profile.sockets().size() ? profile.sockets().get(r) : socketFor(bound.get(0));
-            if (bound.size() > ProcessState.MAX_STACKS_PER_SOCKET) {
-                // Never happens with real inventories; merge the tail rather than lose items.
-                List<ItemStack> merged = new ArrayList<>(bound.subList(0, ProcessState.MAX_STACKS_PER_SOCKET - 1));
-                for (ItemStack extra : bound.subList(ProcessState.MAX_STACKS_PER_SOCKET - 1, bound.size())) {
-                    ItemStack last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
-                    if (last != null && ItemStack.isSameItemSameTags(last, extra)) last.grow(extra.getCount());
-                    else merged.add(extra);
-                }
-                bound = merged.subList(0, Math.min(merged.size(), ProcessState.MAX_STACKS_PER_SOCKET));
-            }
-            if (out.size() < ProcessProfile.MAX_SOCKETS) out.add(new ProcessState.Socket(name, List.copyOf(bound), false));
+            if (bound.isEmpty()) continue;
+            List<ItemStack> normalized = mergeStacksRespectingMaxSize(bound);
+            String name = r < profile.sockets().size() ? profile.sockets().get(r) : socketFor(normalized.get(0));
+            out.add(new ProcessState.Socket(name, normalized, false));
         }
-        return out;
+        return List.copyOf(out);
+    }
+
+    public static boolean fitsRepresentation(List<ItemStack> escrow, List<ProcessState.Socket> sockets) {
+        if (escrow.size() > ForgeJob.MAX_ESCROW_STACKS || sockets.size() > ProcessState.MAX_SOCKETS) return false;
+        for (ProcessState.Socket socket : sockets) {
+            if (socket.stacks().size() > ProcessState.MAX_STACKS_PER_SOCKET) return false;
+        }
+        return true;
+    }
+
+    private static List<ItemStack> mergeStacksRespectingMaxSize(List<ItemStack> bound) {
+        List<ItemStack> merged = new ArrayList<>();
+        for (ItemStack raw : bound) {
+            if (raw.isEmpty()) continue;
+            int max = Math.max(1, raw.getMaxStackSize());
+            int remaining = raw.getCount();
+            for (ItemStack existing : merged) {
+                if (remaining <= 0) break;
+                if (existing.getCount() < max && ItemStack.isSameItemSameTags(existing, raw)) {
+                    int add = Math.min(remaining, max - existing.getCount());
+                    existing.grow(add);
+                    remaining -= add;
+                }
+            }
+            while (remaining > 0) {
+                int chunk = Math.min(remaining, max);
+                merged.add(raw.copyWithCount(chunk));
+                remaining -= chunk;
+            }
+        }
+        return List.copyOf(merged);
     }
 
     /** A readable socket name for an automatically detected component. */

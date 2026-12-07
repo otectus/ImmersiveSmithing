@@ -132,7 +132,7 @@ public final class Integrations {
     /** The server-config option that switches a namespace's integration off, as the report names selectors. */
     public static String configKey(String namespace) {
         if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(namespace)) return "external workflow owner";
-        if (namespace.equals(SPARTAN_WEAPONRY) || namespace.equals(SPARTAN_FIRE)
+        if (namespace.equals(SPARTAN_WEAPONRY) || namespace.equals("spartan_weaponry_unofficial") || namespace.equals(SPARTAN_FIRE)
                 || namespace.equals(SPARTAN_SHIELDS) || namespace.equals(SPARTAN_CATACLYSM)) {
             return "integrations.spartanWeaponry = false";
         }

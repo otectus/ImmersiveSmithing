@@ -62,6 +62,17 @@ public final class TroughActions {
             return;
         }
         if (held.isEmpty()) {
+            if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().getItem() instanceof SmithingTongsItem) {
+                ItemStack offhand = player.getOffhandItem();
+                if (WorkpieceCodec.isHolding(offhand) && !trough.occupied()) {
+                    lower(player, trough, InteractionHand.OFF_HAND);
+                    return;
+                }
+                if (!WorkpieceCodec.isHolding(offhand) && trough.occupied()) {
+                    lift(player, trough, InteractionHand.OFF_HAND);
+                    return;
+                }
+            }
             WorkpieceData piece = trough.quenchPiece();
             if (piece != null && trough.immersed()) {
                 int progress = QuenchRules.progress(piece.process(), trough.quenchDuration());

@@ -14,7 +14,12 @@ import com.otectus.immersivesmithing.recipe.SmithingData;
 import com.otectus.immersivesmithing.registry.ModBlocks;
 import com.otectus.immersivesmithing.work.GrindstoneActions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -158,6 +163,177 @@ public final class OvergearedCompatGameTests {
     @GameTest(template = "empty")
     public static void mazuProgressionUnderOvergeared(GameTestHelper h) {
         MazusFurnacesCompatGameTests.mazuProgressionAndFuelTemperatureRules(h);
+    }
+
+    private static ItemStack heatedIronIngot(long heatedSince, boolean stampTime) {
+        Item item = BuiltInRegistries.ITEM.get(new ResourceLocation("overgeared", "heated_iron_ingot"));
+        ItemStack stack = new ItemStack(item);
+        CompoundTag tag = stack.getOrCreateTag();
+        tag.putBoolean("Heated", true);
+        if (stampTime) tag.putLong("HeatedSince", heatedSince);
+        return stack;
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void preheatedIngotProgressNeverMovesBackwardOrManufacturesCredit(GameTestHelper h) {
+        if (!ModList.get().isLoaded("overgeared")) {
+            h.succeed();
+            return;
+        }
+        var snapshot = TestSupport.isolateServerConfig();
+        int origMelt = ServerConfig.BASE_MELT_TIME_TICKS.get();
+        boolean origIntegration = ServerConfig.OVERGEARED_INTEGRATION.get();
+        boolean origAutomation = ServerConfig.ENABLE_AUTOMATION.get();
+        try {
+            ServerConfig.BASE_MELT_TIME_TICKS.set(100);
+            ServerConfig.OVERGEARED_INTEGRATION.set(true);
+            ServerConfig.ENABLE_AUTOMATION.set(true);
+            var level = h.getLevel();
+            long now = level.getGameTime();
+            SmithsForgeBlockEntity.Result[] err = new SmithsForgeBlockEntity.Result[1];
+
+            // 1. Empty forge + fresh heated ingot -> 65%
+            BlockPos p1 = new BlockPos(1, 1, 1);
+            h.setBlock(p1, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f1 = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p1));
+            h.assertTrue(f1.insertMetal(heatedIronIngot(now, true), 1, false, err) == 1, "Empty forge accepts fresh heated ingot");
+            h.assertTrue(Math.round(f1.meltProgress() * 100) == 65, "Fresh heated ingot grants 65/100 progress, got " + f1.meltProgress());
+
+            // 2. Partly melted batch (40/100) + fresh heated ingot -> rises (>40, <=75), never drops
+            BlockPos p2 = new BlockPos(2, 1, 1);
+            h.setBlock(p2, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f2 = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p2));
+            h.assertTrue(f2.insertMetal(new ItemStack(Items.IRON_INGOT), 1, false, err) == 1, "Cold iron accepted");
+            f2.insertFuel(new ItemStack(Items.COAL, 8), 8, false, err);
+            f2.ignite();
+            SmithingRun.tick(h, f2, 40);
+            h.assertTrue(Math.round(f2.meltProgress() * 100) == 40, "40 ticks earned 40/100");
+            h.assertTrue(f2.insertMetal(heatedIronIngot(now, true), 1, false, err) == 1, "Hot addition accepted at 40%");
+            int afterPartial = Math.round(f2.meltProgress() * 100);
+            h.assertTrue(afterPartial == 53 && afterPartial > 40 && afterPartial <= 75,
+                    "Partly melted batch advanced cleanly to 53/100, got " + afterPartial);
+
+            // 3. Batch above credit cap (90/100 cold path & 90/100 hot path) + fresh heated ingot -> stays 90/100
+            BlockPos p3 = new BlockPos(3, 1, 1);
+            h.setBlock(p3, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f3 = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p3));
+            f3.insertMetal(new ItemStack(Items.IRON_INGOT), 1, false, err);
+            f3.insertFuel(new ItemStack(Items.COAL, 8), 8, false, err);
+            f3.ignite();
+            SmithingRun.tick(h, f3, 90);
+            h.assertTrue(Math.round(f3.meltProgress() * 100) == 90, "Cold batch reached 90/100");
+            f3.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            h.assertTrue(Math.round(f3.meltProgress() * 100) == 90, "Hot addition must never pull 90/100 backward to 75/100");
+
+            BlockPos p3b = new BlockPos(4, 1, 1);
+            h.setBlock(p3b, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f3b = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p3b));
+            f3b.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            f3b.insertFuel(new ItemStack(Items.COAL, 8), 8, false, err);
+            f3b.ignite();
+            SmithingRun.tick(h, f3b, 25);
+            h.assertTrue(Math.round(f3b.meltProgress() * 100) == 90, "Preheated batch burned to 90/100");
+            f3b.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            h.assertTrue(Math.round(f3b.meltProgress() * 100) == 90, "Second hot ingot never pulls 90/100 backward");
+
+            // 4. Inventory order invariance: [cold, hot] == [hot, cold]
+            BlockPos p4a = new BlockPos(1, 1, 2);
+            BlockPos p4b = new BlockPos(2, 1, 2);
+            h.setBlock(p4a, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            h.setBlock(p4b, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f4a = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p4a));
+            SmithsForgeBlockEntity f4b = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p4b));
+            f4a.insertMetal(new ItemStack(Items.IRON_INGOT), 1, false, err);
+            f4a.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            f4b.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            f4b.insertMetal(new ItemStack(Items.IRON_INGOT), 1, false, err);
+            h.assertTrue(Math.round(f4a.meltProgress() * 100) == 33 && Math.round(f4b.meltProgress() * 100) == 33,
+                    "Order invariance: [cold, hot] and [hot, cold] yield 33/100");
+
+            // 5. Split deposits match bulk deposit
+            BlockPos p5a = new BlockPos(3, 1, 2);
+            BlockPos p5b = new BlockPos(4, 1, 2);
+            h.setBlock(p5a, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            h.setBlock(p5b, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f5a = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p5a));
+            SmithsForgeBlockEntity f5b = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p5b));
+            ItemStack twoHot = heatedIronIngot(now, true);
+            twoHot.setCount(2);
+            f5a.insertMetal(twoHot, 2, false, err);
+            f5b.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            f5b.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            h.assertTrue(Math.round(f5a.meltProgress() * 100) == 65 && Math.round(f5b.meltProgress() * 100) == 65,
+                    "Split deposits match single deposit");
+
+            // 6. Extraction removes preheat bonus and never manufactures progress
+            f4a.extractLastDeposit();
+            h.assertTrue(Math.round(f4a.meltProgress() * 100) == 0, "Extracting hot deposit from unlit forge returns progress to 0");
+            f4b.extractLastDeposit();
+            h.assertTrue(Math.round(f4b.meltProgress() * 100) == 65, "Extracting cold deposit leaves hot deposit at 65/100");
+
+            BlockPos p6 = new BlockPos(1, 1, 3);
+            h.setBlock(p6, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f6 = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p6));
+            f6.insertMetal(new ItemStack(Items.IRON_INGOT), 1, false, err);
+            f6.insertMetal(heatedIronIngot(now, true), 1, false, err);
+            f6.insertFuel(new ItemStack(Items.COAL, 1), 1, false, err);
+            f6.ignite();
+            SmithingRun.tick(h, f6, 1);
+            h.assertTrue(Math.round(f6.meltProgress() * 100) == 34, "1 fire tick advances [cold, hot] from 33 to 34");
+            f6.extractLastDeposit();
+            h.assertTrue(Math.round(f6.meltProgress() * 100) == 1,
+                    "Extracting hot deposit drops bonus and leaves only 1 real fire tick, got " + f6.meltProgress());
+
+            // 7. Simulated insertion (direct & hopper capability) must not advance progress or add deposits
+            int beforeDeposits = f6.deposits().size();
+            float beforeProg = f6.meltProgress();
+            h.assertTrue(f6.insertMetal(heatedIronIngot(now, true), 1, true, err) == 1, "Simulate returns 1");
+            IItemHandler handler = f6.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElse(null);
+            h.assertTrue(handler != null && handler.insertItem(0, heatedIronIngot(now, true), true).isEmpty(), "Hopper simulate accepts");
+            h.assertTrue(f6.deposits().size() == beforeDeposits && f6.meltProgress() == beforeProg,
+                    "Simulated insertions never manufacture progress");
+
+            // 8. Expired, future, and absent timestamps give 0 freshness; disabling integration blocks heated ingots
+            BlockPos p8 = new BlockPos(2, 1, 3);
+            h.setBlock(p8, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+            SmithsForgeBlockEntity f8 = (SmithsForgeBlockEntity) level.getBlockEntity(h.absolutePos(p8));
+            ItemStack future = heatedIronIngot(level.getGameTime() + 500000L, true);
+            ItemStack absent = heatedIronIngot(0L, false);
+            h.assertTrue(OvergearedCompat.preheatFreshness(future, level) == 0.0, "Future timestamp gives 0 freshness");
+            h.assertTrue(OvergearedCompat.preheatFreshness(absent, level) == 0.0, "Absent timestamp gives 0 freshness");
+            f8.insertMetal(future, 1, false, err);
+            f8.insertMetal(absent, 1, false, err);
+
+            long savedGameTime = level.getGameTime();
+            ItemStack expired = heatedIronIngot(savedGameTime, true);
+            var levelData = (net.minecraft.world.level.storage.ServerLevelData) level.getServer().getWorldData().overworldData();
+            levelData.setGameTime(savedGameTime + 100_000L);
+            try {
+                h.assertTrue(OvergearedCompat.preheatFreshness(expired, level) == 0.0, "Expired heat gives 0 freshness");
+                f8.insertMetal(expired, 1, false, err);
+            } finally {
+                levelData.setGameTime(savedGameTime);
+            }
+            h.assertTrue(f8.meltProgress() == 0F, "Unverified/expired/future heated ingots grant zero progress");
+
+            ServerConfig.OVERGEARED_INTEGRATION.set(false);
+            h.assertTrue(OvergearedCompat.preheatFreshness(heatedIronIngot(now, true), level) == 0.0, "Disabled integration gives 0 freshness");
+            h.assertTrue(OvergearedCompat.resolvePreheatedIngot(heatedIronIngot(now, true)).isEmpty(), "Disabled integration disables heated bridge");
+            h.assertTrue(f8.insertMetal(heatedIronIngot(now, true), 1, false, err) == 0 && err[0] == SmithsForgeBlockEntity.Result.NOT_METAL,
+                    "Disabled integration refuses heated ingot as NOT_METAL");
+
+            // 9. Non-Overgeared equipment remains smithable alongside Overgeared-owned gear
+            ServerConfig.OVERGEARED_INTEGRATION.set(true);
+            h.assertTrue(OvergearedCompat.ownsEquipment(new ItemStack(Items.IRON_SWORD)), "Overgeared owns vanilla iron sword");
+            h.assertTrue(!SmithingData.current().recipesProducing(Items.NETHERITE_SWORD).isEmpty(),
+                    "Unclaimed equipment recipe survives alongside Overgeared");
+        } finally {
+            ServerConfig.OVERGEARED_INTEGRATION.set(origIntegration);
+            ServerConfig.BASE_MELT_TIME_TICKS.set(origMelt);
+            ServerConfig.ENABLE_AUTOMATION.set(origAutomation);
+            TestSupport.restoreServerConfig(snapshot);
+        }
+        h.succeed();
     }
 
     @GameTest(template = "empty")

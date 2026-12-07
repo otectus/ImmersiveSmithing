@@ -87,7 +87,8 @@ final class SmithingRun {
         if (cooled != null) {
             // Components to fit: at the anvil, one action per socket, then collect.
             AnvilActions.place(player, anvil, InteractionHand.MAIN_HAND);
-            for (int i = 0; i < 16 && anvil.workpiece() != null; i++) AnvilActions.fit(player, anvil, -1, 0);
+            int maxFits = anvil.workpiece() != null ? anvil.workpiece().process().sockets.size() + 4 : 16;
+            for (int i = 0; i < maxFits && anvil.workpiece() != null; i++) AnvilActions.fit(player, anvil, -1, 0);
             AnvilActions.collect(player, anvil);
         }
         WorkLeases.release(player, null);

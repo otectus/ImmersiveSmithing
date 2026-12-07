@@ -1597,5 +1597,6 @@
   "material.forge.hepatizon": "Hepatizon",
   "material.forge.cinderslime": "Cinderslime",
   "material.forge.soulsteel": "Soulsteel",
-  "material.forge.knightslime": "Knightslime"
+  "material.forge.knightslime": "Knightslime",
+  "message.immersive_smithing.too_many_components": "This recipe needs more separate component stacks than one workpiece can hold."
 }

@@ -40,6 +40,8 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
     private CompoundTag workpieceRaw;
     private ItemStack output = ItemStack.EMPTY;
     @Nullable
+    private CompoundTag outputRaw;
+    @Nullable
     private ResourceLocation outputVisual;
     private boolean outputFlipped;
     private long clock;
@@ -76,6 +78,10 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
         return !output.isEmpty();
     }
 
+    public boolean hasUnreadableOutput() {
+        return outputRaw != null;
+    }
+
     @Nullable
     public ResourceLocation outputVisual() { return outputVisual; }
 
@@ -83,7 +89,7 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
 
     /** Anything on the face at all: a piece (readable or not) or a finished item. */
     public boolean isOccupied() {
-        return workpiece != null || workpieceRaw != null || !output.isEmpty();
+        return workpiece != null || workpieceRaw != null || !output.isEmpty() || outputRaw != null;
     }
 
     public long clock() {
@@ -137,6 +143,7 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
     /** Keep the completed piece in its last work frame, including datapack profiles and the face turned upward. */
     public void setOutput(ItemStack stack, ResourceLocation visual, boolean flipped) {
         output = stack;
+        outputRaw = null;
         outputVisual = stack.isEmpty() ? null : visual;
         outputFlipped = !stack.isEmpty() && flipped;
         sync();
@@ -145,6 +152,7 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
     public ItemStack takeOutput() {
         ItemStack out = output;
         output = ItemStack.EMPTY;
+        outputRaw = null;
         outputVisual = null;
         outputFlipped = false;
         sync();
@@ -216,6 +224,10 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
             tag.put("Output", output.save(new CompoundTag()));
             if (outputVisual != null) tag.putString("OutputVisual", outputVisual.toString());
             tag.putBoolean("OutputFlipped", outputFlipped);
+        } else if (outputRaw != null) {
+            tag.put("Output", outputRaw.copy());
+            if (outputVisual != null) tag.putString("OutputVisual", outputVisual.toString());
+            tag.putBoolean("OutputFlipped", outputFlipped);
         }
         tag.putLong("Clock", clock);
         tag.putInt("Instance", instanceId);
@@ -240,10 +252,21 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
                 workpieceRaw = tag.getCompound("Workpiece").copy();
             }
         }
-        output = tag.contains("Output", Tag.TAG_COMPOUND) ? ItemStack.of(tag.getCompound("Output")) : ItemStack.EMPTY;
+        outputRaw = null;
+        if (tag.contains("Output", Tag.TAG_COMPOUND)) {
+            CompoundTag outTag = tag.getCompound("Output");
+            output = ItemStack.of(outTag);
+            String id = outTag.getString("id");
+            if (output.isEmpty() && !id.isEmpty() && !"minecraft:air".equals(id)) {
+                outputRaw = outTag.copy();
+            }
+        } else {
+            output = ItemStack.EMPTY;
+        }
         String visual = tag.getString("OutputVisual");
-        outputVisual = output.isEmpty() || visual.isBlank() ? null : ResourceLocation.tryParse(visual);
-        outputFlipped = !output.isEmpty() && tag.getBoolean("OutputFlipped");
+        boolean hasOutputOrRaw = !output.isEmpty() || outputRaw != null;
+        outputVisual = !hasOutputOrRaw || visual.isBlank() ? null : ResourceLocation.tryParse(visual);
+        outputFlipped = hasOutputOrRaw && tag.getBoolean("OutputFlipped");
         clock = Math.max(0, tag.getLong("Clock"));
         if (tag.contains("Instance", Tag.TAG_INT)) instanceId = tag.getInt("Instance");
     }
