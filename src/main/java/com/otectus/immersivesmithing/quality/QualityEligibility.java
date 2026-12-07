@@ -35,10 +35,14 @@ public final class QualityEligibility {
 
     private static boolean canCarryQuality(ItemStack stack, boolean forged) {
         if (stack.isEmpty() || stack.getMaxStackSize() != 1 || ImmersiveSmithingAPI.isExcluded(stack)
-                || com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(stack)) return false;
+                || com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.ownsEquipment(stack)) return false;
         if (stack.is(ModTags.NON_SMITHABLE_EQUIPMENT)) return false;
         if (forged) return EquipmentClassifier.isCandidate(stack);
-        if (!stack.is(ModTags.QUALITY_ELIGIBLE) || !stack.isDamageableItem()) return false;
+        if (!stack.is(ModTags.QUALITY_ELIGIBLE)) return false;
+        if (!stack.isDamageableItem() && !EquipmentClassifier.hasOwnAttackDamage(stack)
+                && EquipmentClassifier.armorSlot(stack) == null && !EquipmentClassifier.isShield(stack)) {
+            return false;
+        }
         return Integrations.enabled(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
     }
 

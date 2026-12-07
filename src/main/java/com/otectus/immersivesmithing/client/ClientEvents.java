@@ -29,7 +29,7 @@ public final class ClientEvents {
             event.getToolTip().add(Component.translatable("tooltip.immersive_smithing.unload_first").withStyle(ChatFormatting.GRAY));
         Optional<QualityData> data = QualityData.get(event.getItemStack());
         if (data.isEmpty()) return;
-        if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(event.getItemStack())) {
+        if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.ownsEquipment(event.getItemStack())) {
             event.getToolTip().add(Component.translatable("tooltip.immersive_smithing.external_workflow").withStyle(ChatFormatting.GRAY));
             return;
         }

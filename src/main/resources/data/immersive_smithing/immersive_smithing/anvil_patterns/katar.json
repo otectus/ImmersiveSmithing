@@ -1,0 +1,38 @@
+{
+  "targets": [
+    [
+      0.34,
+      0.62
+    ],
+    [
+      0.34,
+      0.38
+    ],
+    [
+      0.48,
+      0.56
+    ],
+    [
+      0.48,
+      0.44
+    ],
+    [
+      0.62,
+      0.5
+    ],
+    [
+      0.76,
+      0.5
+    ]
+  ],
+  "strikes": 6,
+  "target_radius": 0.075,
+  "target_lifetime": 1.8,
+  "ideal_fraction": 0.6,
+  "gap": 0.25,
+  "jitter": 0.03,
+  "time_multiplier": 1.0,
+  "categories": [
+    "immersive_smithing:katars"
+  ]
+}

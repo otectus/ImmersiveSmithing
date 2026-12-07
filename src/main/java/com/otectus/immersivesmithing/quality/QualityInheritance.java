@@ -18,14 +18,19 @@ public final class QualityInheritance {
 
     /** Writes the one graded input's quality and mark onto {@code result}; returns whether it did. */
     public static boolean inherit(ItemStack result, Container inputs) {
-        if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(result)) return false;
+        if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.ownsEquipment(result)
+                || com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(result)) return false;
         RecyclingData.inherit(result, inputs);
         if (!ServerConfig.get(ServerConfig.INHERIT_QUALITY_ON_CRAFT)) return false;
         if (result.isEmpty() || QualityData.has(result) || !EquipmentClassifier.isCandidate(result)) return false;
         ItemStack source = ItemStack.EMPTY;
         for (int i = 0; i < inputs.getContainerSize(); i++) {
             ItemStack input = inputs.getItem(i);
-            if (input.isEmpty() || !QualityData.has(input)) continue;
+            if (input.isEmpty()) continue;
+            if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.ownsEquipment(input)
+                    || com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(input)
+                    || com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.isHeatedOrUnfinishedPart(input)) return false;
+            if (!QualityData.has(input)) continue;
             if (!source.isEmpty()) return false;
             source = input;
         }

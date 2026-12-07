@@ -75,7 +75,7 @@ public final class WeaponCatalog {
             try {
                 ItemStack result = recipe.getResultItem(access);
                 if (!result.isEmpty()) sources.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(recipe);
-            } catch (RuntimeException ignored) { /* Invalid native results are not an acquisition proof. */ }
+            } catch (RuntimeException | LinkageError ignored) { /* Invalid native results are not an acquisition proof. */ }
         }
         sources.values().forEach(list -> list.sort(Comparator.comparing(r -> r.getId().toString())));
         for (Item item : registered) {
@@ -172,6 +172,12 @@ public final class WeaponCatalog {
         String namespace = BuiltInRegistries.ITEM.getKey(item).getNamespace();
         if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(namespace)) {
             return pair(CoverageDisposition.EXTERNAL_WORKFLOW, com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.reason());
+        }
+        if (com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(stack)) {
+            return pair(CoverageDisposition.EXTERNAL_WORKFLOW, com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.reason());
+        }
+        if (com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(stack)) {
+            return pair(CoverageDisposition.EXTERNAL_WORKFLOW, "modular equipment owns manufacturing, quality and recycling");
         }
         if (!Integrations.enabled(namespace)) {
             return pair(CoverageDisposition.INTEGRATION_DISABLED, "integration switched off in the server config; the mod is left as it ships");

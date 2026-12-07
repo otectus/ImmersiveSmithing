@@ -50,8 +50,13 @@ public final class DataGameTests {
         resolves(h, new ItemStack(Items.IRON_INGOT), "minecraft:iron", 9);
         resolves(h, new ItemStack(Items.IRON_NUGGET), "minecraft:iron", 1);
         resolves(h, new ItemStack(Items.IRON_BLOCK), "minecraft:iron", 81);
-        resolves(h, new ItemStack(Items.RAW_IRON), "minecraft:iron", 9);
-        resolves(h, new ItemStack(Items.RAW_IRON_BLOCK), "minecraft:iron", 81);
+        if (com.otectus.immersivesmithing.compat.mazusfurnaces.MazusFurnacesCompat.isActive()) {
+            h.assertTrue(MaterialResolver.resolve(new ItemStack(Items.RAW_IRON)).isEmpty(), "Raw iron blocked under Mazu");
+            h.assertTrue(MaterialResolver.resolve(new ItemStack(Items.RAW_IRON_BLOCK)).isEmpty(), "Raw iron block blocked under Mazu");
+        } else {
+            resolves(h, new ItemStack(Items.RAW_IRON), "minecraft:iron", 9);
+            resolves(h, new ItemStack(Items.RAW_IRON_BLOCK), "minecraft:iron", 81);
+        }
         resolves(h, new ItemStack(Items.GOLD_INGOT), "minecraft:gold", 9);
         resolves(h, new ItemStack(Items.NETHERITE_INGOT), "minecraft:netherite", 9);
         resolves(h, new ItemStack(Items.COPPER_INGOT), "minecraft:copper", 9);

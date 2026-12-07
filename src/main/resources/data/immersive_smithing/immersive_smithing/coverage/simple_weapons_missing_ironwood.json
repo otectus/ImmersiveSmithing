@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "simple_weapons"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "twilightforest"
+      }
+    }
+  ],
+  "policies": [
+    {
+      "items": [
+        "simple_weapons:ironwood_dagger",
+        "simple_weapons:ironwood_fist",
+        "simple_weapons:ironwood_scimitar",
+        "simple_weapons:ironwood_katana",
+        "simple_weapons:ironwood_spear",
+        "simple_weapons:ironwood_sickle",
+        "simple_weapons:ironwood_scythe",
+        "simple_weapons:ironwood_greatsword"
+      ],
+      "disposition": "material_unavailable",
+      "reason": "ironwood_ingot requires The Twilight Forest"
+    }
+  ]
+}

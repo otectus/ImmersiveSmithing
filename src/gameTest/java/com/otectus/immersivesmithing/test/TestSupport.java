@@ -85,6 +85,11 @@ final class TestSupport {
         TestPlayer player = new TestPlayer(h.getLevel());
         BlockPos pos = h.absolutePos(STATION);
         player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 1.5);
+        var critAttr = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
+                .get(new ResourceLocation("random_crits", "critchance"));
+        if (critAttr != null && player.getAttribute(critAttr) != null) {
+            player.getAttribute(critAttr).setBaseValue(0.0);
+        }
         return player;
     }
 

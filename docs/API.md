@@ -119,6 +119,7 @@ go back to the smith.
 | `requires_ignition` | no | Default `true`. When `false`, solid fuel heats the forge without being lit. |
 | `required_fuel_tag` | no | The heat source must be in this item tag. Lava counts as `minecraft:lava_bucket`. |
 | `tint` | no | Colour of the molten metal, `"#RRGGBB"` or an integer. |
+| `casting` | no | `false` switches casting off for the family; an object `{ "enabled": true, "ingot": "...", "nugget": "..." }` names the ingot (`9` units) and nugget (`1` unit) to cast. Overrides `casting.preferredNamespaces`. |
 | `thermal` | no | 1.3.0. Heat bands of the metal on a 0..1 scale (1 is the hottest the forge reaches), ordered `workable_min < optimal_min < optimal_max < workable_max`, the optimal band at least 0.02 wide. `cooling` and `heating` (0.1 to 10) scale the base rates. Every field is optional; the defaults are the values shown. A metal without a `thermal` block uses its process profile's `heat` block, then these defaults. Game design, not metallurgy: a fantasy metal may have any ordered bands. |
 | `upgrade_policy` | no | Generic upgrade pricing: `shape` (default) uses the base's whole shape in this metal without consuming the base (vanilla netherite); `addition` consumes the exact base plus added metal. Epic Knights' recipe-level policy takes precedence: structural upgrades consume their bases, native plating retains its template, and only genuine netherite replacement follows this material policy. |
 
@@ -171,7 +172,7 @@ every item of a mod has one stated route.
 |---|---|
 | `mod`, `tested_version` | Optional. The catalog shows the version the decisions were checked against. |
 | `items` | Item ids or `#tags`. An item entry wins over a tag entry; otherwise the first match in file-id order. |
-| `disposition` | `native_nonmetal_recipe`, `native_transformation`, `native_assembly`, `protected_loot`, `non_equipment` or `disabled_by_upstream` (the catalog derives `forge_default`, `forge_auto`, `material_unavailable`, `integration_disabled` and `missing_support` itself). [epic-integrations.md](compatibility/epic-integrations.md) defines each. |
+| `disposition` | `native_nonmetal_recipe`, `native_transformation`, `native_assembly`, `protected_loot`, `non_equipment` or `disabled_by_upstream` (the catalog derives `forge_default`, `forge_auto`, `material_unavailable`, `integration_disabled` and `missing_support` itself). [COMPATIBILITY.md](COMPATIBILITY.md) defines each. |
 | `reason` | Shown in the catalog. |
 | `state_of` | The item is another state of that piece (a visor swapped open or closed). It gets the same recycling value. |
 
@@ -453,7 +454,7 @@ it.
   cover keeps its native recipe and shows as `missing_support` in the catalog. Everything else (wooden and diamond
   pieces, gilding and other transformations, visor states, firearms, relics) has a coverage decision. Epic Fight's
   uchigatana gets a forge recipe and the bokken a crafting recipe, because Epic Fight ships neither. Costs, versions and
-  upstream issues: [compatibility/epic-integrations.md](compatibility/epic-integrations.md).
+  upstream issues: [COMPATIBILITY.md](COMPATIBILITY.md).
 - **Simply Swords** is found by automatic detection: metal weapons are forged on their weapon-type patterns; runic
   upgrades, rerolls and unique weapons keep their native recipes or stay loot.
 - **Quality.** Quality lives in the item's attribute modifiers, so it applies exactly once:
@@ -468,10 +469,7 @@ it.
   integral metal components melt for their verified active-recipe content; fractional/ambiguous components do not. Simply Swords' uniques and the Seven Kingdoms' relics are tagged `non_recyclable`.
   To let a pack melt them, replace that tag in a datapack (`"replace": true`) with only the entries the pack still
   wants, and give each piece a [recycling override](#recycling-overrides) with its metal content.
-- **Inventory.** [`compatibility/INVENTORY.md`](compatibility/INVENTORY.md) and the fixtures under
-  `compatibility/inventory/<profile>/` list every registered item of the tested versions: its route, forge recipe,
-  cost, pattern and components, quality and recycling. The coverage GameTests compare the live game with them, and
-  `/immersivesmithing catalog <modid>` writes the same audit for the running game.
+- **Inventory.** The fixtures under `compatibility/inventory/<profile>/` record every registered item of the tested versions: its route, forge recipe, cost, pattern and components, quality and recycling. The coverage GameTests compare the live game with them, and `/immersivesmithing catalog <modid>` writes the same audit for the running game.
 
 When `replaceMetalEquipmentRecipes` is on and `allowVanillaCraftingAlongsideSmithing` is off, crafting recipes
 with validated exact replacement source IDs are removed at reload, including supported smithing-table upgrades
@@ -509,7 +507,7 @@ and the Faulty restriction are unchanged. The piece on the rest belongs to the w
 
 Jade shows the server's per-player refinement quote, including cost modifiers. Quotes refresh while looking at the
 station and are matched to the dimension, station and piece; a pending or stale quote never falls back to the unmodified
-price. The current wire format is network protocol 7 on both sides.
+price. The current wire format is network protocol 9 on both sides.
 
 ## Item data
 
@@ -731,6 +729,7 @@ InterModComms.sendTo("immersive_smithing", ImmersiveSmithingAPI.IMC_CLASSIFIER,
 Operators (permission level 2):
 
 - `/immersivesmithing reload` - full datapack reload.
+- `/immersivesmithing config` - active server config mode (`WORLD` or `SHARED`) and file path.
 - `/immersivesmithing material <item>` - family, units and the rule that matched, or the recycling value.
 - `/immersivesmithing recipe <item>` - smithing recipes for the item and the conventional recipes they disabled.
 - `/immersivesmithing quality` - quality and multipliers of the held item.

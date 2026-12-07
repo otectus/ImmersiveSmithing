@@ -14,7 +14,8 @@ public record EscrowInputs(List<ItemStack> bases) {
             int need = role.count();
             for (int i = 0; i < escrow.size() && need > 0; i++) {
                 ItemStack stack = escrow.get(i);
-                if (left[i] <= 0 || !role.ingredient().test(stack)) continue;
+                if (left[i] <= 0 || com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.isHeatedOrUnfinishedPart(stack)
+                        || !role.ingredient().test(stack)) continue;
                 int amount = Math.min(left[i], need);
                 if (role.consumesEquipment()) {
                     if (com.otectus.immersivesmithing.compat.epicknights.LoadedEquipment.hasPayload(stack)) return Optional.empty();

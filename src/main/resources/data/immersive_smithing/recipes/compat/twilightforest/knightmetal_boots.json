@@ -1,0 +1,19 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:knightmetal",
+  "metal_units": 36,
+  "result": {
+    "item": "twilightforest:knightmetal_boots"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:boots",
+  "replaces": [
+    "twilightforest:equipment/knightmetal_boots"
+  ]
+}

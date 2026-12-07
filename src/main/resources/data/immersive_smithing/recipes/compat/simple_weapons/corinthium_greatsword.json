@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "simple_weapons"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "simplecorinthium"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "simplecorinthium:corinthium",
+  "metal_units": 36,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "minecraft:stick"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "simple_weapons:corinthium_greatsword"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:greatsword",
+  "replaces": [
+    "simple_weapons:corinthium_greatsword_recipe"
+  ]
+}

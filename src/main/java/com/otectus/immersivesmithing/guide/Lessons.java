@@ -59,6 +59,8 @@ public enum Lessons {
     ATLAS_ARMOR_PLATE(Component.WORKPIECE, Topic.SHAPING, "atlas/armor_plate", "armor_plate"),
     ATLAS_SHIELD_HARDWARE(Component.WORKPIECE, Topic.SHAPING, "atlas/shield_hardware", "shield_hardware"),
     ATLAS_RANGED_HARDWARE(Component.WORKPIECE, Topic.SHAPING, "atlas/ranged_hardware", "ranged_hardware"),
+    ATLAS_KATAR_BLADE(Component.WORKPIECE, Topic.SHAPING, "atlas/katar_blade", "katar_blade"),
+    ATLAS_BEAKED_HEAD(Component.WORKPIECE, Topic.SHAPING, "atlas/beaked_head", "beaked_head"),
     ATLAS_GENERIC(Component.WORKPIECE, Topic.SHAPING, "atlas/generic", "generic");
 
     /** The item a lesson is listed under in the tutorial index (all tiers of a tool family list it). */

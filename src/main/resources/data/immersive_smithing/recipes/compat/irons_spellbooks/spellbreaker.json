@@ -1,0 +1,33 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "irons_spellbooks"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "forge:mithril",
+  "metal_units": 18,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "forge:gems/diamond"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "irons_spellbooks:weapon_parts"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "irons_spellbooks:spellbreaker"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:sword",
+  "replaces": [
+    "irons_spellbooks:spellbreaker"
+  ]
+}

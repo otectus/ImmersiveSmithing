@@ -159,6 +159,7 @@ public final class SmithingData {
 
         // 2. Explicit recipes (datapack), validated against the families that actually exist.
         List<Recipe<?>> all = sourceRecipes(manager);
+        com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.rebuildOwnedResults(all, access);
         materials = materials.withVerifiedSources(new com.otectus.immersivesmithing.compat.epicknights.ComponentGraph(all, access, materials).integralSources());
         report.decisions().sources(all);
         List<SmithingRecipe> active = new ArrayList<>();
@@ -207,6 +208,12 @@ public final class SmithingData {
             if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(r.result())) {
                 reason = com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.reason();
                 selector = "external workflow owner";
+            } else if (com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(r.result())) {
+                reason = com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.reason();
+                selector = "integrations.overgeared = true";
+            } else if (com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(r.result())) {
+                reason = "modular equipment owns manufacturing, quality and recycling";
+                selector = "modular compat";
             } else if (selectors.smithingBlacklisted(r.getId()) != null
                     || (r.policyTemplate() != null && selectors.smithingBlacklisted(r.policyTemplate()) != null)) {
                 reason = "switched off by config";
@@ -303,7 +310,7 @@ public final class SmithingData {
                 ItemStack result;
                 try {
                     result = r.getResultItem(access);
-                } catch (RuntimeException e) {
+                } catch (RuntimeException | LinkageError e) {
                     continue;
                 }
                 if (result.isEmpty()) continue;
@@ -414,6 +421,8 @@ public final class SmithingData {
         for (AutoRecipeDetector.Analysis a : analyses.values()) {
             if (a.status() != AutoRecipeDetector.Status.OK || a.result().getCount() != 1) continue;
             if (!EquipmentClassifier.isCandidate(a.result())) continue;
+            if (com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(a.result())
+                    || com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(a.result())) continue;
             recycling.putIfAbsent(a.result().getItem(), new RecyclingValue(a.family(), a.units(), "crafting recipe " + a.recipeId()));
         }
         for (SmithingRecipe r : auto) {
@@ -492,7 +501,7 @@ public final class SmithingData {
     private static ItemStack resultOf(Recipe<?> r, RegistryAccess access) {
         try {
             return r.getResultItem(access);
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError e) {
             return ItemStack.EMPTY;
         }
     }
@@ -521,7 +530,7 @@ public final class SmithingData {
             ItemStack result;
             try {
                 result = t.getResultItem(access);
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {
                 continue;
             }
             if (result.isEmpty() || result.getCount() != 1 || !EquipmentClassifier.isCandidate(result)) continue;

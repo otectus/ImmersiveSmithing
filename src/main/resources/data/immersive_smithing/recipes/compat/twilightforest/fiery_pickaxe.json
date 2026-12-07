@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:fiery",
+  "metal_units": 27,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "forge:rods/blaze"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "twilightforest:fiery_pickaxe"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:pickaxe",
+  "replaces": [
+    "twilightforest:equipment/fiery_pickaxe",
+    "twilightforest:equipment/fiery_iron_pickaxe"
+  ]
+}

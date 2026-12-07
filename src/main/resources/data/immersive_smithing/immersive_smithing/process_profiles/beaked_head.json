@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "workpiece_profile": "immersive_smithing:beaked_head",
+  "patterns": [
+    "immersive_smithing:crowbill"
+  ],
+  "operations": [
+    {
+      "id": "punch_eye",
+      "region": "eye",
+      "kind": "punch",
+      "work": 3,
+      "weight": 1,
+      "face": "front",
+      "area": [
+        0.35,
+        0.55,
+        -0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "shape_poll",
+      "region": "back_arm",
+      "kind": "shape",
+      "work": 2,
+      "weight": 1,
+      "face": "front",
+      "area": [
+        0.0,
+        0.35,
+        -0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "draw_beak",
+      "region": "point",
+      "kind": "draw",
+      "work": 4,
+      "weight": 2,
+      "face": "front",
+      "area": [
+        0.55,
+        1.0,
+        -0.5,
+        0.5
+      ]
+    },
+    {
+      "id": "curve_beak",
+      "region": "curve",
+      "kind": "curve",
+      "work": 3,
+      "weight": 2,
+      "face": "back",
+      "area": [
+        0.55,
+        1.0,
+        -0.5,
+        0.5
+      ],
+      "after": [
+        "draw_beak"
+      ]
+    }
+  ],
+  "quench": {
+    "duration_ticks": 55,
+    "immersion_min": 0.65
+  },
+  "assembly": [
+    {
+      "auxiliary_index": 0,
+      "socket": "haft"
+    },
+    {
+      "auxiliary_index": 1,
+      "socket": "strap"
+    }
+  ]
+}

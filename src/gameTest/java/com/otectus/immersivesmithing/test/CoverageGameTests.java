@@ -48,7 +48,7 @@ import java.util.stream.Collectors;
 @PrefixGameTestTemplate(false)
 public final class CoverageGameTests {
     /** Mods with a checked-in inventory. */
-    static final List<String> MODS = List.of("epicfight", "simplyswords", "magistuarmory", "magistuarmoryaddon", "slavicarmory",
+    static final List<String> MODS = List.of("epicfight", "simplyswords", "simple_weapons", "magistuarmory", "magistuarmoryaddon", "slavicarmory",
             "antiquelegacy", "epic_knights_ice_and_fire", "epic_knights_ores_and_alloys", "darkagesarmory", "epicknights_open_helms",
             "artillery_addon", "medieval_boomsticks", "ekotsk", "thirtyyearswar", "fletchery",
             "bronzeaddition_epicknights", "epic_knights__japanese_armory", "overgeared_epic_knights", "knightsofterrafirma");
@@ -97,10 +97,13 @@ public final class CoverageGameTests {
             try (var profiles = Files.list(root)) {
                 for (Path profile : profiles.filter(Files::isDirectory).sorted().toList()) {
                     Path any = profile.resolve(mods.get(0) + ".json");
-                    if (Files.exists(any) && loaded.equals(JsonParser.parseString(Files.readString(any)).getAsJsonObject().get("loaded_mods"))
-                            && liveProfile.get("loaded_versions").equals(JsonParser.parseString(Files.readString(any)).getAsJsonObject().get("loaded_versions"))) {
-                        dir = profile;
-                        break;
+                    if (Files.exists(any)) {
+                        JsonObject fixtureObj = JsonParser.parseString(Files.readString(any)).getAsJsonObject();
+                        if (loaded.equals(fixtureObj.get("loaded_mods"))
+                                && sameVersions(liveProfile.get("loaded_versions"), fixtureObj.get("loaded_versions"))) {
+                            dir = profile;
+                            break;
+                        }
                     }
                 }
             }
@@ -145,6 +148,21 @@ public final class CoverageGameTests {
         }
         h.assertTrue(missing.isEmpty(), missing.size() + " items lack a route: " + String.join(", ", missing.subList(0, Math.min(8, missing.size()))));
         h.succeed();
+    }
+
+    private static boolean sameVersions(JsonElement a, JsonElement b) {
+        if (a == null || b == null || !a.isJsonObject() || !b.isJsonObject()) return false;
+        JsonObject oa = a.getAsJsonObject();
+        JsonObject ob = b.getAsJsonObject();
+        Set<String> keys = new HashSet<>(oa.keySet());
+        keys.addAll(ob.keySet());
+        keys.remove(ImmersiveSmithing.MOD_ID);
+        for (String key : keys) {
+            JsonElement va = oa.get(key);
+            JsonElement vb = ob.get(key);
+            if (va == null ? vb != null : !va.equals(vb)) return false;
+        }
+        return true;
     }
 
     static List<String> compare(JsonObject expected, JsonObject live) {
@@ -266,7 +284,7 @@ public final class CoverageGameTests {
         for (ResourceLocation id : lootData.getKeys(LootDataType.TABLE)) {
             try {
                 text.append(serializer.toJson(lootData.getLootTable(id))).append('\n');
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException | LinkageError ignored) {
                 // a table that cannot be written names nothing we need
             }
         }

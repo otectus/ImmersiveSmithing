@@ -67,7 +67,8 @@ public final class AuxInventory {
             for (int slot = 0; slot < size && need > 0; slot++) {
                 if (remaining[slot] <= 0) continue;
                 ItemStack stack = inv.getItem(slot);
-                if (com.otectus.immersivesmithing.compat.epicknights.LoadedEquipment.hasPayload(stack)) continue;
+                if (com.otectus.immersivesmithing.compat.epicknights.LoadedEquipment.hasPayload(stack)
+                        || com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.isHeatedOrUnfinishedPart(stack)) continue;
                 if (!aux.ingredient().test(stack)) continue;
                 int t = Math.min(remaining[slot], need);
                 remaining[slot] -= t;

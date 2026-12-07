@@ -1,0 +1,37 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "spartancataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "spartanweaponry:type_disabled",
+      "disabled": [
+        "halberd"
+      ]
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "cataclysm:witherite",
+  "metal_units": 36,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartanweaponry:pole"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "spartancataclysm:witherite_halberd"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:halberd",
+  "replaces": [
+    "spartancataclysm:witherite_halberd"
+  ]
+}

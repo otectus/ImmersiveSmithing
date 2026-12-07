@@ -212,7 +212,7 @@ public final class RecipePipelineGameTests {
         MakersMark.stamp(graded, player);
         ItemStack worn = new ItemStack(Items.IRON_SWORD);
         worn.setDamageValue(150);
-        menu.getSlot(1).set(graded);
+        menu.getSlot(1).set(graded.copy());
         menu.getSlot(2).set(worn);
         ItemStack preview = menu.getSlot(0).getItem();
         h.assertTrue(preview.is(Items.IRON_SWORD), "Two worn swords repair into one");

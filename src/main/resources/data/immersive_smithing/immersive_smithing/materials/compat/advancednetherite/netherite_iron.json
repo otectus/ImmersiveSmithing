@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "advancednetherite"
+    }
+  ],
+  "family": "advancednetherite:netherite_iron",
+  "display_name": "material.advancednetherite.netherite_iron",
+  "sources": [
+    {
+      "item": "advancednetherite:netherite_iron_ingot",
+      "units": 9
+    },
+    {
+      "item": "advancednetherite:netherite_iron_block",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.75,
+  "requires_ignition": false,
+  "tint": "#525252",
+  "required_fuel_tag": "immersive_smithing:netherite_fuels",
+  "upgrade_policy": "shape",
+  "casting": {
+    "ingot": "advancednetherite:netherite_iron_ingot"
+  }
+}

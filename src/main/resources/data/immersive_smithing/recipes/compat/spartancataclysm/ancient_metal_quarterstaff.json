@@ -1,0 +1,44 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "spartancataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "spartanweaponry:type_disabled",
+      "disabled": [
+        "quarterstaff"
+      ]
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "spartancataclysm:ancient_metal_ingots"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "cataclysm:ancient_metal",
+  "metal_units": 18,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartanweaponry:pole"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "spartancataclysm:ancient_metal_quarterstaff"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:quarterstaff",
+  "replaces": [
+    "spartancataclysm:ancient_metal_quarterstaff"
+  ]
+}

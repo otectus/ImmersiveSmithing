@@ -1,0 +1,58 @@
+# Guide, JEI, Ponder, and Jade
+
+Immersive Smithing integrates tightly with **Patchouli** (required), **JEI** (optional), **Ponder** (optional, client), and **Jade** (optional) so you can inspect live server recipes, heat bands, controls, and visual demonstrations right in game.
+
+## The Smithing Guide (Patchouli)
+
+The first time you obtain any **Smithing Tongs** or **Smithing Hammer**, you unlock *The Trade* advancement and receive a **Smithing Guide** automatically (controlled by `guide.grantGuideBookAutomatically`). You can also craft extra guides from a **Book** + **Coal or Charcoal**, or buy one from a Toolsmith or Armorer for 1 Emerald.
+
+### Live server-synced pages
+
+Instead of static text that goes stale in modpacks, the Smithing Guide renders live cards synced from the server (`KnowledgePacket` + client recipe manager), labeled **This server** (or **Example** before joining a world):
+
+- **Recipes:** Live recipe cards showing exact metal unit costs, components, process profiles, and which crafting recipes were replaced.
+- **Material families & heat bands:** Dynamic material cards listing valid ingots/nuggets/blocks, required fuel tags (such as lava-only metals), and exact workable/ideal heat bands.
+- **Process Atlas:** Interactive cards and browser covering all 13 built-in process profiles (plus any custom datapack profiles), listing every anvil operation, face, order, socket, and quench duration.
+- **Quality & Refinement:** Live quality multiplier bounds, Faulty penalties, and Grindstone XP formulas matching the server's config.
+- **Live Server Settings & Controls:** Shows the server's active forge, trough, tool, automation, signing, casting, and integration rules, alongside your own current remapped key bindings.
+
+### Contextual Help (`H`)
+
+Press **`H`** (the *Smithing help* key) almost anywhere around a workshop:
+
+- **At a station (Cinematic or World view):** Opens the Smithing Guide directly to the page explaining the station or part you are aiming at — or, if a refusal/warning notice recently appeared on screen (such as "Too cold" or "Wrong fuel"), opens the exact troubleshooting page for that message.
+- **In the Pattern Book or Maker's Mark screen:** Click the **`?`** button in the top-right corner to jump straight to that screen's guide entry.
+
+If you were holding a workpiece in the trough or holding an edge against the grindstone when pressing Help, the held action stops safely and the camera smoothly exits back to your eyes before opening the book.
+
+## Ponder Demonstrations (Create / Ponder)
+
+When **Ponder** (`1.0.91`, bundled with Create `6.0.8` for Forge 1.20.1) is installed on the client:
+
+- **Watch buttons:** Every major topic in the Smithing Guide (and the Pattern Book's top-right `▶` button) includes a **Watch** button that opens an animated Ponder scene built on real station benches and returns to your exact guide page when closed.
+- **Hold `H` to Watch:** Holding the help key (`H`) for `0.6` seconds (`12` ticks) at a station launches its Ponder lesson instead of the book page.
+- **39 Lessons total:** `26` catalog lessons grouped across `6` topics (*First Workshop*, *Forge*, *Shaping*, *Quenching & Fitting*, *Refinement*, *Recovery*) plus `13` **Process Atlas** lessons demonstrating every built-in shape family.
+- **Client-only & zero-packet:** Demonstrations run strictly on the client, send zero packets to the server, and never interfere with real stations even at matching coordinates.
+
+## JEI Integration
+
+With **Just Enough Items (JEI)** installed:
+
+- **Dedicated `Smithing` category:** Inspect any smithing recipe (both bundled and automatically detected ones). Each entry displays:
+  - Input metal items/tags and exact unit cost,
+  - Auxiliary components (`count` and whether a base equipment stack is consumed),
+  - The station flow (**Smith's Forge -> Smith's Anvil -> Smith's Trough**),
+  - The Anvil Pattern name (and `(detected)` tag for auto-generated recipes),
+  - Forge Score and Anvil Score reminders.
+- **Clean recipe book:** Vanilla and modded crafting/smithing-table recipes disabled by Immersive Smithing are hidden from JEI automatically so you are never misled by inactive recipes.
+- **Work-view lookups:** While hovering an item on the hotbar, the tool bar, the pinned forge drawing, the finished anvil output, or the grindstone rest inside a focused Work View, JEI's **Show Recipe (`R`)** and **Show Uses (`U`)** keys open JEI directly over the Work View and return you to the station when you press `Esc`. *(Note: When a workpiece on the Smith's Anvil can still be flipped, `R` prioritizes flipping the piece.)*
+- **Station & compatibility info pages:** Station blocks, tongs, hammers, Open Helms visors, and Epic Knights of the Seven Kingdoms unique relics all include dedicated JEI info pages explaining casting, refinement, or native acquisition rules.
+
+## Jade Overlays
+
+With **Jade** installed on both sides, looking at any smithing station displays live server-verified information:
+
+- **Smith's Forge:** Active metal family, molten/reserved/deposit units vs capacity, pinned plan, current billet or reheat-rest item and heat band, castable ingot/nugget amounts, burning/lava status, and solid fuel count.
+- **Smith's Anvil:** Current workpiece target, stage, shaping progress `%`, coolest zone heat band, remaining fitting sockets, finished output item waiting for collection, and lock warning if another smith is using it.
+- **Smith's Trough:** Quenches remaining (`mB / capacity`) and live quench percentage while a piece is submerged.
+- **Smith's Grindstone:** Resting piece, selected aspect (**durability** vs **efficacy**), current score, and your exact per-player XP level cost for the next pass (reflecting any `ISmithingCostModifier` discounts).

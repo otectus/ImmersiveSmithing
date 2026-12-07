@@ -99,8 +99,8 @@ def main():
     atlas = [l for l in all_lessons if l['profile']]
     if len(catalog) != 26:
         problems.append(f'{len(catalog)} catalog lessons, the handoff requires 26')
-    if len(atlas) != 13:
-        problems.append(f'{len(atlas)} atlas lessons, the handoff requires 13')
+    if len(atlas) != 15:
+        problems.append(f'{len(atlas)} atlas lessons, the 1.3.3 contract requires 15')
 
     kit = (JAVA / 'client/compat/ponder/SceneKit.java').read_text()
     structures = dict(re.findall(r'^\s+([A-Z_]+)\("([a-z_]+)", \d+,', kit, re.M))
@@ -129,10 +129,10 @@ def main():
     for name in pattern_files:
         if name not in owner:
             problems.append(f'anvil pattern {name} belongs to no bundled profile')
-    if len(pattern_files) != 44:
-        problems.append(f'{len(pattern_files)} bundled anvil patterns, the baseline is 44')
-    if len(profiles) != 13:
-        problems.append(f'{len(profiles)} bundled profiles, the baseline is 13')
+    if len(pattern_files) != 46:
+        problems.append(f'{len(pattern_files)} bundled anvil patterns, the baseline is 46')
+    if len(profiles) != 15:
+        problems.append(f'{len(profiles)} bundled profiles, the baseline is 15')
     atlas_by_profile = {}
     for lesson in atlas:
         if lesson['profile'] not in profiles:

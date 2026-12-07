@@ -194,7 +194,8 @@ PROCESS_NAMES = {
     'straight_blade': 'Straight blade', 'short_blade': 'Short blade', 'curved_blade': 'Curved blade',
     'curved_thrown': 'Curved thrown weapon', 'polearm_head': 'Polearm head', 'chopping_head': 'Chopping head',
     'pick_head': 'Pick head', 'hammer_head': 'Hammer head', 'digging_plate': 'Digging plate', 'armor_plate': 'Armour plate',
-    'shield_hardware': 'Shield hardware', 'ranged_hardware': 'Ranged hardware', 'generic': 'General piece',
+    'shield_hardware': 'Shield hardware', 'ranged_hardware': 'Ranged hardware', 'katar_blade': 'Katar blade',
+    'beaked_head': 'Beaked head', 'generic': 'General piece',
 }
 
 LESSON_TITLES = {

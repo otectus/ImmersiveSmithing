@@ -1,0 +1,35 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "silentgear"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/tyrian_steel"
+      }
+    }
+  ],
+  "family": "forge:tyrian_steel",
+  "display_name": "material.forge.tyrian_steel",
+  "sources": [
+    {
+      "tag": "forge:ingots/tyrian_steel",
+      "units": 9
+    },
+    {
+      "tag": "forge:nuggets/tyrian_steel",
+      "units": 1
+    },
+    {
+      "tag": "forge:storage_blocks/tyrian_steel",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.75,
+  "requires_ignition": false,
+  "tint": "#9435A8",
+  "required_fuel_tag": "immersive_smithing:netherite_fuels"
+}

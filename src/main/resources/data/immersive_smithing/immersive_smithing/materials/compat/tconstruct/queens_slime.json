@@ -1,0 +1,35 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tconstruct"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/queens_slime"
+      }
+    }
+  ],
+  "family": "forge:queens_slime",
+  "display_name": "material.forge.queens_slime",
+  "sources": [
+    {
+      "tag": "forge:ingots/queens_slime",
+      "units": 9
+    },
+    {
+      "tag": "forge:nuggets/queens_slime",
+      "units": 1
+    },
+    {
+      "tag": "forge:storage_blocks/queens_slime",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.5,
+  "requires_ignition": false,
+  "tint": "#8EC74C",
+  "required_fuel_tag": "immersive_smithing:netherite_fuels"
+}

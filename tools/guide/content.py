@@ -569,6 +569,10 @@ ATLAS = [
      'the back face. The backing and strap are fitted after the quench.'),
     ('ranged_hardware', 'minecraft:crossbow', 'Longbow and heavy crossbow hardware: both limbs drawn and the riser formed, then the '
      'limbs tempered together on the back face. String, grip and stock are fitted after the quench.'),
+    ('katar_blade', 'immersive_smithing:hot_workpiece', 'Katars and punch daggers: the transverse tang formed, the wide thrusting '
+     'blade drawn, the point set, and both edges dressed on the back face. Grip and guard bars fit after the quench.'),
+    ('beaked_head', 'immersive_smithing:hot_workpiece', 'Crowbills and war-picks: the socket eye punched, the hammer poll shaped, '
+     'the beak drawn to a point, and the piercing curve set on the back face.'),
     ('generic', 'immersive_smithing:hot_workpiece', 'The fallback for anything without its own process: the body roughed out, the '
      'end formed, and the surface dressed on the back face. Its parts are honest about the piece; they never pretend to be a '
      'blade.'),

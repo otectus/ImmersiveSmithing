@@ -20,6 +20,346 @@
     {
       "id": "#immersive_smithing:compat/epic_knights_releases/quality_eligible",
       "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_dagger",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_fist",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_scimitar",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_katana",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_spear",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_sickle",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_scythe",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_greatsword",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_dagger",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_fist",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_scimitar",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_katana",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_spear",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_sickle",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_scythe",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:warden_greatsword",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_dagger",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_fist",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_scimitar",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_katana",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_spear",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_sickle",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_scythe",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:steeleaf_greatsword",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ancient_spear",
+      "required": false
+    },
+    {
+      "id": "cataclysm:astrape",
+      "required": false
+    },
+    {
+      "id": "cataclysm:bulwark_of_the_flame",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ceraunus",
+      "required": false
+    },
+    {
+      "id": "cataclysm:coral_bardiche",
+      "required": false
+    },
+    {
+      "id": "cataclysm:coral_spear",
+      "required": false
+    },
+    {
+      "id": "cataclysm:gauntlet_of_bulwark",
+      "required": false
+    },
+    {
+      "id": "cataclysm:gauntlet_of_guard",
+      "required": false
+    },
+    {
+      "id": "cataclysm:gauntlet_of_maelstrom",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ignitium_elytra_chestplate",
+      "required": false
+    },
+    {
+      "id": "cataclysm:infernal_forge",
+      "required": false
+    },
+    {
+      "id": "cataclysm:khopesh",
+      "required": false
+    },
+    {
+      "id": "cataclysm:meat_shredder",
+      "required": false
+    },
+    {
+      "id": "cataclysm:monstrous_helm",
+      "required": false
+    },
+    {
+      "id": "cataclysm:soul_render",
+      "required": false
+    },
+    {
+      "id": "cataclysm:the_annihilator",
+      "required": false
+    },
+    {
+      "id": "cataclysm:the_immolator",
+      "required": false
+    },
+    {
+      "id": "cataclysm:the_incinerator",
+      "required": false
+    },
+    {
+      "id": "cataclysm:tidal_claws",
+      "required": false
+    },
+    {
+      "id": "cataclysm:void_forge",
+      "required": false
+    },
+    {
+      "id": "cataclysm:wrath_of_the_desert",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:amethyst_rapier",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:magehunter",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:keeper_flamberge",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:legionnaire_flamberge",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:decrepit_scythe",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:hellrazor",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:dreadsword",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:spellbreaker",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:boreal_blade",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:misery",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:truthseeker",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:pyrium_staff",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:graybeard_staff",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:ice_staff",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:blood_staff",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:paladin_chestplate",
+      "required": false
+    },
+    {
+      "id": "irons_spellbooks:infernal_sorcerer_chestplate",
+      "required": false
+    },
+    {
+      "id": "iceandfire:tide_trident",
+      "required": false
+    },
+    {
+      "id": "iceandfire:hippogryph_sword",
+      "required": false
+    },
+    {
+      "id": "iceandfire:amphithere_macuahuitl",
+      "required": false
+    },
+    {
+      "id": "iceandfire:stymphalian_bird_dagger",
+      "required": false
+    },
+    {
+      "id": "iceandfire:troll_weapon_axe",
+      "required": false
+    },
+    {
+      "id": "iceandfire:troll_weapon_column",
+      "required": false
+    },
+    {
+      "id": "iceandfire:troll_weapon_column_forest",
+      "required": false
+    },
+    {
+      "id": "iceandfire:troll_weapon_column_frost",
+      "required": false
+    },
+    {
+      "id": "iceandfire:troll_weapon_hammer",
+      "required": false
+    },
+    {
+      "id": "iceandfire:troll_weapon_trunk",
+      "required": false
+    },
+    {
+      "id": "iceandfire:troll_weapon_trunk_frost",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_sword",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_sword_fire",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_sword_ice",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_sword_lightning",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_pickaxe",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_axe",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_shovel",
+      "required": false
+    },
+    {
+      "id": "iceandfire:dragonbone_hoe",
+      "required": false
+    },
+    {
+      "id": "iceandfire:myrmex_desert_sword",
+      "required": false
+    },
+    {
+      "id": "iceandfire:myrmex_desert_sword_venom",
+      "required": false
+    },
+    {
+      "id": "iceandfire:myrmex_jungle_sword",
+      "required": false
+    },
+    {
+      "id": "iceandfire:myrmex_jungle_sword_venom",
+      "required": false
     }
   ]
 }

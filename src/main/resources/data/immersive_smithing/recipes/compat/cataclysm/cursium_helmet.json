@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "cataclysm"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "cataclysm:cursium",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_helmet"
+      },
+      "count": 1,
+      "consume_equipment": true
+    },
+    {
+      "ingredient": {
+        "item": "cataclysm:cursium_upgrade_smithing_template"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "cataclysm:cursium_helmet"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:helmet",
+  "replaces": [
+    "cataclysm:smithing/cursium_helmet"
+  ]
+}

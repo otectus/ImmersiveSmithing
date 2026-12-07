@@ -116,7 +116,10 @@ public final class AutoRecipeDetector {
         }
 
         public boolean skipsItem(Item item) {
-            return skippedNamespaces.contains(BuiltInRegistries.ITEM.getKey(item).getNamespace());
+            if (skippedNamespaces.contains(BuiltInRegistries.ITEM.getKey(item).getNamespace())) return true;
+            ItemStack probe = new ItemStack(item);
+            return com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(probe)
+                    || com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(probe);
         }
 
         /** Forged only from bundled recipes: automatic detection stays silent about it. */
@@ -128,6 +131,9 @@ public final class AutoRecipeDetector {
         public String skipReason(Item item) {
             String namespace = BuiltInRegistries.ITEM.getKey(item).getNamespace();
             if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(namespace)) return com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.reason();
+            ItemStack probe = new ItemStack(item);
+            if (com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(probe)) return com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.reason();
+            if (com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(probe)) return "modular equipment owns manufacturing, quality and recycling";
             return Integrations.disabledNamespaces().contains(namespace) ? "integration " + namespace + " is disabled in the config"
                     : "mod blacklisted by config";
         }
@@ -141,6 +147,10 @@ public final class AutoRecipeDetector {
         /** The configuration selector behind {@link #skipsItem}: the integration switch, or the mod blacklist entry. */
         public String itemSelector(Item item) {
             String namespace = BuiltInRegistries.ITEM.getKey(item).getNamespace();
+            if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(namespace)) return "external workflow owner";
+            ItemStack probe = new ItemStack(item);
+            if (com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(probe)) return "integrations.overgeared = true";
+            if (com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(probe)) return "modular compat";
             return Integrations.disabledNamespaces().contains(namespace) ? Integrations.configKey(namespace) : "recipes.modBlacklist = " + namespace;
         }
     }
@@ -171,7 +181,7 @@ public final class AutoRecipeDetector {
                     continue;
                 }
                 out.put(recipe.getId(), analyze(recipe.getId(), recipe.getIngredients(), result, materials).withKind(kind));
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {
                 ImmersiveSmithing.LOGGER.debug("Could not analyse recipe {}: {}", recipe.getId(), e.toString());
             }
         }
@@ -440,7 +450,7 @@ public final class AutoRecipeDetector {
                     if (r.isSpecial() || !SourceRecipes.kind(r).isCrafting()) continue;
                     ItemStack result = r.getResultItem(access);
                     if (!result.isEmpty()) craftingByResult.computeIfAbsent(result.getItem(), k -> new ArrayList<>()).add(r);
-                } catch (RuntimeException ignored) {
+                } catch (RuntimeException | LinkageError ignored) {
                     // a broken third-party recipe cannot be a base
                 }
             }
@@ -471,7 +481,7 @@ public final class AutoRecipeDetector {
                 if (!result.isEmpty() && EquipmentClassifier.isCandidate(result)) {
                     report.retained(t.getId(), result.getItem(), "custom smithing recipe " + SourceRecipes.describe(t) + " is never converted");
                 }
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException | LinkageError ignored) {
                 // a broken third-party recipe is not reported
             }
         }
@@ -482,7 +492,7 @@ public final class AutoRecipeDetector {
             ItemStack result;
             try {
                 result = upgrade.getResultItem(context.access);
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | LinkageError e) {
                 continue;
             }
             if (result.isEmpty() || result.getCount() != 1) continue;

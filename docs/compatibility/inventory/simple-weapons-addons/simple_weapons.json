@@ -1,0 +1,4295 @@
+{
+  "mod": "simple_weapons",
+  "version": "1.4.4",
+  "integration": "simple_weapons",
+  "loaded_mods": [
+    "blueprint",
+    "deeperdarker",
+    "enlightened_end",
+    "flywheel",
+    "galena_hats",
+    "geckolib",
+    "jei",
+    "mixinextras",
+    "multikulti_datagen_fixes",
+    "oreganized",
+    "patchouli",
+    "playeranimator",
+    "ponder",
+    "random_crits",
+    "simple_weapons",
+    "simplecorinthium",
+    "twilightforest"
+  ],
+  "loaded_versions": {
+    "blueprint": "7.1.5",
+    "deeperdarker": "1.3.3",
+    "enlightened_end": "5.0.14",
+    "flywheel": "1.0.5",
+    "forge": "47.4.23",
+    "galena_hats": "1.20.1-1.2.2",
+    "geckolib": "4.8.4",
+    "immersive_smithing": "1.3.3",
+    "jei": "15.20.0.135",
+    "minecraft": "1.20.1",
+    "mixinextras": "0.4.1",
+    "multikulti_datagen_fixes": "1.20.1-1.1.5",
+    "oreganized": "4.3.2",
+    "patchouli": "1.20.1-85-FORGE",
+    "playeranimator": "1.0.2-rc1+1.20",
+    "ponder": "1.0.91",
+    "random_crits": "1.2.5",
+    "simple_weapons": "1.4.4",
+    "simplecorinthium": "1.2.2",
+    "twilightforest": "4.3.2508"
+  },
+  "tested_version": "1.4.4",
+  "items": [
+    {
+      "id": "simple_weapons:adamantite_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_dagger",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_dagger (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_dagger",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:adamantite_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_fist",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_fist (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_fist",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:adamantite_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_greatsword",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_greatsword (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_greatsword",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:adamantite_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_katana",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_katana (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_katana",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:adamantite_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_scimitar",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_scimitar (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_scimitar",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:adamantite_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_scythe",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_scythe (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_scythe",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:adamantite_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_sickle",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_sickle (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_sickle",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:adamantite_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/adamantite_spear",
+          "material": "forge:adamantite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:iron_spear (reworked)",
+            "1x enlightened_end:adamantite_smithing_template"
+          ],
+          "pattern": "immersive_smithing:spear"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:adamantite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/adamantite_spear",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:corinthium_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_dagger",
+          "material": "simplecorinthium:corinthium",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_dagger_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_dagger\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_dagger",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_dagger_recipe`."
+    },
+    {
+      "id": "simple_weapons:corinthium_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_fist",
+          "material": "simplecorinthium:corinthium",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_fist_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_fist_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_fist\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_fist",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_fist_recipe`."
+    },
+    {
+      "id": "simple_weapons:corinthium_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_greatsword",
+          "material": "simplecorinthium:corinthium",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_greatsword_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_greatsword\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_greatsword",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_greatsword_recipe`."
+    },
+    {
+      "id": "simple_weapons:corinthium_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_katana",
+          "material": "simplecorinthium:corinthium",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_katana_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_katana\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_katana",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_katana_recipe`."
+    },
+    {
+      "id": "simple_weapons:corinthium_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_scimitar",
+          "material": "simplecorinthium:corinthium",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_scimitar_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_scimitar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_scimitar\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_scimitar",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_scimitar_recipe`."
+    },
+    {
+      "id": "simple_weapons:corinthium_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_scythe",
+          "material": "simplecorinthium:corinthium",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_scythe_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_scythe\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_scythe",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_scythe_recipe`."
+    },
+    {
+      "id": "simple_weapons:corinthium_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_sickle",
+          "material": "simplecorinthium:corinthium",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_crowbill_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_sickle\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_sickle",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_crowbill_recipe`."
+    },
+    {
+      "id": "simple_weapons:corinthium_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/corinthium_spear",
+          "material": "simplecorinthium:corinthium",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:corinthium_spear_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:spear"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:corinthium_spear_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "simplecorinthium:corinthium_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:corinthium_spear\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 simplecorinthium:corinthium",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/corinthium_spear",
+      "acquisition": "Forged; replaces `simple_weapons:corinthium_spear_recipe`."
+    },
+    {
+      "id": "simple_weapons:diamond_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_dagger\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:diamond_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_fist_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_fist\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:diamond_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:diamond"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_greatsword\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:diamond_halberd",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_halberd_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_halberd\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:diamond_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_katana\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:diamond_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_falchion_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_scimitar\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:diamond_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_scythe\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:diamond_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:diamond_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:diamond"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:diamond_sickle\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from diamond gems",
+      "acquisition": "Not metal work: crafted from diamond gems."
+    },
+    {
+      "id": "simple_weapons:electrum_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_dagger",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_dagger (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_dagger",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:electrum_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_fist",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_fist (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_fist",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:electrum_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_greatsword",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_greatsword (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_greatsword",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:electrum_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_katana",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_katana (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_katana",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:electrum_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_scimitar",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_scimitar (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_scimitar",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:electrum_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_scythe",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_scythe (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_scythe",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:electrum_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_sickle",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_sickle (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_sickle",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:electrum_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/electrum_spear",
+          "material": "forge:electrum",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [],
+          "components": [
+            "1x simple_weapons:diamond_halberd (reworked)",
+            "1x oreganized:electrum_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:spear"
+        }
+      ],
+      "native": [],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 forge:electrum",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/electrum_spear",
+      "acquisition": "Forged."
+    },
+    {
+      "id": "simple_weapons:fiery_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_dagger",
+          "material": "twilightforest:fiery",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_dagger_recipe"
+          ],
+          "components": [
+            "1x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_dagger\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_dagger",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_dagger_recipe`."
+    },
+    {
+      "id": "simple_weapons:fiery_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_fist",
+          "material": "twilightforest:fiery",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_katar_recipe"
+          ],
+          "components": [
+            "2x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_katar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:blaze_rod"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_fist\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_fist",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_katar_recipe`."
+    },
+    {
+      "id": "simple_weapons:fiery_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_greatsword",
+          "material": "twilightforest:fiery",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_greatsword_recipe"
+          ],
+          "components": [
+            "1x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_greatsword\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_greatsword",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_greatsword_recipe`."
+    },
+    {
+      "id": "simple_weapons:fiery_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_katana",
+          "material": "twilightforest:fiery",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_katana_recipe"
+          ],
+          "components": [
+            "1x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_katana\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_katana",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_katana_recipe`."
+    },
+    {
+      "id": "simple_weapons:fiery_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_scimitar",
+          "material": "twilightforest:fiery",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_scimitar_recipe"
+          ],
+          "components": [
+            "1x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_scimitar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_scimitar\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_scimitar",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_scimitar_recipe`."
+    },
+    {
+      "id": "simple_weapons:fiery_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_scythe",
+          "material": "twilightforest:fiery",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_scythe_recipe"
+          ],
+          "components": [
+            "2x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_scythe\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_scythe",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_scythe_recipe`."
+    },
+    {
+      "id": "simple_weapons:fiery_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_sickle",
+          "material": "twilightforest:fiery",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_crowbill_recipe"
+          ],
+          "components": [
+            "2x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_sickle\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_sickle",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_crowbill_recipe`."
+    },
+    {
+      "id": "simple_weapons:fiery_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/fiery_spear",
+          "material": "twilightforest:fiery",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:fiery_spear_recipe"
+          ],
+          "components": [
+            "2x minecraft:blaze_rod"
+          ],
+          "pattern": "immersive_smithing:spear"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:fiery_spear_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            {
+              "item": "twilightforest:fiery_ingot"
+            },
+            {
+              "item": "minecraft:blaze_rod"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:fiery_spear\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 twilightforest:fiery",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/fiery_spear",
+      "acquisition": "Forged; replaces `simple_weapons:fiery_spear_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_dagger",
+          "material": "minecraft:iron",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_dagger_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_dagger\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_dagger",
+      "acquisition": "Forged; replaces `simple_weapons:iron_dagger_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_fist",
+          "material": "minecraft:iron",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_fist_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_fist_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_fist\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_fist",
+      "acquisition": "Forged; replaces `simple_weapons:iron_fist_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_greatsword",
+          "material": "minecraft:iron",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_greatsword_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_greatsword\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_greatsword",
+      "acquisition": "Forged; replaces `simple_weapons:iron_greatsword_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_katana",
+          "material": "minecraft:iron",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_katana_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_katana\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_katana",
+      "acquisition": "Forged; replaces `simple_weapons:iron_katana_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_scimitar",
+          "material": "minecraft:iron",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_scimitar_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_scimitar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_scimitar\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_scimitar",
+      "acquisition": "Forged; replaces `simple_weapons:iron_scimitar_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_scythe",
+          "material": "minecraft:iron",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_scythe_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_scythe\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_scythe",
+      "acquisition": "Forged; replaces `simple_weapons:iron_scythe_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_sickle",
+          "material": "minecraft:iron",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_crowbill_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_sickle\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_sickle",
+      "acquisition": "Forged; replaces `simple_weapons:iron_crowbill_recipe`."
+    },
+    {
+      "id": "simple_weapons:iron_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/iron_spear",
+          "material": "minecraft:iron",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:iron_spear_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:spear"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:iron_spear_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:iron_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:iron_spear\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 minecraft:iron",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/iron_spear",
+      "acquisition": "Forged; replaces `simple_weapons:iron_spear_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_dagger",
+          "material": "twilightforest:ironwood",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_scimitar_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_scimitar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_dagger\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_dagger",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_scimitar_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_fist",
+          "material": "twilightforest:ironwood",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_katar_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_katar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_fist\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_fist",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_katar_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_greatsword",
+          "material": "twilightforest:ironwood",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_greatsword_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_greatsword\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_greatsword",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_greatsword_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_katana",
+          "material": "twilightforest:ironwood",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_katana_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_katana\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_katana",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_katana_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_scimitar",
+          "material": "twilightforest:ironwood",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_dagger_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_scimitar\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_scimitar",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_dagger_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_scythe",
+          "material": "twilightforest:ironwood",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_scythe_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_scythe\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_scythe",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_scythe_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_sickle",
+          "material": "twilightforest:ironwood",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_crowbill_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_sickle\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_sickle",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_crowbill_recipe`."
+    },
+    {
+      "id": "simple_weapons:ironwood_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/ironwood_spear",
+          "material": "twilightforest:ironwood",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:ironwood_spear_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:spear"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:ironwood_spear_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:ironwood_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:ironwood_spear\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 twilightforest:ironwood",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/ironwood_spear",
+      "acquisition": "Forged; replaces `simple_weapons:ironwood_spear_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_dagger",
+          "material": "twilightforest:knightmetal",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_dagger_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_dagger\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_dagger",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_dagger_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_fist",
+          "material": "twilightforest:knightmetal",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_katar_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_katar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_fist\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_fist",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_katar_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_greatsword",
+          "material": "twilightforest:knightmetal",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_greatsword_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_greatsword\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_greatsword",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_greatsword_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_katana",
+          "material": "twilightforest:knightmetal",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_katana_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_katana\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_katana",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_katana_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_scimitar",
+          "material": "twilightforest:knightmetal",
+          "units": 18,
+          "recoverable_units": 18,
+          "added_content_units": 18,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_scimitar_recipe"
+          ],
+          "components": [
+            "1x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_scimitar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_scimitar\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "18 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_scimitar",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_scimitar_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_scythe",
+          "material": "twilightforest:knightmetal",
+          "units": 36,
+          "recoverable_units": 36,
+          "added_content_units": 36,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_scythe_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_scythe\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "36 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_scythe",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_scythe_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_sickle",
+          "material": "twilightforest:knightmetal",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_crowbill_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_sickle\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_sickle",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_crowbill_recipe`."
+    },
+    {
+      "id": "simple_weapons:knightmetal_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/knightmetal_spear",
+          "material": "twilightforest:knightmetal",
+          "units": 27,
+          "recoverable_units": 27,
+          "added_content_units": 27,
+          "operation": "FORGE_BASE",
+          "replaces": [
+            "simple_weapons:knightmetal_spear_recipe"
+          ],
+          "components": [
+            "2x minecraft:stick"
+          ],
+          "pattern": "immersive_smithing:spear"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:knightmetal_spear_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:knightmetal_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:knightmetal_spear\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "27 twilightforest:knightmetal",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/knightmetal_spear",
+      "acquisition": "Forged; replaces `simple_weapons:knightmetal_spear_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_dagger",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_dagger_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_dagger (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:dagger"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_dagger_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_dagger\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_dagger",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_dagger_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_fist",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_fist_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_fist (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:katar"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_fist_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_fist\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_fist",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_fist_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_greatsword",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_greatsword_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_greatsword (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:greatsword"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_greatsword_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_greatsword\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_greatsword",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_greatsword_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_halberd",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_halberd",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_halberd_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_halberd (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:halberd"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_halberd_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_halberd\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_halberd",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_halberd_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_katana",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_katana_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_katana (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:katana"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_katana_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_katana\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_katana",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_katana_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_scimitar",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_scimitar_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_scimitar (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:saber"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_scimitar_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_scimitar\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_scimitar",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_scimitar_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_scythe",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_scythe_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_scythe (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:scythe"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_scythe_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_scythe\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_scythe",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_scythe_recipe`."
+    },
+    {
+      "id": "simple_weapons:netherite_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [
+        {
+          "recipe": "immersive_smithing:compat/simple_weapons/netherite_sickle",
+          "material": "minecraft:netherite",
+          "units": 9,
+          "recoverable_units": 9,
+          "added_content_units": 9,
+          "operation": "FORGE_UPGRADE",
+          "replaces": [
+            "simple_weapons:netherite_crowbill_recipe"
+          ],
+          "components": [
+            "1x simple_weapons:diamond_sickle (reworked)",
+            "1x minecraft:netherite_upgrade_smithing_template"
+          ],
+          "pattern": "immersive_smithing:crowbill"
+        }
+      ],
+      "native": [
+        {
+          "recipe": "simple_weapons:netherite_crowbill_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:netherite_sickle\",tag:{Damage:0}}",
+          "state": "disabled: replaced by the forge recipe"
+        }
+      ],
+      "origin": "explicit",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "forge_default",
+      "reason": "immersive_smithing:compat/simple_weapons/netherite_sickle",
+      "acquisition": "Forged; replaces `simple_weapons:netherite_crowbill_recipe`."
+    },
+    {
+      "id": "simple_weapons:pendorite_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_dagger: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_dagger: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:pendorite_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_fist: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_fist: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:pendorite_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_greatsword: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_greatsword: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:pendorite_halberd",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_halberd: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_halberd: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:pendorite_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_katana: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_katana: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:pendorite_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_scimitar: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_scimitar: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:pendorite_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_scythe: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_scythe: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:pendorite_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [],
+      "native": [],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "material_unavailable",
+      "reason": "immersive_smithing:compat/simple_weapons/pendorite_sickle: unknown material family forge:pendorite",
+      "acquisition": "Immersive_smithing:compat/simple_weapons/pendorite_sickle: unknown material family forge:pendorite."
+    },
+    {
+      "id": "simple_weapons:steeleaf_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_dagger\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:steeleaf_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_katar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_fist\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:steeleaf_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_greatsword\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:steeleaf_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_katana\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:steeleaf_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_scimitar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_scimitar\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:steeleaf_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_scythe\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:steeleaf_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_sickle\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:steeleaf_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:steeleaf_spear_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "twilightforest:steeleaf_ingot"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:steeleaf_spear\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from botanical Twilight Forest steeleaf",
+      "acquisition": "Not metal work: crafted from botanical Twilight Forest steeleaf."
+    },
+    {
+      "id": "simple_weapons:stone_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:stone_dagger_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_dagger\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:stone_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:stone_fist_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_fist\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:stone_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:stone_greatsword_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            }
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_greatsword\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:stone_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:katana_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_katana\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:stone_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:stone_scimitar_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_scimitar\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:stone_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:stone_scythe_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_scythe\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:stone_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:stone_crowbill_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_sickle\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:stone_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:stone_spear_recipe",
+          "type": "minecraft:crafting_shaped",
+          "ingredients": [
+            [],
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            [],
+            {
+              "item": "minecraft:stick"
+            },
+            {
+              "item": "minecraft:cobblestone"
+            },
+            {
+              "item": "minecraft:stick"
+            },
+            [],
+            []
+          ],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:stone_spear\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": false,
+      "recycling": "none",
+      "disposition": "native_nonmetal_recipe",
+      "reason": "not metal work: crafted from cobblestone",
+      "acquisition": "Not metal work: crafted from cobblestone."
+    },
+    {
+      "id": "simple_weapons:warden_dagger",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_dagger_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_dagger\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    },
+    {
+      "id": "simple_weapons:warden_fist",
+      "kind": "weapon",
+      "shape": "immersive_smithing:katar",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_katar_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_fist\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    },
+    {
+      "id": "simple_weapons:warden_greatsword",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_greatsword_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_greatsword\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    },
+    {
+      "id": "simple_weapons:warden_katana",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_katana_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_katana\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    },
+    {
+      "id": "simple_weapons:warden_scimitar",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_scimitar_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_scimitar\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    },
+    {
+      "id": "simple_weapons:warden_scythe",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_scythe_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_scythe\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    },
+    {
+      "id": "simple_weapons:warden_sickle",
+      "kind": "weapon",
+      "shape": "immersive_smithing:crowbill",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_crowbill_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_sickle\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    },
+    {
+      "id": "simple_weapons:warden_spear",
+      "kind": "weapon",
+      "shape": "immersive_smithing:sword",
+      "forge": [],
+      "native": [
+        {
+          "recipe": "simple_weapons:warden_spear_recipe",
+          "type": "minecraft:smithing_transform",
+          "ingredients": [],
+          "result_count": 1,
+          "result_nbt": "{Count:1b,id:\"simple_weapons:warden_spear\",tag:{Damage:0}}",
+          "state": "untouched"
+        }
+      ],
+      "origin": "none",
+      "selectors": [],
+      "quality": true,
+      "recycling": "9 minecraft:netherite",
+      "disposition": "native_transformation",
+      "reason": "upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard",
+      "acquisition": "Upgraded natively via deeperdarker:warden_upgrade_smithing_template and reinforced echo shard."
+    }
+  ],
+  "dispositions": {
+    "forge_default": 64,
+    "material_unavailable": 8,
+    "native_nonmetal_recipe": 24,
+    "native_transformation": 8
+  }
+}

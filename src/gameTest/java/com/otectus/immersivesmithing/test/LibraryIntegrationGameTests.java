@@ -200,7 +200,7 @@ public final class LibraryIntegrationGameTests {
     @GameTest(template = "empty")
     public static void theAtlasCoversEveryProfileAndPattern(GameTestHelper h) {
         if (Lessons.catalog().size() != 26) h.fail(Lessons.catalog().size() + " catalog lessons, expected 26");
-        if (Lessons.atlas().size() != 13) h.fail(Lessons.atlas().size() + " atlas lessons, expected 13");
+        if (Lessons.atlas().size() != 15) h.fail(Lessons.atlas().size() + " atlas lessons, expected 15");
         Set<String> ids = new HashSet<>();
         for (Lessons lesson : Lessons.values()) if (!ids.add(lesson.id())) h.fail("duplicate lesson id " + lesson.id());
         int bundled = 0;
@@ -209,14 +209,14 @@ public final class LibraryIntegrationGameTests {
             bundled++;
             if (Lessons.forProfile(profile.getKey()) == null) h.fail("bundled profile " + profile.getKey() + " has no atlas lesson");
         }
-        if (bundled != 13) h.fail(bundled + " bundled profiles, expected 13");
+        if (bundled != 15) h.fail(bundled + " bundled profiles, expected 15");
         int patterns = 0;
         for (Map.Entry<ResourceLocation, ResourceLocation> mapping : ProcessProfiles.patternMap().entrySet()) {
             if (!mapping.getKey().getNamespace().equals(ImmersiveSmithing.MOD_ID)) continue;
             patterns++;
             if (Lessons.forProfile(mapping.getValue()) == null) h.fail("pattern " + mapping.getKey() + " resolves to " + mapping.getValue() + " without a lesson");
         }
-        if (patterns != 44) h.fail(patterns + " bundled anvil patterns mapped, expected 44");
+        if (patterns != 46) h.fail(patterns + " bundled anvil patterns mapped, expected 46");
         h.succeed();
     }
 

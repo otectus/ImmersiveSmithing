@@ -6,11 +6,18 @@ stations, and how well you heat, strike and quench decides the durability and ef
 
 A Forge mod for Minecraft 1.20.1.
 
-![The four smithing stations](docs/visual-overhaul/after/ultima/packtest_world.png)
+## Documentation
 
-| Heating the billet | Shaping on the anvil | Quenching |
+Start with **[Getting started](docs/GETTING_STARTED.md)**. The full index is in [docs/README.md](docs/README.md).
+
+| Players | Servers and pack makers | Reference |
 | --- | --- | --- |
-| ![Bellows and billet at the forge](docs/cinematic-overhaul/screenshots/forge_heating.png) | ![Aimed blows on the anvil](docs/cinematic-overhaul/screenshots/anvil_shaping.png) | ![The quench](docs/cinematic-overhaul/screenshots/trough_quench.png) |
+| [Getting started](docs/GETTING_STARTED.md) | [Commands](docs/COMMANDS.md) | [Datapack and Java API](docs/API.md) |
+| [Stations and hands-on smithing](docs/FORGE_AND_STATIONS.md) | [Configuration](docs/CONFIGURATION.md) | [Changelog](CHANGELOG.md) |
+| [Quality, repair, and Maker's Mark](docs/QUALITY_AND_REFINEMENT.md) | [Compatibility](docs/COMPATIBILITY.md) | |
+| [Metals and tier progression](docs/METALS_AND_PROGRESSION.md) | [Pack authors](docs/PACK_AUTHORS.md) | |
+| [Guide, JEI, Ponder, and Jade](docs/GUIDE_JEI_AND_PONDER.md) | | |
+| [FAQ and troubleshooting](docs/FAQ.md) | | |
 
 ## How it works
 
@@ -138,17 +145,15 @@ helmet costs one ingot plus the netherite helmet it reworks. Armor trims are nev
   and cosmetic transformations keep their quality and original maker. Structural upgrades consume the exact base
   plus added metal; the knight chestplate needs a halfarmor chestplate and 45 steel units (five plates). Fractional
   costs round up once and recovery rounds down. Actual firing/thrown stacks supply supported ranged efficacy once.
-  Exact tested profiles, coverage and known upstream limits are in the
-  [1.3.0 compatibility evidence](docs/compatibility/epic-knights-1.3.0/README.md).
+  Tested profiles, coverage rules, and known upstream limits are documented in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
   Quality applies once in Epic Fight's battle mode, in
   the main hand and the off hand.
 - **Simply Swords** weapons are found by automatic detection and forged on patterns that match their shapes, including
   the twinblade, warglaive and chakram patterns. Quality also applies to its abilities and thrown weapons. Runic
   upgrades, rerolls and unique weapons keep their usual way of being obtained, and unique weapons can't be melted
   down by default.
-- [docs/compatibility/epic-integrations.md](docs/compatibility/epic-integrations.md) gives the tested versions, costs
-  and known upstream issues, and [docs/compatibility/INVENTORY.md](docs/compatibility/INVENTORY.md) lists every piece of
-  equipment from these mods with its route, cost, pattern, quality and recycling. Each integration has its own switch
+- [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) gives tested versions, costs, switches,
+  and known upstream issues across all integrations. Each integration has its own switch
   in the server config. Overgeared, TerraFirma and TerraFirmaGreg bridges keep native manufacturing and equipment
   effects, with no bypass through generic forging or duplicate quality. Shields and horse armor keep native defense.
 - **Pack metals.** Cataclysm (black steel, ancient metal, witherite, cursium, ignitium), Ice and Fire dragonsteel,
@@ -201,7 +206,8 @@ Operators (permission level 2):
 
 | Command | Purpose |
 | --- | --- |
-| `/immersivesmithing reload` | Full datapack reload. |
+| `/immersivesmithing reload` | Full datapack and active server config reload. |
+| `/immersivesmithing config` | Active server config mode (`WORLD` or `SHARED`) and file path. |
 | `/immersivesmithing material <item>` | Family, units and the rule that matched, or the recycling value. |
 | `/immersivesmithing recipe <item>` | Smithing recipes for the item and the recipes they disabled. |
 | `/immersivesmithing quality` | Quality and multipliers of the held item. |

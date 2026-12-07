@@ -1,0 +1,44 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "spartancataclysm"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "spartanweaponry:type_disabled",
+      "disabled": [
+        "dagger"
+      ]
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "cataclysm:ignitium",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartanweaponry:netherite_dagger"
+      },
+      "count": 1,
+      "consume_equipment": true
+    },
+    {
+      "ingredient": {
+        "item": "cataclysm:ignitium_upgrade_smithing_template"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "spartancataclysm:ignitium_dagger"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:dagger",
+  "replaces": [
+    "spartancataclysm:ignitium_dagger_smithing"
+  ]
+}

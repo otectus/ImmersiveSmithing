@@ -40,6 +40,42 @@
     {
       "id": "#immersive_smithing:compat/epic_knights_releases/smithable_equipment",
       "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_dagger",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_fist",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_scimitar",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_katana",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_spear",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_sickle",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_scythe",
+      "required": false
+    },
+    {
+      "id": "simple_weapons:adamantite_greatsword",
+      "required": false
+    },
+    {
+      "id": "cataclysm:ancient_spear",
+      "required": false
     }
   ]
 }

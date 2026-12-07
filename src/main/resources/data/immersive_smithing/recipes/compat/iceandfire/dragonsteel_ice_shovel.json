@@ -1,0 +1,27 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "iceandfire"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "forge:ice_dragonsteel",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "forge:bones/wither"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "iceandfire:dragonsteel_ice_shovel"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:shovel",
+  "replaces": [
+    "iceandfire:dragonsteel_ice_shovel"
+  ]
+}

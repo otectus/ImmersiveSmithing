@@ -1,0 +1,42 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mazusfurnaces"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "overgeared"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mazusfurnaces_overgeared_compat"
+      }
+    }
+  ],
+  "type": "mazusfurnaces:bloomery",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 3
+    },
+    {
+      "ingredient": {
+        "tag": "minecraft:coals"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "overgeared:crude_steel",
+    "count": 4
+  },
+  "experience": 0.5,
+  "cookingtime": 250,
+  "min_temperature": 1150,
+  "separate_slots": true
+}

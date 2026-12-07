@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "silentgear"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/crimson_steel"
+      }
+    }
+  ],
+  "family": "forge:crimson_steel",
+  "display_name": "material.forge.crimson_steel",
+  "sources": [
+    {
+      "tag": "forge:ingots/crimson_steel",
+      "units": 9
+    },
+    {
+      "tag": "forge:nuggets/crimson_steel",
+      "units": 1
+    },
+    {
+      "tag": "forge:storage_blocks/crimson_steel",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.4,
+  "requires_ignition": true,
+  "tint": "#9E1F32"
+}

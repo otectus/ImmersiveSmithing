@@ -2,7 +2,7 @@
   "name": "process.immersive_smithing.generic",
   "icon": "immersive_smithing:hot_workpiece",
   "category": "immersive_smithing:atlas",
-  "sortnum": 12,
+  "sortnum": 14,
   "pages": [
     {
       "type": "immersive_smithing:process_card",

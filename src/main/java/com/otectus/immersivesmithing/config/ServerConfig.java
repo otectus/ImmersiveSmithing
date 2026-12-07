@@ -79,6 +79,7 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.BooleanValue SCALE_ARMOR_TOUGHNESS;
 
     public static final ForgeConfigSpec.DoubleValue RECYCLING_EFFICIENCY;
+    public static final ForgeConfigSpec.BooleanValue SCALE_RECYCLING_BY_DURABILITY;
 
     public static final ForgeConfigSpec.IntValue TROUGH_QUENCHES_PER_BUCKET;
     public static final ForgeConfigSpec.IntValue TROUGH_CAPACITY_BUCKETS;
@@ -106,6 +107,17 @@ public final class ServerConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EPIC_KNIGHTS_HELMET_PAIRS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EPIC_KNIGHTS_DISABLED_ADDONS;
     public static final ForgeConfigSpec.BooleanValue TERRAFIRMACRAFT_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue OVERGEARED_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue MAZUS_FURNACES_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue SIMPLE_WEAPONS_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue ADVANCED_NETHERITE_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue TWILIGHT_FOREST_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue ICE_AND_FIRE_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue CATACLYSM_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue IRONS_SPELLBOOKS_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue SILENT_GEAR_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue TETRA_INTEGRATION;
+    public static final ForgeConfigSpec.BooleanValue TINKERS_CONSTRUCT_INTEGRATION;
     public static final ForgeConfigSpec.BooleanValue FIRE_VANILLA_CRAFT_EVENT;
     public static final ForgeConfigSpec.BooleanValue INHERIT_QUALITY_ON_CRAFT;
 
@@ -136,7 +148,7 @@ public final class ServerConfig {
         AUTO_DETECT_MODDED_METALS = b.comment("Create material families from forge:ingots/<metal> tags that no datapack defines.")
                 .define("autoDetectModdedMetals", true);
         AUTO_METAL_EXCLUSIONS = b.comment("forge:ingots/<name> tags that are never turned into material families.")
-                .defineListAllowEmpty("autoMetalExclusions", List.of("brick", "nether_brick"), o -> o instanceof String);
+                .defineListAllowEmpty("autoMetalExclusions", List.of("brick", "nether_brick", "steeleaf"), o -> o instanceof String);
         RECIPE_BLACKLIST = b.comment("Native recipe ids (crafting or smithing table, e.g. minecraft:iron_sword) that automatic detection never",
                         "converts and that are never disabled. Another recipe for the same item may still be converted; this one stays.")
                 .defineListAllowEmpty("recipeBlacklist", List.of(), o -> o instanceof String);
@@ -251,6 +263,8 @@ public final class ServerConfig {
         b.push("recycling");
         RECYCLING_EFFICIENCY = b.comment("Share of an item's metal recovered when it is melted down.")
                 .defineInRange("recyclingEfficiency", 1.0, 0.0, 1.0);
+        SCALE_RECYCLING_BY_DURABILITY = b.comment("Scale recovered units by remaining durability ((maxDamage - damage) / maxDamage) when recycling damaged equipment.")
+                .define("scaleRecyclingByDurability", true);
         b.pop();
 
         b.push("trough");
@@ -311,6 +325,28 @@ public final class ServerConfig {
         TERRAFIRMACRAFT_INTEGRATION = b.comment("TerraFirmaCraft and Epic Knights of TerraFirma have their own metalworking. While false, Immersive Smithing never",
                         "converts, disables or grades their equipment. True treats them like any other mod (automatic detection).")
                 .define("terraFirmaCraft", false);
+        OVERGEARED_INTEGRATION = b.comment("Coordinate heated metals, active forging/casting recipes, quality and repair with Overgeared and its add-ons.")
+                .define("overgeared", true);
+        MAZUS_FURNACES_INTEGRATION = b.comment("Coordinate station progression, fuel heat minimums, preheated ingots and kiln/bloomery bridges with Mazu's Furnaces.")
+                .define("mazusFurnaces", true);
+        SIMPLE_WEAPONS_INTEGRATION = b.comment("Enable built-in smithing compatibility for Simple Weapons for Better Combat.")
+                .define("simpleWeapons", true);
+        ADVANCED_NETHERITE_INTEGRATION = b.comment("Enable built-in metal families, upgrades and quality integration for Advanced Netherite.")
+                .define("advancedNetherite", true);
+        TWILIGHT_FOREST_INTEGRATION = b.comment("Enable built-in metal families and equipment compatibility for The Twilight Forest.")
+                .define("twilightForest", true);
+        ICE_AND_FIRE_INTEGRATION = b.comment("Enable built-in metal families and equipment compatibility for Ice and Fire.")
+                .define("iceAndFire", true);
+        CATACLYSM_INTEGRATION = b.comment("Enable built-in metal families and equipment compatibility for L_Ender's Cataclysm.")
+                .define("cataclysm", true);
+        IRONS_SPELLBOOKS_INTEGRATION = b.comment("Enable spell data preservation and equipment compatibility for Iron's Spells 'n Spellbooks.")
+                .define("ironsSpellbooks", true);
+        SILENT_GEAR_INTEGRATION = b.comment("Isolate modular Silent Gear items from smithing quality and recycling while supporting its metal ingots.")
+                .define("silentGear", true);
+        TETRA_INTEGRATION = b.comment("Isolate modular Tetra tools from smithing quality and recycling while supporting its metal ingots.")
+                .define("tetra", true);
+        TINKERS_CONSTRUCT_INTEGRATION = b.comment("Isolate Tinkers' Construct modular tools from smithing quality and recycling while supporting its metal ingots.")
+                .define("tinkersConstruct", true);
         SIMPLY_SWORDS_INTEGRATION = b.comment("Smith Simply Swords' metal weapons: automatic detection and suppression of its crafting and smithing-table",
                         "recipes, and quality on its runic and unique weapons. Runic upgrades, rerolls and unique weapons always keep their",
                         "native acquisition. When off, every Simply Swords recipe is left as shipped; weapons already graded keep their quality.")

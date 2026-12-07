@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "advancednetherite"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "advancednetherite:netherite_gold",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "advancednetherite:swords/upgrade_to_netherite_gold"
+      },
+      "count": 1,
+      "consume_equipment": true
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_upgrade_smithing_template"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "advancednetherite:netherite_gold_sword"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:sword",
+  "replaces": [
+    "advancednetherite:netherite_gold_sword_smithing"
+  ]
+}

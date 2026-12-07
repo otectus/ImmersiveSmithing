@@ -15,7 +15,10 @@ public final class UpgradeStackData {
         CompoundTag source = base.getTag();
         if (source == null) return;
         CompoundTag own = target.getOrCreateTag();
-        for (String key : List.of("RepairCost", "Trim", "HideFlags", "CustomModelData", "Unbreakable", "ArmorDecoration")) {
+        for (String key : List.of("RepairCost", "Trim", "HideFlags", "CustomModelData", "Unbreakable", "ArmorDecoration",
+                "ISB_Spells", "irons_spellbooks:upgrade_data", "ISBUpgrades",
+                "irons_spellbooks:affinity_data", "ISBEnhance",
+                "affix_data", "sockets")) {
             if (source.contains(key) && !own.contains(key)) own.put(key, source.get(key).copy());
         }
         mergeFields(source, own, "display", List.of("Name", "Lore", "color"));

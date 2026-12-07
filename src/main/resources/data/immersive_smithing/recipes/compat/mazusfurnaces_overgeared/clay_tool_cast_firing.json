@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "mazusfurnaces"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "overgeared"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "mazusfurnaces_overgeared_compat"
+      }
+    }
+  ],
+  "type": "immersive_smithing:mazu_cast_firing",
+  "category": "misc",
+  "ingredient": {
+    "item": "overgeared:unfired_tool_cast"
+  },
+  "result": {
+    "item": "overgeared:clay_tool_cast"
+  },
+  "experience": 0.5,
+  "cookingtime": 300,
+  "min_temperature": 600
+}

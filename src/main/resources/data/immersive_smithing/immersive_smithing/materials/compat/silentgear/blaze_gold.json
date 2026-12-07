@@ -1,0 +1,35 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "silentgear"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/blaze_gold"
+      }
+    }
+  ],
+  "family": "forge:blaze_gold",
+  "display_name": "material.forge.blaze_gold",
+  "sources": [
+    {
+      "tag": "forge:ingots/blaze_gold",
+      "units": 9
+    },
+    {
+      "tag": "forge:nuggets/blaze_gold",
+      "units": 1
+    },
+    {
+      "tag": "forge:storage_blocks/blaze_gold",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.25,
+  "requires_ignition": false,
+  "tint": "#FF9B26",
+  "required_fuel_tag": "immersive_smithing:netherite_fuels"
+}

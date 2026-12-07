@@ -1,0 +1,35 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tconstruct"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/manyullyn"
+      }
+    }
+  ],
+  "family": "forge:manyullyn",
+  "display_name": "material.forge.manyullyn",
+  "sources": [
+    {
+      "tag": "forge:ingots/manyullyn",
+      "units": 9
+    },
+    {
+      "tag": "forge:nuggets/manyullyn",
+      "units": 1
+    },
+    {
+      "tag": "forge:storage_blocks/manyullyn",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.75,
+  "requires_ignition": false,
+  "tint": "#7A42B8",
+  "required_fuel_tag": "immersive_smithing:netherite_fuels"
+}

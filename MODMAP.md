@@ -188,6 +188,8 @@ Run `check_mod.py` for a full consistency check (missing models, lang keys, text
 
 ## Current focus
 
+1.3.3 adds first-class dual-loader support (branch `neoforge-1.21.1` for NeoForge `1.21.1` / `21.1.268` alongside `main` for Forge `1.20.1` / `47.4.23`, keeping network protocol `9`) and full compatibility across **Overgeared + add-ons** (`compat/overgeared`), **Mazu's Furnaces + compat** (`compat/mazusfurnaces` + `recycling.scaleRecyclingByDurability`), **Simple Weapons for Better Combat** (`1.20.1`, expanding the process/workpiece atlases to `15` profiles, `46` anvil patterns, and `41` Ponder scenes with `katar_blade` and `beaked_head`), NeoForge `spartan_weaponry_unofficial 1.2.4` / `spartanshieldsunofficial 3.2.1` / Epic Knights `10.17`, extended weapon/armor mods (`twilightforest`, `advancednetherite`, `cataclysm`, `spartancataclysm`, `irons_spellbooks`, `iceandfire`), and modular gear isolation (`compat/modular` for Silent Gear, Tetra, Tinkers' Construct).
+
 1.3.2 (branch `update/1.3.0`, after the published 1.3.1) removes Diegesis at the user's request (2026-11-26). The work
 views are Smithing's own again: 1.3.0's native view (`3120195`) with everything 1.3.1 and the never-released Diegesis
 beta.19.4 step added. Server: `work/WorkViews` (`FOCUS`/`RELEASE` and `FocusPacket`, protocol 9) over `WorkLeases`, and

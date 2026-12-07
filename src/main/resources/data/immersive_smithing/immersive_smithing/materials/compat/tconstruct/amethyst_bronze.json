@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tconstruct"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/amethyst_bronze"
+      }
+    }
+  ],
+  "family": "forge:amethyst_bronze",
+  "display_name": "material.forge.amethyst_bronze",
+  "sources": [
+    {
+      "tag": "forge:ingots/amethyst_bronze",
+      "units": 9
+    },
+    {
+      "tag": "forge:nuggets/amethyst_bronze",
+      "units": 1
+    },
+    {
+      "tag": "forge:storage_blocks/amethyst_bronze",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.1,
+  "requires_ignition": true,
+  "tint": "#B67BC4"
+}

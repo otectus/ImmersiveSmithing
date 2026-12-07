@@ -98,6 +98,8 @@ final class TutorialExamples {
             Map.entry("armor_plate", new Source("smithing/iron_chestplate", "chestplate", new Item[0])),
             Map.entry("shield_hardware", new Source(null, "shield", new Item[]{Items.OAK_PLANKS, Items.LEATHER})),
             Map.entry("ranged_hardware", new Source(null, "heavy_crossbow", new Item[]{Items.STRING, Items.LEATHER, Items.OAK_PLANKS})),
+            Map.entry("katar_blade", new Source(null, "katar", new Item[]{Items.STICK, Items.STICK})),
+            Map.entry("beaked_head", new Source(null, "crowbill", new Item[]{Items.STICK, Items.STICK})),
             Map.entry("generic", new Source("smithing/shears", "generic_tool", new Item[0])));
 
     /** The example of a bundled profile, or null when the profile is not bundled (or could not be read). */

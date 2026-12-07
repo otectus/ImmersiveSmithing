@@ -62,8 +62,11 @@ minecraft {
         }
         server { args '--nogui' }
         gameTestServer {
+            def compatKeys = project.hasProperty('compatProfile') ? project.property('compatProfile').toString().split(',').collect { it.trim() } : []
             if (epicKnightsSelection().any { it in ['overgeared', 'terrafirma', 'terrafirmagreg'] }) {
                 property 'forge.enabledGameTestNamespaces', 'immersive_smithing_coexistence'
+            } else if (compatKeys.any { it in ['overgeared', 'overgeared_spartan', 'overgeared_simplyswords', 'mazu_overgeared', 'mazu_overgeared_compat'] }) {
+                property 'forge.enabledGameTestNamespaces', 'immersive_smithing_overgeared'
             }
             def profile = project.findProperty('gameTestProfile')?.toString()
             if (profile != null && !(profile ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('gameTestProfile must be a plain label')
@@ -130,13 +133,18 @@ dependencies {
         runtimeOnly(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")) { transitive = false }
         runtimeOnly fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}")
         runtimeOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}")
-        runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+        def compatKeys = project.findProperty('compatProfile')?.toString()?.split(',')?.collect { it.trim() } ?: []
+        if (!compatKeys.contains('tconstruct')) {
+            runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+        }
     }
     // Station overlays (compat/jade). Jade discovers the plugin by annotation; nothing references it otherwise.
     compileOnly fg.deobf("curse.maven:jade-324717:${jade_curse_file}")
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     // Thrown-weapon quality reads Spartan's projectile type (compat/spartanweaponry, reached only when it is loaded).
     compileOnly fg.deobf("maven.modrinth:spartan-weaponry:${spartan_weaponry_modrinth_id}")
+    // Conditional Mazu kiln recipe/fuel bridge (compat/mazusfurnaces, reached only when mazusfurnaces is loaded).
+    compileOnly fg.deobf("curse.maven:${mazus_furnaces_curse}")
 
     // Real content mods for the auto-detection GameTests. Never part of a normal build.
     if (project.hasProperty('compatMods')) {
@@ -170,6 +178,13 @@ dependencies {
         epicKnightsJars(key).each { coordinate -> devRemap fg.deobf(coordinate) }
     }
     if (!epicKnightsSelection().isEmpty()) {
+        runtimeOnly files(fileTree(layout.buildDirectory.dir('devmods')) { include '*.jar' }).builtBy('remapDevMods')
+    }
+    def compatSpec = compatProfileSpecs()
+    compatSpec.fg.each { coordinate -> runtimeOnly fg.deobf(coordinate) }
+    compatSpec.plain.each { coordinate -> runtimeOnly coordinate }
+    compatSpec.remap.each { coordinate -> devRemap fg.deobf(coordinate) }
+    if (!compatSpec.remap.isEmpty() && epicKnightsSelection().isEmpty() && !project.hasProperty('simplySwords')) {
         runtimeOnly files(fileTree(layout.buildDirectory.dir('devmods')) { include '*.jar' }).builtBy('remapDevMods')
     }
 }
@@ -228,7 +243,7 @@ List<String> epicKnightsJars(String key) {
         case 'ingots': return [curse(ek_ingots_addition_curse)]
         case 'bettercombat': return ["maven.modrinth:better-combat:${better_combat_modrinth_id}".toString()]
         case 'rework': return epicKnightsJars('bettercombat') + [curse(ek_better_combat_rework_curse)]
-        case 'overgeared': return [curse(ek_overgeared_bridge_curse), "maven.modrinth:overgeared:${overgeared_modrinth_id}".toString()]
+        case 'overgeared': return [curse(ek_overgeared_bridge_curse), "maven.modrinth:overgeared:${overgeared_ek_compat_modrinth_id}".toString()]
         case 'terrafirma': return [curse(ek_terrafirma_bridge_curse)] + epicKnightsTerrafirmaDependencies()
         case 'terrafirmagreg': return [curse(ek_terrafirmagreg_bridge_curse),
                                       "maven.modrinth:gregtechceu-modern:${gtceu_modrinth_id}".toString()] + epicKnightsTerrafirmaDependencies()
@@ -241,6 +256,128 @@ List<String> epicKnightsJars(String key) {
 
 List<String> epicKnightsTerrafirmaDependencies() {
     return epicKnightsJars('antique') + ["maven.modrinth:terrafirmacraft:${terrafirmacraft_modrinth_id}".toString()]
+}
+
+Map<String, List<String>> compatProfileSpecs() {
+    if (!project.hasProperty('compatProfile')) return [fg: [], remap: [], plain: []]
+    def curse = { String pinned -> def (slug, file) = pinned.split(':'); "curse.maven:${slug}:${file}".toString() }
+    def fgCoords = [] as LinkedHashSet<String>
+    def remapCoords = [] as LinkedHashSet<String>
+    def plainCoords = [] as LinkedHashSet<String>
+    def keys = project.property('compatProfile').toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+    keys.each { key ->
+        switch (key) {
+            case 'overgeared':
+                fgCoords.add("maven.modrinth:overgeared:${overgeared_modrinth_id}".toString())
+                break
+            case 'overgeared_spartan':
+                fgCoords.add("maven.modrinth:overgeared:${overgeared_modrinth_id}".toString())
+                fgCoords.add("maven.modrinth:spartan-weaponry:${spartan_weaponry_modrinth_id}".toString())
+                fgCoords.add(curse(overgeared_spartan_curse))
+                break
+            case 'overgeared_simplyswords':
+                fgCoords.add("maven.modrinth:overgeared:${overgeared_modrinth_id}".toString())
+                remapCoords.addAll([
+                        "maven.modrinth:simply-swords:${simply_swords_modrinth_id}".toString(),
+                        "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
+                        "maven.modrinth:simply-tooltips:${simply_tooltips_modrinth_id}".toString()
+                ])
+                fgCoords.addAll([
+                        "maven.modrinth:fzzy-config:${fzzy_config_modrinth_id}".toString(),
+                        curse(overgeared_simplyswords_curse)
+                ])
+                plainCoords.add("maven.modrinth:kotlin-for-forge:${kotlin_for_forge_modrinth_id}".toString())
+                break
+            case 'mazu':
+                fgCoords.add(curse(mazus_furnaces_curse))
+                break
+            case 'mazu_overgeared':
+                fgCoords.addAll([curse(mazus_furnaces_curse), "maven.modrinth:overgeared:${overgeared_modrinth_id}".toString()])
+                break
+            case 'mazu_overgeared_compat':
+                // Upstream compat add-on requires Overgeared [1.20.1-1.6.36,) due to version string ordering vs 1.7.2.
+                fgCoords.addAll([curse(mazus_furnaces_curse), "maven.modrinth:overgeared:${overgeared_ek_compat_modrinth_id}".toString(), curse(mazus_overgeared_compat_curse)])
+                break
+            case 'simple_weapons':
+                fgCoords.add(curse(simple_weapons_curse))
+                break
+            case 'simple_weapons_bc':
+                fgCoords.add(curse(simple_weapons_curse))
+                remapCoords.addAll([
+                        "maven.modrinth:better-combat:${better_combat_modrinth_id}".toString(),
+                        "maven.modrinth:cloth-config:${cloth_config_modrinth_id}".toString()
+                ])
+                break
+            case 'simple_weapons_addons':
+                fgCoords.addAll([
+                        curse(simple_weapons_curse),
+                        curse(simple_corinthium_curse),
+                        "maven.modrinth:oreganized:${oreganized_modrinth_id}".toString(),
+                        "maven.modrinth:blueprint:${blueprint_modrinth_id}".toString(),
+                        "maven.modrinth:deeperdarker:${deeperdarker_modrinth_id}".toString(),
+                        curse(enlightend_curse),
+                        curse(twilight_forest_curse),
+                        curse(random_crits_curse)
+                ])
+                break
+            case 'twilightforest':
+                fgCoords.add(curse(twilight_forest_curse))
+                break
+            case 'advancednetherite':
+                fgCoords.add("maven.modrinth:advanced-netherite:${advanced_netherite_modrinth_id}".toString())
+                break
+            case 'iceandfire':
+                fgCoords.addAll([
+                        "maven.modrinth:ice-and-fire-dragons:${ice_and_fire_modrinth_id}".toString(),
+                        "maven.modrinth:citadel:${citadel_modrinth_id}".toString()
+                ])
+                break
+            case 'cataclysm':
+                fgCoords.addAll([
+                        "maven.modrinth:l_enders-cataclysm:${cataclysm_modrinth_id}".toString(),
+                        "maven.modrinth:lionfish-api:${lionfish_api_modrinth_id}".toString()
+                ])
+                break
+            case 'spartancataclysm':
+                fgCoords.addAll([
+                        "maven.modrinth:spartan-weaponry:${spartan_weaponry_modrinth_id}".toString(),
+                        "maven.modrinth:spartan-weaponry-addon-toolkit:${spartan_toolkit_modrinth_id}".toString(),
+                        "maven.modrinth:l_enders-cataclysm:${cataclysm_modrinth_id}".toString(),
+                        "maven.modrinth:lionfish-api:${lionfish_api_modrinth_id}".toString(),
+                        "maven.modrinth:spartancataclysm:${spartan_cataclysm_modrinth_id}".toString()
+                ])
+                break
+            case 'irons_spellbooks':
+                fgCoords.addAll([
+                        "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_modrinth_id}".toString(),
+                        "maven.modrinth:irons-lib:${irons_lib_modrinth_id}".toString(),
+                        "maven.modrinth:curios:${curios_modrinth_id}".toString(),
+                        "maven.modrinth:caelus:${caelus_modrinth_id}".toString()
+                ])
+                break
+            case 'silentgear':
+                fgCoords.addAll([
+                        "maven.modrinth:silent-gear:${silent_gear_modrinth_id}".toString(),
+                        "maven.modrinth:silent-lib:${silent_lib_modrinth_id}".toString()
+                ])
+                break
+            case 'tetra':
+                fgCoords.addAll([
+                        "maven.modrinth:tetra:${tetra_modrinth_id}".toString(),
+                        "maven.modrinth:mutil:${mutil_modrinth_id}".toString()
+                ])
+                break
+            case 'tconstruct':
+                fgCoords.addAll([
+                        "maven.modrinth:tinkers-construct:${tconstruct_modrinth_id}".toString(),
+                        "maven.modrinth:mantle:${mantle_modrinth_id}".toString()
+                ])
+                break
+            default:
+                throw new GradleException("Unknown -PcompatProfile key '${key}'")
+        }
+    }
+    return [fg: fgCoords.toList(), remap: remapCoords.toList(), plain: plainCoords.toList()]
 }
 
 // Dev runs only: rewrites the SRG member names that fg.deobf leaves in mixin annotations and access transformers.
@@ -270,6 +407,10 @@ tasks.matching { it.name.startsWith('prepareRun') }.configureEach {
             ['run', 'run-gametest'].each { dir -> delete file("${dir}/config/epicknightsaddon") }
         }
     }
+}
+
+tasks.matching { it.name == 'runServer' }.configureEach {
+    if (it.hasProperty('standardInput')) it.standardInput = System.in
 }
 
 tasks.named('processResources', ProcessResources).configure {

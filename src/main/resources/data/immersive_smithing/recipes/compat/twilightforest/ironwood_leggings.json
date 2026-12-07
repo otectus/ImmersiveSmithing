@@ -1,0 +1,20 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:ironwood",
+  "metal_units": 63,
+  "result": {
+    "item": "twilightforest:ironwood_leggings",
+    "nbt": "{Enchantments:[{id:\"minecraft:protection\",lvl:1s}]}"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:leggings",
+  "replaces": [
+    "twilightforest:equipment/ironwood_leggings"
+  ]
+}

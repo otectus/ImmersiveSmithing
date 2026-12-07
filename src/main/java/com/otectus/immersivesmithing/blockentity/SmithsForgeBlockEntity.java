@@ -285,6 +285,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         int fit = Math.min(Math.min(max, stack.getCount()), space / r.unitsEach());
         if (fit <= 0) return fail(error, Result.FULL);
         if (!simulate) {
+            int existingUnits = depositUnits();
             ItemStack added = stack.copyWithCount(fit);
             Deposit last = deposits.isEmpty() ? null : deposits.get(deposits.size() - 1);
             if (last != null && last.unitsEach() == r.unitsEach() && ItemStack.isSameItemSameTags(last.stack(), added)
@@ -296,6 +297,15 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
             if (family == null) meltTicks = 0;
             family = r.family().id();
             familyTint = r.family().tint();
+            double freshness = com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.preheatFreshness(stack, level);
+            if (freshness > 0.0) {
+                int required = requiredMeltTicks();
+                int maxCredit = Math.max(1, (int) Math.floor(required * 0.75));
+                int batchCredit = (int) Math.round(required * 0.65 * freshness);
+                int totalAfter = existingUnits + fit * r.unitsEach();
+                int weighted = (int) Math.round((meltTicks * (double) existingUnits + batchCredit * (double) (fit * r.unitsEach())) / Math.max(1, totalAfter));
+                meltTicks = Math.min(maxCredit, Math.max(meltTicks, weighted));
+            }
             changed(true);
         }
         return fit;
@@ -318,7 +328,11 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
     /** Deliberate recycling: melts a workpiece straight back into molten units. Its progress is destroyed. */
     public Result acceptWorkpiece(WorkpieceData workpiece) {
         if (isLocked()) return Result.LOCKED;
-        if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(workpiece.target())) return Result.UNKNOWN_FAMILY;
+        if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(workpiece.target())
+                || com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(workpiece.target())
+                || com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(workpiece.target())) {
+            return Result.UNKNOWN_FAMILY;
+        }
         Optional<MaterialFamily> wpFamily = SmithingData.current().materials().family(workpiece.family());
         if (wpFamily.isEmpty()) return Result.UNKNOWN_FAMILY;
         if (family != null && !family.equals(workpiece.family())) return Result.WRONG_FAMILY;
@@ -338,6 +352,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         if (stack.is(Items.LAVA_BUCKET)) return true;
         if (stack.hasCraftingRemainingItem()) return false;
         if (ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) <= 0) return false;
+        if (!com.otectus.immersivesmithing.compat.mazusfurnaces.MazusFurnacesCompat.isForgeFuelAllowed(stack)) return false;
         return stack.is(ModTags.FORGE_FUELS) || ServerConfig.get(ServerConfig.ACCEPT_ANY_FURNACE_FUEL);
     }
 
@@ -431,7 +446,9 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
     }
 
     private static boolean fuelAllowed(@Nullable TagKey<Item> required, ItemStack source) {
-        return required == null || (!source.isEmpty() && source.is(required));
+        if (source.isEmpty()) return false;
+        if (!com.otectus.immersivesmithing.compat.mazusfurnaces.MazusFurnacesCompat.isForgeFuelAllowed(source)) return false;
+        return required == null || source.is(required);
     }
 
     private boolean wantsHeat() {

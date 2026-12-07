@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "advancednetherite"
+    }
+  ],
+  "family": "advancednetherite:netherite_diamond",
+  "display_name": "material.advancednetherite.netherite_diamond",
+  "sources": [
+    {
+      "item": "advancednetherite:netherite_diamond_ingot",
+      "units": 9
+    },
+    {
+      "item": "advancednetherite:netherite_diamond_block",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.75,
+  "requires_ignition": false,
+  "tint": "#33B5C5",
+  "required_fuel_tag": "immersive_smithing:netherite_fuels",
+  "upgrade_policy": "shape",
+  "casting": {
+    "ingot": "advancednetherite:netherite_diamond_ingot"
+  }
+}

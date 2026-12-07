@@ -27,11 +27,24 @@ import java.util.Set;
  */
 public final class Integrations {
     public static final String SPARTAN_WEAPONRY = "spartanweaponry";
+    public static final String SPARTAN_SHIELDS = "spartanshields";
     public static final String SPARTAN_FIRE = "spartanfire";
+    public static final String SPARTAN_CATACLYSM = "spartancataclysm";
     public static final String EPIC_FIGHT = "epicfight";
     public static final String SIMPLY_SWORDS = "simplyswords";
     public static final String EPIC_KNIGHTS = "epicknights";
     public static final String TERRAFIRMACRAFT = "terrafirmacraft";
+    public static final String OVERGEARED = "overgeared";
+    public static final String MAZUS_FURNACES = "mazusfurnaces";
+    public static final String SIMPLE_WEAPONS = "simple_weapons";
+    public static final String ADVANCED_NETHERITE = "advancednetherite";
+    public static final String TWILIGHT_FOREST = "twilightforest";
+    public static final String ICE_AND_FIRE = "iceandfire";
+    public static final String CATACLYSM = "cataclysm";
+    public static final String IRONS_SPELLBOOKS = "irons_spellbooks";
+    public static final String SILENT_GEAR = "silentgear";
+    public static final String TETRA = "tetra";
+    public static final String TINKERS_CONSTRUCT = "tconstruct";
 
     /** A switchable integration: the item namespaces it covers and whether only its bundled recipes forge them. */
     public record Integration(String id, String displayName, List<String> namespaces, boolean curated) {}
@@ -47,7 +60,18 @@ public final class Integrations {
             new Integration(SIMPLY_SWORDS, "Simply Swords", List.of(SIMPLY_SWORDS), false),
             new Integration(EPIC_KNIGHTS, "Epic Knights", EPIC_KNIGHTS_NAMESPACES, true),
             // Not curated: Immersive Smithing ships no TerraFirmaCraft data, so opting in means automatic detection.
-            new Integration(TERRAFIRMACRAFT, "TerraFirmaCraft", List.of("tfc", "knightsofterrafirma"), false));
+            new Integration(TERRAFIRMACRAFT, "TerraFirmaCraft", List.of("tfc", "knightsofterrafirma"), false),
+            new Integration(OVERGEARED, "Overgeared", List.of("overgeared", "overgearedspartan", "overgearedxsimplyswords", "overgeared_epic_knights"), true),
+            new Integration(MAZUS_FURNACES, "Mazu's Furnaces", List.of("mazusfurnaces", "mazusfurnaces_overgeared_compat", "mazusfurnaces_overgeared"), true),
+            new Integration(SIMPLE_WEAPONS, "Simple Weapons for Better Combat", List.of(SIMPLE_WEAPONS), true),
+            new Integration(ADVANCED_NETHERITE, "Advanced Netherite", List.of(ADVANCED_NETHERITE), false),
+            new Integration(TWILIGHT_FOREST, "The Twilight Forest", List.of(TWILIGHT_FOREST), false),
+            new Integration(ICE_AND_FIRE, "Ice and Fire", List.of(ICE_AND_FIRE), false),
+            new Integration(CATACLYSM, "L_Ender's Cataclysm", List.of(CATACLYSM), false),
+            new Integration(IRONS_SPELLBOOKS, "Iron's Spells 'n Spellbooks", List.of(IRONS_SPELLBOOKS), false),
+            new Integration(SILENT_GEAR, "Silent Gear", List.of(SILENT_GEAR), true),
+            new Integration(TETRA, "Tetra", List.of(TETRA), true),
+            new Integration(TINKERS_CONSTRUCT, "Tinkers' Construct", List.of(TINKERS_CONSTRUCT, "tinker"), true));
 
     /** The integration covering an item namespace, if any. */
     public static Optional<Integration> forNamespace(String namespace) {
@@ -66,6 +90,17 @@ public final class Integrations {
             case EPIC_KNIGHTS -> ServerConfig.get(ServerConfig.EPIC_KNIGHTS_INTEGRATION)
                     && !ServerConfig.list(ServerConfig.EPIC_KNIGHTS_DISABLED_ADDONS).contains(namespace);
             case TERRAFIRMACRAFT -> ServerConfig.get(ServerConfig.TERRAFIRMACRAFT_INTEGRATION);
+            case OVERGEARED -> ServerConfig.get(ServerConfig.OVERGEARED_INTEGRATION);
+            case MAZUS_FURNACES -> ServerConfig.get(ServerConfig.MAZUS_FURNACES_INTEGRATION);
+            case SIMPLE_WEAPONS -> ServerConfig.get(ServerConfig.SIMPLE_WEAPONS_INTEGRATION);
+            case ADVANCED_NETHERITE -> ServerConfig.get(ServerConfig.ADVANCED_NETHERITE_INTEGRATION);
+            case TWILIGHT_FOREST -> ServerConfig.get(ServerConfig.TWILIGHT_FOREST_INTEGRATION);
+            case ICE_AND_FIRE -> ServerConfig.get(ServerConfig.ICE_AND_FIRE_INTEGRATION);
+            case CATACLYSM -> ServerConfig.get(ServerConfig.CATACLYSM_INTEGRATION);
+            case IRONS_SPELLBOOKS -> ServerConfig.get(ServerConfig.IRONS_SPELLBOOKS_INTEGRATION);
+            case SILENT_GEAR -> ServerConfig.get(ServerConfig.SILENT_GEAR_INTEGRATION);
+            case TETRA -> ServerConfig.get(ServerConfig.TETRA_INTEGRATION);
+            case TINKERS_CONSTRUCT -> ServerConfig.get(ServerConfig.TINKERS_CONSTRUCT_INTEGRATION);
             default -> true;
         };
     }
@@ -97,13 +132,27 @@ public final class Integrations {
     /** The server-config option that switches a namespace's integration off, as the report names selectors. */
     public static String configKey(String namespace) {
         if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(namespace)) return "external workflow owner";
-        if (namespace.equals(SPARTAN_WEAPONRY) || namespace.equals(SPARTAN_FIRE)) return "integrations.spartanWeaponry = false";
+        if (namespace.equals(SPARTAN_WEAPONRY) || namespace.equals(SPARTAN_FIRE)
+                || namespace.equals(SPARTAN_SHIELDS) || namespace.equals(SPARTAN_CATACLYSM)) {
+            return "integrations.spartanWeaponry = false";
+        }
         return switch (forNamespace(namespace).map(Integration::id).orElse("")) {
             case EPIC_FIGHT -> "integrations.epicFight = false";
             case SIMPLY_SWORDS -> "integrations.simplySwords = false";
             case EPIC_KNIGHTS -> ServerConfig.get(ServerConfig.EPIC_KNIGHTS_INTEGRATION)
                     ? "integrations.epicKnightsDisabledAddons = " + namespace : "integrations.epicKnights = false";
             case TERRAFIRMACRAFT -> "integrations.terraFirmaCraft = false";
+            case OVERGEARED -> "integrations.overgeared = false";
+            case MAZUS_FURNACES -> "integrations.mazusFurnaces = false";
+            case SIMPLE_WEAPONS -> "integrations.simpleWeapons = false";
+            case ADVANCED_NETHERITE -> "integrations.advancedNetherite = false";
+            case TWILIGHT_FOREST -> "integrations.twilightForest = false";
+            case ICE_AND_FIRE -> "integrations.iceAndFire = false";
+            case CATACLYSM -> "integrations.cataclysm = false";
+            case IRONS_SPELLBOOKS -> "integrations.ironsSpellbooks = false";
+            case SILENT_GEAR -> "integrations.silentGear = false";
+            case TETRA -> "integrations.tetra = false";
+            case TINKERS_CONSTRUCT -> "integrations.tinkersConstruct = false";
             default -> "integrations (" + namespace + ")";
         };
     }
@@ -123,8 +172,17 @@ public final class Integrations {
         String modId = compatModOf(recipeId);
         if (modId == null) return null;
         if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(modId)) return com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.reason();
-        if ((modId.equals(SPARTAN_WEAPONRY) || modId.equals(SPARTAN_FIRE)) && !ServerConfig.get(ServerConfig.SPARTAN_WEAPONRY_INTEGRATION)) {
+        if ((modId.equals(SPARTAN_WEAPONRY) || modId.equals("spartan_weaponry_unofficial") || modId.equals(SPARTAN_FIRE)
+                || modId.equals(SPARTAN_SHIELDS) || modId.equals(SPARTAN_CATACLYSM))
+                && !ServerConfig.get(ServerConfig.SPARTAN_WEAPONRY_INTEGRATION)) {
             return "Spartan Weaponry integration is disabled in the config";
+        }
+        if (modId.equals(SPARTAN_CATACLYSM) && !ServerConfig.get(ServerConfig.CATACLYSM_INTEGRATION)) {
+            return "L_Ender's Cataclysm integration is disabled in the config (spartancataclysm)";
+        }
+        if ((modId.equals("mazusfurnaces_overgeared") || modId.equals("mazusfurnaces_overgeared_compat"))
+                && (!ServerConfig.get(ServerConfig.MAZUS_FURNACES_INTEGRATION) || !ServerConfig.get(ServerConfig.OVERGEARED_INTEGRATION))) {
+            return "Mazu's Furnaces / Overgeared integration is disabled in the config";
         }
         if (enabled(modId)) return null;
         return forNamespace(modId).map(i -> i.displayName() + " integration is disabled in the config (" + modId + ")")

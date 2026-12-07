@@ -49,7 +49,7 @@ public final class EpicRecipeResolver {
             try {
                 ItemStack result = source.getResultItem(access);
                 if (!result.isEmpty()) byResult.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(source);
-            } catch (RuntimeException ignored) { /* Preserve invalid upstream recipes; they establish no replacement. */ }
+            } catch (RuntimeException | LinkageError ignored) { /* Preserve invalid upstream recipes; they establish no replacement. */ }
         }
         byResult.values().forEach(list -> list.sort(Comparator.comparing(r -> r.getId().toString())));
         AutoRecipeDetector.UpgradeContext upgrades = new AutoRecipeDetector.UpgradeContext(sources, access, materials, smithable);
@@ -102,7 +102,7 @@ public final class EpicRecipeResolver {
                         out.add(resolved);
                         claimed.add(source.getId());
                     }
-                } catch (RuntimeException failure) {
+                } catch (RuntimeException | LinkageError failure) {
                     keep(source, template, "source analysis refused: " + failure.getMessage());
                 }
             }
@@ -208,7 +208,7 @@ public final class EpicRecipeResolver {
                 }
                 if (multiple) base = null; // no inferred value for the several consumed equipment pieces
             }
-        } catch (RuntimeException ignored) { added = ComponentGraph.Fraction.ZERO; base = null; }
+        } catch (RuntimeException | LinkageError ignored) { added = ComponentGraph.Fraction.ZERO; base = null; }
         plans.put(accounting.getId(), new Plan(accounting, added, base));
     }
 

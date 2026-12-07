@@ -32,6 +32,11 @@ public final class ExternalWorkflow {
 
     public static boolean owns(String namespace) { return namespaces().contains(namespace); }
     public static boolean owns(ItemStack stack) { return owns(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace()); }
+    public static boolean ownsEquipment(ItemStack stack) {
+        return owns(stack)
+                || com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(stack)
+                || com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(stack);
+    }
     public static String reason() { namespaces(); return "EXTERNAL_WORKFLOW: " + owner + " owns manufacturing and equipment quality"; }
     private ExternalWorkflow() {}
 }

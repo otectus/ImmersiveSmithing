@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "simple_weapons"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:netherite",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "simple_weapons:diamond_halberd"
+      },
+      "count": 1,
+      "consume_equipment": true
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_upgrade_smithing_template"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "simple_weapons:netherite_halberd"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:halberd",
+  "replaces": [
+    "simple_weapons:netherite_halberd_recipe"
+  ]
+}

@@ -91,13 +91,17 @@ public final class StationGameTests {
         SmithsForgeBlockEntity forge = forge(h);
         SmithsForgeBlockEntity.Result[] err = new SmithsForgeBlockEntity.Result[1];
         h.assertTrue(forge.insertMetal(new ItemStack(Items.IRON_INGOT, 2), 2, false, err) == 2, "Two ingots accepted");
-        h.assertTrue(forge.insertMetal(new ItemStack(Items.RAW_IRON), 1, false, err) == 1, "Raw iron joins the iron batch");
+        net.minecraft.world.item.Item extraDeposit = com.otectus.immersivesmithing.compat.mazusfurnaces.MazusFurnacesCompat.isActive() ? Items.IRON_NUGGET : Items.RAW_IRON;
+        if (extraDeposit == Items.IRON_NUGGET) {
+            h.assertTrue(forge.insertMetal(new ItemStack(Items.RAW_IRON), 1, false, err) == 0, "Raw iron blocked under Mazu");
+        }
+        h.assertTrue(forge.insertMetal(new ItemStack(extraDeposit), 1, false, err) == 1, "Extra iron deposit joins the batch");
         h.assertTrue(forge.insertMetal(new ItemStack(Items.GOLD_INGOT), 1, false, err) == 0 && err[0] == SmithsForgeBlockEntity.Result.WRONG_FAMILY, "Gold is rejected");
         h.assertTrue(forge.insertFuel(new ItemStack(Items.IRON_INGOT), 1, false, err) == 0, "Metal is not fuel");
         h.assertTrue(forge.ignite() == SmithsForgeBlockEntity.Result.NO_FUEL, "Cannot ignite without fuel");
         h.assertTrue(forge.canExtractDeposits(), "Unlit deposits can be taken back");
         ItemStack back = forge.extractLastDeposit();
-        h.assertTrue(back.is(Items.RAW_IRON) && forge.depositUnits() == 18, "Most recent deposit comes back first");
+        h.assertTrue(back.is(extraDeposit) && forge.depositUnits() == 18, "Most recent deposit comes back first");
         h.assertTrue(forge.insertFuel(new ItemStack(Items.COAL, 2), 2, false, err) == 2, "Coal accepted");
         h.assertTrue(forge.ignite() == SmithsForgeBlockEntity.Result.OK, "Ignites");
         h.assertTrue(!forge.canExtractDeposits(), "Burning deposits cannot be taken back");

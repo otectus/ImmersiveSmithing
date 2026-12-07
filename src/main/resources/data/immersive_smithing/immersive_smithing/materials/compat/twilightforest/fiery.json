@@ -1,0 +1,27 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "family": "twilightforest:fiery",
+  "display_name": "material.twilightforest.fiery",
+  "sources": [
+    {
+      "tag": "forge:ingots/fiery",
+      "units": 9
+    },
+    {
+      "tag": "forge:storage_blocks/fiery",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.5,
+  "requires_ignition": false,
+  "tint": "#FF6B1A",
+  "required_fuel_tag": "immersive_smithing:netherite_fuels",
+  "casting": {
+    "ingot": "twilightforest:fiery_ingot"
+  }
+}

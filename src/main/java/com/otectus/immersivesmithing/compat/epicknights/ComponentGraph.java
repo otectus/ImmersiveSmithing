@@ -77,7 +77,7 @@ public final class ComponentGraph {
             try {
                 ItemStack result = recipe.getResultItem(access);
                 if (!result.isEmpty() && isComponent(result.getItem())) sources.computeIfAbsent(result.getItem(), k -> new ArrayList<>()).add(recipe);
-            } catch (RuntimeException ignored) { /* A broken native recipe cannot prove a component's cost. */ }
+            } catch (RuntimeException | LinkageError ignored) { /* A broken native recipe cannot prove a component's cost. */ }
         });
     }
 
@@ -113,7 +113,7 @@ public final class ComponentGraph {
                 value = next;
             }
             result = Optional.ofNullable(value);
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError e) {
             return failed(item, e.getMessage());
         } finally {
             visiting.remove(item);

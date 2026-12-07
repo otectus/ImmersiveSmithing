@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "simple_weapons"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "forge:pendorite",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "simple_weapons:netherite_greatsword"
+      },
+      "count": 1,
+      "consume_equipment": true
+    }
+  ],
+  "result": {
+    "item": "simple_weapons:pendorite_greatsword"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:greatsword"
+}

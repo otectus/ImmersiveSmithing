@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "advancednetherite"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "advancednetherite:netherite_diamond",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "advancednetherite:hoes/upgrade_to_netherite_diamond"
+      },
+      "count": 1,
+      "consume_equipment": true
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_upgrade_smithing_template"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "advancednetherite:netherite_diamond_hoe"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:hoe",
+  "replaces": [
+    "advancednetherite:netherite_diamond_hoe_smithing"
+  ]
+}

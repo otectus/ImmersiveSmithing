@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "simple_weapons"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "enlightened_end"
+      }
+    }
+  ],
+  "policies": [
+    {
+      "items": [
+        "simple_weapons:adamantite_dagger",
+        "simple_weapons:adamantite_fist",
+        "simple_weapons:adamantite_scimitar",
+        "simple_weapons:adamantite_katana",
+        "simple_weapons:adamantite_spear",
+        "simple_weapons:adamantite_sickle",
+        "simple_weapons:adamantite_scythe",
+        "simple_weapons:adamantite_greatsword"
+      ],
+      "disposition": "material_unavailable",
+      "reason": "adamantite_ingot requires Enlightened End"
+    }
+  ]
+}

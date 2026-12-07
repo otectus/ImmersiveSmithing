@@ -1,0 +1,34 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "silentgear"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:tag_empty",
+        "tag": "forge:ingots/azure_electrum"
+      }
+    }
+  ],
+  "family": "forge:azure_electrum",
+  "display_name": "material.forge.azure_electrum",
+  "sources": [
+    {
+      "tag": "forge:ingots/azure_electrum",
+      "units": 9
+    },
+    {
+      "tag": "forge:nuggets/azure_electrum",
+      "units": 1
+    },
+    {
+      "tag": "forge:storage_blocks/azure_electrum",
+      "units": 81
+    }
+  ],
+  "melt_time_multiplier": 1.35,
+  "requires_ignition": true,
+  "tint": "#4DA6E6"
+}

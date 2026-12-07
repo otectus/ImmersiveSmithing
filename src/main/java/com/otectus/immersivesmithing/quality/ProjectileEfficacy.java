@@ -76,7 +76,7 @@ public final class ProjectileEfficacy {
     /** Damage multiplier for a projectile fired or thrown from this stack; 1.0 when quality does not apply. */
     public static double efficacy(ItemStack stack) {
         Optional<QualityData> data = QualityData.get(stack);
-        if (data.isEmpty() || ImmersiveSmithingAPI.isExcluded(stack) || com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(stack)) return 1.0;
+        if (data.isEmpty() || ImmersiveSmithingAPI.isExcluded(stack) || com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.ownsEquipment(stack)) return 1.0;
         for (ISmithingEfficacyHandler handler : ImmersiveSmithingAPI.efficacyHandlers()) {
             if (handler.handles(stack)) return 1.0;
         }

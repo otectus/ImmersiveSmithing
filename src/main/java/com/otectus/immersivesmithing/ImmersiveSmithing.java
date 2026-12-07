@@ -45,6 +45,9 @@ public class ImmersiveSmithing {
         ModParticles.PARTICLES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModLootModifiers.LOOT_MODIFIERS.register(modBus);
+        if (net.minecraftforge.fml.loading.LoadingModList.get().getModFileById("mazusfurnaces") != null) {
+            com.otectus.immersivesmithing.compat.mazusfurnaces.MazusKilnAdapter.register(modBus);
+        }
 
         // Used by built-in data before any datapack loads, so it is registered with the mod.
         net.minecraftforge.common.crafting.CraftingHelper.register(com.otectus.immersivesmithing.compat.ModVersionCondition.Serializer.INSTANCE);

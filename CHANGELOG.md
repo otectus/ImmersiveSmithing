@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.3 — Dual-loader NeoForge 1.21.1 & full mod compatibility
+
+Adds first-class **NeoForge `1.21.1`** support alongside **Forge `1.20.1`**, expanding workstation, weapon, armor, and metallurgy compatibility across the major combat and furnace ecosystems. Network protocol remains **`9`**.
+
+### Added
+
+- **NeoForge `1.21.1` target (`neoforge-1.21.1` branch):** Full data-component port (`ModDataComponents`), `c:*` metal family conventions, singular datapack directories (`recipe/`, `tags/item/`), NeoForge capability hooks, and native `1.21.1` GameTest suite.
+- **Overgeared & add-ons (`integrations.overgeared`):** Per-recipe and per-stack ownership coordination across **Overgeared**, **Overgeared Spartan**, **Overgeared X SimplySwords**, and **Overgeared x Epic Knights**. Keeps hot ingots, unfinished tool heads/parts, failed results, and casts out of smithing stock and recipe auxiliaries; supports verified preheated ingot handoff with timestamp freshness decay; prevents duplicate quality/durability multipliers and free grindstone repairs; restores direct smithing automatically when bridge add-ons are absent.
+- **Mazu's Furnaces & Mazu/Overgeared Compatibility (`integrations.mazusFurnaces`):** Adds `compat/mazusfurnaces/smiths_forge_from_bloomery` when vanilla furnaces are disabled, enforces the `>= 900 C` fuel ceiling and raw-ore blocking in the Smith's Forge, provides conditional kiln cast firing, bloomery steelmaking/reheating, and Nether Forge alloy bridges when `mazusfurnaces_overgeared_compat` is absent (and yields cleanly when installed), and adds durability-scaled recycling (`recycling.scaleRecyclingByDurability`).
+- **Simple Weapons for Better Combat (`1.20.1` only, `integrations.simpleWeapons`):** Covers all `104` registered equipment items across `13` tiers (`simple_weapons 1.4.4`, with `simple_weapons:crowbill` icon marked `non_equipment`) and conditional companion mods (`simplecorinthium`, `oreganized`, `deeperdarker`, `enlightened_end`, `twilightforest`, `random_crits`; notes Oh The Biomes You'll Go / `pendorite` unavailable on `1.20.1`). Adds `katar` (`katar_blade`) and `crowbill` (`beaked_head`) anvil patterns, process profiles, workpiece profiles, 2 new Process Atlas Ponder scenes (`41` total), and Smithing Guide entries.
+- **Extended & modular mod compatibility:**
+  - **The Twilight Forest (`integrations.twilightForest`):** `ironwood` (preserves native starter enchantments), `knightmetal`, `fiery` (suppresses direct fiery tear bypasses), while keeping `steeleaf` excluded.
+  - **Advanced Netherite (`integrations.advancedNetherite`):** Structured base-consuming upgrade routes for `netherite_iron`, `netherite_gold`, `netherite_emerald`, and `netherite_diamond`.
+  - **L_Ender's Cataclysm & Spartan Cataclysm (`integrations.cataclysm`):** Upgrade/forging support across Cataclysm metals and `spartancataclysm` (`120` recipes on `1.20.1`); boss/indestructible weapons (including `the_incinerator` on `1.21.1` `DataComponents.ATTRIBUTE_MODIFIERS`) support quality via `#immersive_smithing:quality_eligible`.
+  - **Iron's Spells 'n Spellbooks (`integrations.ironsSpellbooks`):** Preserves `ISB_Spells` / spell container components across smithing upgrades and Grindstone refinement.
+  - **Ice and Fire (`integrations.iceAndFire`, `1.20.1`):** `45` metal and dragonsteel armor/weapon recipes while leaving dragonscale/chitin/troll-leather armor native.
+  - **NeoForge `1.21.1` ecosystems:** Support for **Spartan Weaponry Unofficial `1.2.4`** (`362` recipes, singular item tags), **Spartan Shields Unofficial `3.2.1`**, **Immersive Armors `1.7.7+1.21.1`**, and **Epic Knights `10.17`**.
+  - **Modular gear coexistence (`integrations.silentGear`, `tetra`, `tinkersConstruct`):** Isolates modular gear and crafting conversion outputs from smithing recipes, quality, crafting quality inheritance, refinement, and recycling while keeping companion alloy ingots meltable and castable.
+
+### Fixed
+
+- Guarded third-party `Recipe#getResultItem(...)` inspections against `LinkageError` alongside `RuntimeException` so mismatched optional add-on jars cannot crash datapack reload.
+- Fixed NeoForge `1.21.1` intrinsic attack-damage inspection (`EquipmentClassifier.hasOwnAttackDamage`) to read `DataComponents.ATTRIBUTE_MODIFIERS` before `Item#getDefaultAttributeModifiers(stack)`.
+- Isolated modular conversion outputs (such as `silentgear:gear/convert/iron_sword`) from crafting-table quality/recycling inheritance.
+
 ## 1.3.2 — Smithing's own work view; Diegesis is no longer needed
 
 **Diegesis is no longer needed.** The close-up work views are Smithing's own again. They are built from the 1.3.0 view and

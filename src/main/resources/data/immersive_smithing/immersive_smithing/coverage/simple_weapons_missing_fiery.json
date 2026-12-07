@@ -1,0 +1,31 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "simple_weapons"
+    },
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:mod_loaded",
+        "modid": "twilightforest"
+      }
+    }
+  ],
+  "policies": [
+    {
+      "items": [
+        "simple_weapons:fiery_dagger",
+        "simple_weapons:fiery_fist",
+        "simple_weapons:fiery_scimitar",
+        "simple_weapons:fiery_katana",
+        "simple_weapons:fiery_spear",
+        "simple_weapons:fiery_sickle",
+        "simple_weapons:fiery_scythe",
+        "simple_weapons:fiery_greatsword"
+      ],
+      "disposition": "material_unavailable",
+      "reason": "fiery_ingot requires The Twilight Forest"
+    }
+  ]
+}
