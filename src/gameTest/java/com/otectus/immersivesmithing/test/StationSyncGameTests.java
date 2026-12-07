@@ -16,9 +16,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import static com.otectus.immersivesmithing.test.TestSupport.STATION;
 
@@ -33,7 +33,7 @@ public final class StationSyncGameTests {
 
     private static void deliver(BlockEntity server, BlockEntity client) {
         ClientboundBlockEntityDataPacket packet = (ClientboundBlockEntityDataPacket) server.getUpdatePacket();
-        client.onDataPacket(null, packet);
+        client.onDataPacket(null, packet, server.getLevel().registryAccess());
     }
 
     @GameTest(template = "empty")

@@ -1,5 +1,6 @@
 package com.otectus.immersivesmithing.block;
 
+import com.mojang.serialization.MapCodec;
 import com.otectus.immersivesmithing.api.ImmersiveSmithingAPI;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.config.ServerConfig;
@@ -11,7 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +44,7 @@ import org.jetbrains.annotations.Nullable;
  * their block entity the first time they are used. Scores are capped at 100 and Faulty items cannot be refined.
  */
 public class SmithsGrindstoneBlock extends BaseEntityBlock {
+    public static final MapCodec<SmithsGrindstoneBlock> CODEC = simpleCodec(SmithsGrindstoneBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     /** Base plank, two uprights, the wheel and its axle (1.2 geometry). */
     private static final StationShape SHAPE = new StationShape(Shapes.or(
@@ -59,6 +61,11 @@ public class SmithsGrindstoneBlock extends BaseEntityBlock {
     public SmithsGrindstoneBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     @Override
@@ -117,17 +124,18 @@ public class SmithsGrindstoneBlock extends BaseEntityBlock {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        ItemStack held = player.getItemInHand(hand);
-        if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) return InteractionResult.PASS;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof SmithsGrindstoneBlockEntity stone) {
             if (WorkLeases.heldByOther(level, pos, sp.getUUID())) Feedback.fail(sp, "station_in_use");
             else GrindstoneActions.use(sp, stone, hand, held);
         }
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     /** What {@code smith} pays for one refinement of {@code piece}: {@link #levelCost(int)} through the registered cost modifiers. */

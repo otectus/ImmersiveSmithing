@@ -3,23 +3,23 @@
   "display_name": "material.immersive_smithing.gold",
   "sources": [
     {
-      "tag": "forge:ingots/gold",
+      "tag": "c:ingots/gold",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/gold",
+      "tag": "c:nuggets/gold",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/gold",
+      "tag": "c:storage_blocks/gold",
       "units": 81
     },
     {
-      "tag": "forge:raw_materials/gold",
+      "tag": "c:raw_materials/gold",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/raw_gold",
+      "tag": "c:storage_blocks/raw_gold",
       "units": 81
     }
   ],

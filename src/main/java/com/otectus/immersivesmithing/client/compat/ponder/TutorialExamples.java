@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 final class TutorialExamples {
     /** The demonstrating smith: a fixed identity that no real player has. */
     static final UUID SMITH = UUID.nameUUIDFromBytes("immersive_smithing:tutorial_smith".getBytes(StandardCharsets.UTF_8));
-    static final ResourceLocation IRON = new ResourceLocation("minecraft", "iron");
+    static final ResourceLocation IRON = ResourceLocation.fromNamespaceAndPath("minecraft", "iron");
     /** A comfortable working heat for examples (inside every bundled ideal band). */
     static final int IDEAL = 6600;
     private static final AtomicInteger INVALID = new AtomicInteger();
@@ -278,11 +278,12 @@ final class TutorialExamples {
         if (mc.level == null || !com.otectus.immersivesmithing.client.guide.KnowledgeView.available()) return ItemStack.EMPTY;
         Item best = null;
         String bestName = null;
-        for (var recipe : mc.level.getRecipeManager().getAllRecipesFor(com.otectus.immersivesmithing.registry.ModRecipeTypes.SMITHING.get())) {
+        for (var holder : mc.level.getRecipeManager().getAllRecipesFor(com.otectus.immersivesmithing.registry.ModRecipeTypes.SMITHING.get())) {
+            var recipe = holder.value();
             ProcessProfile resolved = com.otectus.immersivesmithing.client.guide.KnowledgeView.resolve(recipe);
             if (resolved == null || !resolved.id().equals(profile)) continue;
             Item item = recipe.resultItem();
-            ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+            ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
             String name = key == null ? "" : key.toString();
             if (bestName == null || name.compareTo(bestName) < 0) {
                 best = item;

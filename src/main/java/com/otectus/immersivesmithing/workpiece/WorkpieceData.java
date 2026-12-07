@@ -6,14 +6,12 @@ import com.otectus.immersivesmithing.work.WorkStage;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Objects;
+
 /**
  * An unfinished piece of equipment. It lives in Smithing Tongs, on a Smith's Anvil, on the forge's reheat rest, in a
  * Smith's Trough during a quench, or in a dropped Hot Workpiece item, and becomes the usable target stack only through
  * {@link com.otectus.immersivesmithing.work.SmithingCompletionService}. Exactly one holder has it at any time.
- *
- * <p>{@code forgeScore} and {@code anvilScore} are the finalized phase scores (-1 until finalized): the anvil score when the
- * quench begins, the forge score when it ends. Legacy pieces keep the scores they were saved with ({@link ProcessState#LEGACY_FORGE},
- * {@link ProcessState#LEGACY_ANVIL}).</p>
  */
 public record WorkpieceData(
         ItemStack target,
@@ -33,10 +31,6 @@ public record WorkpieceData(
         this(target, recipeId, family, metalUnits, forgeScore, anvilScore, faulty, state, anvilPattern, metalUnits);
     }
 
-    /**
-     * A piece in the old two-state form (what version 1 and 2 payloads contain), migrated: a FORGED piece keeps its forge
-     * score and is shaped again; a SHAPED one keeps both scores and only needs its quench. Neither is charged for components.
-     */
     public WorkpieceData(ItemStack target, ResourceLocation recipeId, ResourceLocation family, int metalUnits,
                          int forgeScore, int anvilScore, boolean faulty, WorkpieceState state, ResourceLocation anvilPattern,
                          int recoverableUnits) {
@@ -47,6 +41,11 @@ public record WorkpieceData(
     private static ProcessState legacyProcess(WorkpieceState state, ItemStack target, ResourceLocation family, ResourceLocation pattern) {
         var profile = ProcessResolver.forLegacy(pattern, target);
         return ProcessState.legacy(state == WorkpieceState.SHAPED, profile, ProcessResolver.thermal(family, profile));
+    }
+
+    public WorkpieceData copy() {
+        return new WorkpieceData(target.copy(), recipeId, family, metalUnits, forgeScore, anvilScore, faulty,
+                anvilPattern, recoverableUnits, process.copy());
     }
 
     /** The old two-state view, for tooltips, Jade and API callers. */
@@ -80,5 +79,24 @@ public record WorkpieceData(
         if (value == null) return Math.max(0, Math.min(recoverableUnits, metalUnits));
         if (!value.family().equals(family)) return 0;
         return (int) Math.max(0, Math.min((long) recoverableUnits, (long) value.units() * target.getCount()));
+    }
+
+    public boolean contentEquals(WorkpieceData o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        return metalUnits == o.metalUnits && forgeScore == o.forgeScore && anvilScore == o.anvilScore
+                && faulty == o.faulty && recoverableUnits == o.recoverableUnits
+                && ItemStack.matches(target, o.target)
+                && Objects.equals(recipeId, o.recipeId)
+                && Objects.equals(family, o.family)
+                && Objects.equals(anvilPattern, o.anvilPattern)
+                && process.contentEquals(o.process);
+    }
+
+    public int contentHashCode() {
+        int h = Objects.hash(recipeId, family, metalUnits, forgeScore, anvilScore, faulty, anvilPattern, recoverableUnits);
+        h = 31 * h + ItemStack.hashItemAndComponents(target);
+        h = 31 * h + process.contentHashCode();
+        return h;
     }
 }

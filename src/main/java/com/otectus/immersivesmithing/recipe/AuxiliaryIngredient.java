@@ -2,11 +2,15 @@ package com.otectus.immersivesmithing.recipe;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.util.GsonHelper;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.crafting.CraftingHelper;
 
 /**
  * A non-metal ingredient (sticks, leather, gems...) consumed from the smith's inventory when forging starts.
@@ -16,26 +20,34 @@ import net.minecraftforge.common.crafting.CraftingHelper;
  */
 public record AuxiliaryIngredient(Ingredient ingredient, int count, boolean consumesEquipment) {
 
+    public static final Codec<AuxiliaryIngredient> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+            Ingredient.CODEC_NONEMPTY.fieldOf("ingredient").forGetter(AuxiliaryIngredient::ingredient),
+            Codec.INT.validate(c -> c > 0 ? DataResult.success(c) : DataResult.error(() -> "Auxiliary count must be positive"))
+                    .optionalFieldOf("count", 1).forGetter(AuxiliaryIngredient::count),
+            Codec.BOOL.optionalFieldOf("consume_equipment", false).forGetter(AuxiliaryIngredient::consumesEquipment)
+    ).apply(inst, AuxiliaryIngredient::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, AuxiliaryIngredient> STREAM_CODEC = StreamCodec.composite(
+            Ingredient.CONTENTS_STREAM_CODEC, AuxiliaryIngredient::ingredient,
+            ByteBufCodecs.VAR_INT, AuxiliaryIngredient::count,
+            ByteBufCodecs.BOOL, AuxiliaryIngredient::consumesEquipment,
+            AuxiliaryIngredient::new
+    );
+
     public AuxiliaryIngredient(Ingredient ingredient, int count) {
         this(ingredient, count, false);
     }
 
     public static AuxiliaryIngredient fromJson(JsonObject json) {
-        Ingredient ingredient = CraftingHelper.getIngredient(json.get("ingredient"), false);
-        int count = GsonHelper.getAsInt(json, "count", 1);
-        if (count <= 0) throw new JsonParseException("Auxiliary count must be positive");
-        boolean equipment = GsonHelper.getAsBoolean(json, "consume_equipment", false);
-        return new AuxiliaryIngredient(ingredient, count, equipment);
+        return CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
     }
 
-    public void write(FriendlyByteBuf buf) {
-        ingredient.toNetwork(buf);
-        buf.writeVarInt(count);
-        buf.writeBoolean(consumesEquipment);
+    public void write(RegistryFriendlyByteBuf buf) {
+        STREAM_CODEC.encode(buf, this);
     }
 
-    public static AuxiliaryIngredient read(FriendlyByteBuf buf) {
-        return new AuxiliaryIngredient(Ingredient.fromNetwork(buf), buf.readVarInt(), buf.readBoolean());
+    public static AuxiliaryIngredient read(RegistryFriendlyByteBuf buf) {
+        return STREAM_CODEC.decode(buf);
     }
 
     /** A representative stack for display, with this ingredient's count. */

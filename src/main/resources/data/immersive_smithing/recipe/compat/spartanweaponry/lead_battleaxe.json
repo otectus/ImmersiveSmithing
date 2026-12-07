@@ -1,0 +1,47 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "battleaxe",
+        "lead"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/lead"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:lead",
+  "metal_units": 45,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "c:rods/wooden"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "spartanweaponry:handle"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartanweaponry:lead_battleaxe"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:battleaxe",
+  "replaces": [
+    "spartanweaponry:lead_battleaxe"
+  ]
+}

@@ -1,8 +1,12 @@
 package com.otectus.immersivesmithing.material;
 
-import com.otectus.immersivesmithing.quality.QualityData;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.otectus.immersivesmithing.recipe.SmithingData;
-import net.minecraft.nbt.CompoundTag;
+import com.otectus.immersivesmithing.registry.ModDataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -11,35 +15,41 @@ import java.util.Optional;
 
 /** Per-piece metal accounting, independent of quality: a discounted forging cannot return its undiscounted cost. */
 public final class RecyclingData {
-    private static final String FAMILY = "RecyclingFamily";
-    private static final String UNITS = "RecyclingUnits";
+    public record Entry(ResourceLocation family, int units) {
+        public static final Codec<Entry> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                ResourceLocation.CODEC.fieldOf("family").forGetter(Entry::family),
+                Codec.INT.fieldOf("units").forGetter(Entry::units)
+        ).apply(inst, Entry::new));
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
+                ResourceLocation.STREAM_CODEC, Entry::family,
+                ByteBufCodecs.VAR_INT, Entry::units,
+                Entry::new
+        );
+    }
 
     public static void record(ItemStack stack, ResourceLocation family, int units) {
-        CompoundTag root = stack.getOrCreateTagElement(QualityData.ROOT);
-        root.putString(FAMILY, family.toString());
-        root.putInt(UNITS, Math.max(0, units));
+        stack.set(ModDataComponents.RECYCLING.get(), new Entry(family, Math.max(0, units)));
     }
 
     private static boolean hasRecord(ItemStack stack) {
-        CompoundTag root = stack.getTagElement(QualityData.ROOT);
-        return root != null && (root.contains(FAMILY) || root.contains(UNITS));
+        return stack.has(ModDataComponents.RECYCLING.get());
     }
 
     /** Old/found pieces retain their normal value. A recorded cap can only reduce it, before efficiency is applied. */
     static Optional<RecyclingValue> limit(ItemStack stack, RecyclingValue value) {
-        if (!hasRecord(stack)) return Optional.of(value);
-        CompoundTag root = stack.getTagElement(QualityData.ROOT);
+        Entry entry = stack.get(ModDataComponents.RECYCLING.get());
+        if (entry == null) return Optional.of(value);
         // Unknown or changed composition is not permission to refund a different metal.
-        if (!value.family().toString().equals(root.getString(FAMILY))) return Optional.empty();
-        int units = Math.min(value.units(), Math.max(0, root.getInt(UNITS)));
+        if (!value.family().equals(entry.family())) return Optional.empty();
+        int units = Math.min(value.units(), Math.max(0, entry.units()));
         return Optional.of(new RecyclingValue(value.family(), units, value.rule()));
     }
 
     /**
      * A crafting repair/remake must not wash off a discount, even with quality inheritance disabled or two graded
      * inputs. Count one consumed item per occupied crafting slot, including added raw stock of the result's metal;
-     * never refund more than either the result's usual value or the known metal in those inputs. Native smithing
-     * upgrades already copy the base's whole tag. A new forging replaces this accounting at the quench.
+     * never refund more than either the result's usual value or the known metal in those inputs.
      */
     public static void inherit(ItemStack result, Container inputs) {
         if (result.isEmpty()) return;

@@ -1,20 +1,26 @@
 package com.otectus.immersivesmithing.compat.epicknights;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ChargedProjectiles;
+import net.minecraft.world.item.component.CustomData;
 
 /** Loaded ammunition belongs to the weapon. Destructive operations require it to be fired/unloaded natively first. */
 public final class LoadedEquipment {
     public static boolean hasPayload(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag == null) return false;
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         String mod = BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace();
         return switch (mod) {
             case "thirtyyearswar" -> tag.getBoolean("Charged");
-            case "medieval_boomsticks" -> tag.getBoolean("Charged") || tag.getBoolean("recharge")
-                    || !tag.getList("ChargedProjectiles", Tag.TAG_COMPOUND).isEmpty();
+            case "medieval_boomsticks" -> {
+                ChargedProjectiles charged = stack.get(DataComponents.CHARGED_PROJECTILES);
+                yield tag.getBoolean("Charged") || tag.getBoolean("recharge")
+                        || !tag.getList("ChargedProjectiles", Tag.TAG_COMPOUND).isEmpty()
+                        || (charged != null && !charged.isEmpty());
+            }
             case "fletchery" -> tag.getDouble("loaded") > 0;
             case "artillery_addon" -> artilleryPayload(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), tag);
             default -> false;

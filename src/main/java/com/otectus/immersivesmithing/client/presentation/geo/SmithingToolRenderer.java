@@ -26,9 +26,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.BakedModelWrapper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
@@ -82,9 +82,9 @@ public final class SmithingToolRenderer extends GeoItemRenderer<SmithingToolItem
         Map<Item, BakedModel> next = new IdentityHashMap<>();
         for (SmithingTier tier : SmithingTier.values()) {
             for (Item item : new Item[]{ModItems.tongs(tier), ModItems.hammer(tier)}) {
-                ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
+                ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
                 if (id == null) continue;
-                ModelResourceLocation modelId = new ModelResourceLocation(id, "inventory");
+                ModelResourceLocation modelId = ModelResourceLocation.inventory(id);
                 BakedModel model = event.getModels().get(modelId);
                 if (model == null) continue;
                 next.put(item, new RenderDelegate(model));

@@ -1,34 +1,34 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:not",
+      "type": "neoforge:not",
       "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:ingots/invar"
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/invar"
       }
     }
   ],
-  "family": "forge:invar",
-  "display_name": "material.forge.invar",
+  "family": "c:invar",
+  "display_name": "material.c.invar",
   "sources": [
     {
-      "tag": "forge:ingots/invar",
+      "tag": "c:ingots/invar",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/invar",
+      "tag": "c:nuggets/invar",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/invar",
+      "tag": "c:storage_blocks/invar",
       "units": 81
     },
     {
-      "tag": "forge:raw_materials/invar",
+      "tag": "c:raw_materials/invar",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/raw_invar",
+      "tag": "c:storage_blocks/raw_invar",
       "units": 81
     }
   ],

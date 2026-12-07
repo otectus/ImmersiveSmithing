@@ -1,0 +1,42 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mazusfurnaces"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "overgeared"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "mazusfurnaces_overgeared_compat"
+      }
+    }
+  ],
+  "type": "mazusfurnaces:nether_forge",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_scrap"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "overgeared:heated_netherite_alloy",
+    "count": 1
+  },
+  "experience": 3.0,
+  "cookingtime": 800,
+  "min_temperature": 1700,
+  "separate_slots": true
+}

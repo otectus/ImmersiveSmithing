@@ -1,5 +1,7 @@
 package com.otectus.immersivesmithing.compat.epicknights;
 
+import com.google.gson.JsonArray;
+import com.mojang.serialization.JsonOps;
 import com.otectus.immersivesmithing.material.MaterialRegistry;
 import com.otectus.immersivesmithing.recipe.SourceRecipes;
 import net.minecraft.core.RegistryAccess;
@@ -9,6 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.math.BigInteger;
 import java.util.*;
@@ -64,19 +67,19 @@ public final class ComponentGraph {
 
     private final MaterialRegistry materials;
     private final RegistryAccess access;
-    private final Map<Item, List<Recipe<?>>> sources = new HashMap<>();
+    private final Map<Item, List<RecipeHolder<?>>> sources = new HashMap<>();
     private final Map<Item, Optional<Value>> cache = new HashMap<>();
     private final Map<Item, String> reasons = new HashMap<>();
     private final Set<Item> visiting = new HashSet<>();
     private int visits;
 
-    public ComponentGraph(Collection<Recipe<?>> recipes, RegistryAccess access, MaterialRegistry materials) {
+    public ComponentGraph(Collection<RecipeHolder<?>> recipes, RegistryAccess access, MaterialRegistry materials) {
         this.access = access;
         this.materials = materials;
-        recipes.stream().sorted(Comparator.comparing(r -> r.getId().toString())).forEach(recipe -> {
+        recipes.stream().sorted(Comparator.comparing(r -> r.id().toString())).forEach(holder -> {
             try {
-                ItemStack result = recipe.getResultItem(access);
-                if (!result.isEmpty() && isComponent(result.getItem())) sources.computeIfAbsent(result.getItem(), k -> new ArrayList<>()).add(recipe);
+                ItemStack result = holder.value().getResultItem(access);
+                if (!result.isEmpty() && isComponent(result.getItem())) sources.computeIfAbsent(result.getItem(), k -> new ArrayList<>()).add(holder);
             } catch (RuntimeException | LinkageError ignored) { /* A broken native recipe cannot prove a component's cost. */ }
         });
     }
@@ -97,19 +100,20 @@ public final class ComponentGraph {
         if (visiting.size() >= 64 || ++visits > 4096 || !visiting.add(item)) return failed(item, "cycle or component graph limit");
         Optional<Value> result;
         try {
-            List<Recipe<?>> recipes = sources.getOrDefault(item, List.of());
+            List<RecipeHolder<?>> recipes = sources.getOrDefault(item, List.of());
             if (recipes.isEmpty()) return failed(item, "no active component recipe");
             Value value = null;
-            for (Recipe<?> recipe : recipes) {
-                if (SourceRecipes.kind(recipe) != SourceRecipes.Kind.PLAIN_CRAFTING) return failed(item, "nonstandard component serializer: " + recipe.getId());
+            for (RecipeHolder<?> holder : recipes) {
+                Recipe<?> recipe = holder.value();
+                if (SourceRecipes.kind(recipe) != SourceRecipes.Kind.PLAIN_CRAFTING) return failed(item, "nonstandard component serializer: " + holder.id());
                 ItemStack output = recipe.getResultItem(access);
-                if (output.getCount() <= 0 || output.getCount() > output.getMaxStackSize() || output.hasTag()) {
-                    return failed(item, "invalid count or stateful component output: " + recipe.getId());
+                if (output.getCount() <= 0 || output.getCount() > output.getMaxStackSize() || !output.isComponentsPatchEmpty()) {
+                    return failed(item, "invalid count or stateful component output: " + holder.id());
                 }
                 Value next = construction(recipe.getIngredients()).orElse(null);
-                if (next == null) return failed(item, "ambiguous or unknown component ingredients: " + recipe.getId());
+                if (next == null) return failed(item, "ambiguous or unknown component ingredients: " + holder.id());
                 next = next.divide(output.getCount());
-                if (value != null && !value.signature().equals(next.signature())) return failed(item, "component routes disagree: " + recipe.getId());
+                if (value != null && !value.signature().equals(next.signature())) return failed(item, "component routes disagree: " + holder.id());
                 value = next;
             }
             result = Optional.ofNullable(value);
@@ -126,7 +130,7 @@ public final class ComponentGraph {
     public Map<Item, MaterialRegistry.Entry> integralSources() {
         Map<Item, MaterialRegistry.Entry> out = new HashMap<>();
         for (String name : new TreeSet<>(COMPONENTS)) {
-            ResourceLocation id = new ResourceLocation(name);
+            ResourceLocation id = ResourceLocation.parse(name);
             if (!BuiltInRegistries.ITEM.containsKey(id)) continue;
             Item item = BuiltInRegistries.ITEM.get(id);
             item(item).filter(value -> value.metal().integral() && value.metal().floor() > 0 && value.auxiliary().isEmpty())
@@ -137,12 +141,12 @@ public final class ComponentGraph {
 
     /** An ingredient may expand only when every alternative has identical verified metal and nonmetal costs. */
     public Optional<Value> ingredient(Ingredient ingredient) {
-        if (ingredient.getClass() != Ingredient.class) return Optional.empty();
+        if (ingredient.isCustom()) return Optional.empty();
         ItemStack[] alternatives = ingredient.getItems();
         if (alternatives.length == 0 || alternatives.length > 1024) return Optional.empty();
         Value same = null;
         for (ItemStack stack : alternatives) {
-            if (stack.hasTag() || stack.hasCraftingRemainingItem()) return Optional.empty();
+            if (!stack.isComponentsPatchEmpty() || stack.hasCraftingRemainingItem()) return Optional.empty();
             Value value = item(stack.getItem()).orElse(null);
             if (value == null || (same != null && !same.signature().equals(value.signature()))) return Optional.empty();
             same = value;
@@ -173,7 +177,7 @@ public final class ComponentGraph {
     }
 
     public static void add(Map<String, Part> auxiliary, Ingredient ingredient, Fraction count) {
-        String key = ingredient.toJson().toString();
+        String key = Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient).result().orElseGet(JsonArray::new).toString();
         auxiliary.merge(key, new Part(ingredient, count), (a, b) -> new Part(a.ingredient(), a.count().add(b.count())));
     }
 

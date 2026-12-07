@@ -29,13 +29,14 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 
 import java.util.List;
 
@@ -48,9 +49,9 @@ import java.util.List;
  * the same way, but never as the station the player works at.
  */
 public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlockEntity> {
-    private static final ResourceLocation LAVA = new ResourceLocation("block/lava_still");
+    private static final ResourceLocation LAVA = ResourceLocation.parse("block/lava_still");
     private static final ResourceLocation MOLTEN = ImmersiveSmithing.id("block/molten_metal");
-    private static final ResourceLocation PAPER = new ResourceLocation("block/white_wool");
+    private static final ResourceLocation PAPER = ResourceLocation.parse("block/white_wool");
     private static final float[][] PILE = {
             {0.42F, 0.62F, 0F}, {0.62F, 0.62F, 0F}, {0.42F, 0.72F, 90F},
             {0.62F, 0.72F, 90F}, {0.42F, 0.62F, 0F}, {0.62F, 0.72F, 0F}
@@ -69,6 +70,11 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
 
     @Override
     public int getViewDistance() { return 48; }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(SmithsForgeBlockEntity be) {
+        return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(1.0, 1.5, 1.0);
+    }
 
     @Override
     public void render(SmithsForgeBlockEntity forge, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -191,7 +197,7 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
         pose.popPose();
         if (forge.plan() == null || forge.getLevel() == null) return;
         ItemStack planned = forge.getLevel().getRecipeManager().byKey(forge.plan())
-                .map(r -> r.getResultItem(forge.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
+                .map(r -> r.value().getResultItem(forge.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
         if (planned.isEmpty()) return;
         // The pinned drawing: a sheet on the left rim with the piece drawn on it.
         RenderUtil.horizontalQuad(pose, buffers.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS)), RenderUtil.sprite(PAPER),
@@ -215,7 +221,7 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
         }
     }
 
-    private static void mesh(ResourceLocation model, float x, float y, float z, float yaw, PoseStack pose,
+    private static void mesh(ModelResourceLocation model, float x, float y, float z, float yaw, PoseStack pose,
                              MultiBufferSource buffers, int light, int color) {
         pose.pushPose();
         pose.translate(x, y, z);

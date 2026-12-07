@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mazusfurnaces"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "overgeared"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "mazusfurnaces_overgeared_compat"
+      }
+    }
+  ],
+  "type": "mazusfurnaces:bloomery",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "overgeared:heated_copper_ingot",
+    "count": 1
+  },
+  "experience": 0.0,
+  "cookingtime": 100,
+  "min_temperature": 700
+}

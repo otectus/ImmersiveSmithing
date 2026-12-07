@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "epicknights_open_helms"
+    },
+    {
+      "type": "immersive_smithing:mod_version",
+      "modid": "epicknights_open_helms",
+      "versions": "[1.3]"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "epicknights_open_helms:onepiecesallet_helmet"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:steel",
+  "source_policy": "epic_knights",
+  "result": {
+    "id": "epicknights_open_helms:onepiecesallet_helmet"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:helmet",
+  "replaces": [
+    "epicknights_open_helms:onepiecesalletrecipe"
+  ]
+}

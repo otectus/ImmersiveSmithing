@@ -37,6 +37,7 @@
   "jitter": 0.03,
   "time_multiplier": 1.0,
   "categories": [
-    "spartanweaponry:boomerangs"
+    "spartanweaponry:boomerangs",
+    "spartan_weaponry_unofficial:boomerang"
   ]
 }

@@ -21,8 +21,8 @@ import java.util.Set;
  * enchantment glint is left out. Items drawn by their own renderer (a shield, a banner) are left out entirely.
  */
 public final class SeeThrough {
-    private static final Set<RenderType> GLINTS = Set.of(RenderType.glint(), RenderType.glintTranslucent(), RenderType.glintDirect(),
-            RenderType.entityGlint(), RenderType.entityGlintDirect(), RenderType.armorGlint(), RenderType.armorEntityGlint());
+    private static final Set<RenderType> GLINTS = Set.of(RenderType.glint(), RenderType.glintTranslucent(),
+            RenderType.entityGlint(), RenderType.entityGlintDirect(), RenderType.armorEntityGlint());
     private static final VertexConsumer NOWHERE = new Faded(null, 0F);
 
     /** Draws {@code stack} as the item renderer would ({@link ItemDisplayContext#NONE}), at {@code opacity} (0 to 1). */
@@ -38,60 +38,48 @@ public final class SeeThrough {
     /** Every vertex as given, its alpha scaled; with no buffer behind it, nothing is drawn. */
     private record Faded(@Nullable VertexConsumer out, float alpha) implements VertexConsumer {
         @Override
-        public VertexConsumer vertex(double x, double y, double z) {
-            if (out != null) out.vertex(x, y, z);
+        public VertexConsumer addVertex(float x, float y, float z) {
+            if (out != null) out.addVertex(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer color(int red, int green, int blue, int a) {
-            if (out != null) out.color(red, green, blue, Math.round(a * alpha));
+        public VertexConsumer setColor(int red, int green, int blue, int a) {
+            if (out != null) out.setColor(red, green, blue, Math.round(a * alpha));
             return this;
         }
 
         @Override
-        public VertexConsumer uv(float u, float v) {
-            if (out != null) out.uv(u, v);
+        public VertexConsumer setUv(float u, float v) {
+            if (out != null) out.setUv(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer overlayCoords(int u, int v) {
-            if (out != null) out.overlayCoords(u, v);
+        public VertexConsumer setUv1(int u, int v) {
+            if (out != null) out.setUv1(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer uv2(int u, int v) {
-            if (out != null) out.uv2(u, v);
+        public VertexConsumer setUv2(int u, int v) {
+            if (out != null) out.setUv2(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer normal(float x, float y, float z) {
-            if (out != null) out.normal(x, y, z);
+        public VertexConsumer setNormal(float x, float y, float z) {
+            if (out != null) out.setNormal(x, y, z);
             return this;
         }
 
         @Override
-        public void endVertex() {
-            if (out != null) out.endVertex();
-        }
-
-        @Override
-        public void vertex(float x, float y, float z, float red, float green, float blue, float a, float u, float v, int overlay, int light,
-                           float nx, float ny, float nz) {
-            if (out != null) out.vertex(x, y, z, red, green, blue, a * alpha, u, v, overlay, light, nx, ny, nz);
-        }
-
-        @Override
-        public void defaultColor(int red, int green, int blue, int a) {
-            if (out != null) out.defaultColor(red, green, blue, Math.round(a * alpha));
-        }
-
-        @Override
-        public void unsetDefaultColor() {
-            if (out != null) out.unsetDefaultColor();
+        public void addVertex(float x, float y, float z, int color, float u, float v, int overlay, int light,
+                              float nx, float ny, float nz) {
+            if (out != null) {
+                int a = Math.round(((color >>> 24) & 0xFF) * alpha);
+                out.addVertex(x, y, z, (a << 24) | (color & 0xFFFFFF), u, v, overlay, light, nx, ny, nz);
+            }
         }
     }
 

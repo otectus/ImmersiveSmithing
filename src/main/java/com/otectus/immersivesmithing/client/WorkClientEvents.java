@@ -9,11 +9,13 @@ import com.otectus.immersivesmithing.client.station.StationFocus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
 
 /**
  * Forge-bus client hooks of station work outside the work view: World-view input and effects each tick, and the World-view
@@ -29,8 +31,7 @@ public final class WorkClientEvents {
     }
 
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public static void onClientTick(ClientTickEvent.Post event) {
         WorldViewInput.tick();
         com.otectus.immersivesmithing.client.guide.GuideNavigator.tick();
         com.otectus.immersivesmithing.client.presentation.SmithingPresentation.tick();
@@ -49,18 +50,18 @@ public final class WorkClientEvents {
 
     /** Who holds the tools drawn during this entity's render (the 3D tongs' grip timing). */
     @SubscribeEvent
-    public static void onRenderLivingPre(net.minecraftforge.client.event.RenderLivingEvent.Pre<?, ?> event) {
+    public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
         com.otectus.immersivesmithing.client.presentation.geo.ToolRenderContext.beginEntity(event.getEntity());
     }
 
     @SubscribeEvent
-    public static void onRenderLivingPost(net.minecraftforge.client.event.RenderLivingEvent.Post<?, ?> event) {
+    public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
         com.otectus.immersivesmithing.client.presentation.geo.ToolRenderContext.endEntity(event.getEntity());
     }
 
     /** First person: the local player holds what the hand renderer draws. */
     @SubscribeEvent
-    public static void onRenderHand(net.minecraftforge.client.event.RenderHandEvent event) {
+    public static void onRenderHand(RenderHandEvent event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) com.otectus.immersivesmithing.client.presentation.geo.ToolRenderContext.beginEntity(mc.player);
     }

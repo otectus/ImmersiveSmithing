@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:knightmetal",
+  "metal_units": 18,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "c:rods/wooden"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "twilightforest:knightmetal_sword"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:sword",
+  "replaces": [
+    "twilightforest:equipment/knightmetal_sword"
+  ]
+}

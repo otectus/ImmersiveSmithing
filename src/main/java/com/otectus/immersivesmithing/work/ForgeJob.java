@@ -1,6 +1,7 @@
 package com.otectus.immersivesmithing.work;
 
 import com.otectus.immersivesmithing.workpiece.WorkpieceData;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -14,15 +15,11 @@ import java.util.UUID;
 
 /**
  * A committed forge job: metal reserved in the reservoir, the exact auxiliary stacks in escrow, and the rough billet on
- * the tray with its heat. Everything needed to finish is frozen here at commitment (target stack, recovery cap, process
- * profile, heat bands), so a datapack reload never changes a job in progress. Until the billet is drawn, cancelling
- * releases the reservation and refunds the escrow once; drawing moves the units out of the reservoir and the escrow into
- * the workpiece in one step.
+ * the tray with its heat.
  */
 public final class ForgeJob {
     public UUID id;
     public UUID owner;
-    /** Game time of the owner's last action on this job; others may take it over once it is old enough. */
     public long lastTouch;
     public ResourceLocation recipeId;
     public ResourceLocation family;
@@ -46,12 +43,10 @@ public final class ForgeJob {
         return ThermalRules.mean(heat);
     }
 
-    /** Ready to draw: the coolest zone is workable. */
     public boolean drawable() {
         return ThermalRules.coolest(heat) >= thermal.workableMin();
     }
 
-    /** The workpiece this billet becomes when drawn; its heat preparation is recorded now and never again. */
     public WorkpieceData draw() {
         ProcessState p = ProcessState.fresh(profile, thermal, workScale, sockets);
         p.heat = heat.clone();
@@ -63,7 +58,7 @@ public final class ForgeJob {
         return new WorkpieceData(target.copy(), recipeId, family, units, -1, -1, false, anvilPattern, recoverable, p);
     }
 
-    public CompoundTag save(boolean full) {
+    public CompoundTag save(HolderLookup.Provider registries, boolean full) {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Id", id);
         tag.putUUID("Owner", owner);
@@ -73,10 +68,12 @@ public final class ForgeJob {
         tag.putString("Pattern", anvilPattern.toString());
         tag.putInt("Units", units);
         tag.putInt("Recoverable", recoverable);
-        tag.put("Target", target.save(new CompoundTag()));
+        tag.put("Target", target.saveOptional(registries));
         if (full) {
             ListTag esc = new ListTag();
-            for (ItemStack s : escrow) esc.add(s.save(new CompoundTag()));
+            for (ItemStack s : escrow) {
+                if (!s.isEmpty()) esc.add(s.save(registries));
+            }
             tag.put("Escrow", esc);
         }
         ListTag socketList = new ListTag();
@@ -84,7 +81,9 @@ public final class ForgeJob {
             CompoundTag c = new CompoundTag();
             c.putString("Name", s.name());
             ListTag stacks = new ListTag();
-            for (ItemStack st : s.stacks()) stacks.add(st.save(new CompoundTag()));
+            for (ItemStack st : s.stacks()) {
+                if (!st.isEmpty()) stacks.add(st.save(registries));
+            }
             c.put("Stacks", stacks);
             socketList.add(c);
         }
@@ -100,9 +99,8 @@ public final class ForgeJob {
         return tag;
     }
 
-    /** Null when the record does not decode completely (a missing mod's item): the forge then keeps the raw tag. */
     @Nullable
-    public static ForgeJob load(CompoundTag tag, boolean full) {
+    public static ForgeJob load(CompoundTag tag, HolderLookup.Provider registries, boolean full) {
         try {
             ForgeJob j = new ForgeJob();
             if (!tag.hasUUID("Id") || !tag.hasUUID("Owner")) return null;
@@ -115,13 +113,13 @@ public final class ForgeJob {
             if (j.recipeId == null || j.family == null || j.anvilPattern == null) return null;
             j.units = Math.max(0, tag.getInt("Units"));
             j.recoverable = Math.max(0, tag.getInt("Recoverable"));
-            j.target = ItemStack.of(tag.getCompound("Target"));
+            j.target = parseCompatStack(tag.getCompound("Target"), registries);
             if (j.target.isEmpty()) return null;
             j.escrow = new ArrayList<>();
             if (full) {
                 ListTag esc = tag.getList("Escrow", Tag.TAG_COMPOUND);
                 for (int i = 0; i < Math.min(esc.size(), 64); i++) {
-                    ItemStack s = ItemStack.of(esc.getCompound(i));
+                    ItemStack s = parseCompatStack(esc.getCompound(i), registries);
                     if (s.isEmpty()) return null;
                     j.escrow.add(s);
                 }
@@ -133,7 +131,7 @@ public final class ForgeJob {
                 ListTag stacks = c.getList("Stacks", Tag.TAG_COMPOUND);
                 List<ItemStack> items = new ArrayList<>();
                 for (int k = 0; k < Math.min(stacks.size(), ProcessState.MAX_STACKS_PER_SOCKET); k++) {
-                    ItemStack s = ItemStack.of(stacks.getCompound(k));
+                    ItemStack s = parseCompatStack(stacks.getCompound(k), registries);
                     if (s.isEmpty()) return null;
                     items.add(s);
                 }
@@ -144,7 +142,9 @@ public final class ForgeJob {
             j.thermal = ThermalProfile.load(tag.getCompound("Thermal"));
             j.workScale = Math.max(500, Math.min(2000, tag.getInt("WorkScale")));
             int[] heat = tag.getIntArray("Heat");
-            for (int i = 0; i < j.heat.length && i < heat.length; i++) j.heat[i] = Math.max(0, Math.min(ThermalProfile.SCALE, heat[i]));
+            for (int i = 0; i < j.heat.length && i < heat.length; i++) {
+                j.heat[i] = Math.max(0, Math.min(ThermalProfile.SCALE, heat[i]));
+            }
             j.position = Math.floorMod(tag.getInt("Position"), ThermalRules.TRAY_POSITIONS);
             j.scale = Math.max(0, Math.min(1000, tag.getInt("Scale")));
             j.burnTicks = Math.max(0, tag.getInt("BurnTicks"));
@@ -153,5 +153,15 @@ public final class ForgeJob {
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    private static ItemStack parseCompatStack(CompoundTag raw, HolderLookup.Provider registries) {
+        if (!raw.contains("count") && raw.contains("Count", Tag.TAG_ANY_NUMERIC)) {
+            CompoundTag normalized = raw.copy();
+            normalized.putInt("count", Math.max(1, normalized.getInt("Count")));
+            normalized.remove("Count");
+            return ItemStack.parseOptional(registries, normalized);
+        }
+        return ItemStack.parseOptional(registries, raw);
     }
 }

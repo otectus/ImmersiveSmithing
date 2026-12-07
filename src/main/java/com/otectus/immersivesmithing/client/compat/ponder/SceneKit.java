@@ -275,7 +275,7 @@ final class SceneKit {
             tag.putInt("Tint", 0xFF8A3D);
             ListTag list = tag.getList("Deposits", 10);
             CompoundTag d = new CompoundTag();
-            d.put("Stack", stack.save(new CompoundTag()));
+            d.put("Stack", saveStack(stack));
             d.putInt("Units", unitsEach);
             list.add(d);
             tag.put("Deposits", list);
@@ -286,14 +286,14 @@ final class SceneKit {
     void fire(ItemStack fuel, boolean burning) {
         nbt(forge, SmithsForgeBlockEntity.class, tag -> {
             if (burning) {
-                tag.put("Burning", fuel.copyWithCount(1).save(new CompoundTag()));
+                tag.put("Burning", saveStack(fuel.copyWithCount(1)));
                 tag.putInt("BurnTicks", 1600);
                 tag.putInt("BurnTotal", 1600);
                 tag.putBoolean("Ignited", true);
                 ItemStack rest = fuel.copyWithCount(Math.max(0, fuel.getCount() - 1));
-                tag.put("Fuel", rest.save(new CompoundTag()));
+                tag.put("Fuel", saveStack(rest));
             } else {
-                tag.put("Fuel", fuel.save(new CompoundTag()));
+                tag.put("Fuel", saveStack(fuel));
                 tag.putBoolean("Ignited", false);
                 tag.putInt("BurnTicks", 0);
             }
@@ -308,6 +308,12 @@ final class SceneKit {
 
     void lit(boolean on) {
         if (forge != null) scene.world().modifyBlock(forge, s -> s.setValue(SmithsForgeBlock.LIT, on), false);
+    }
+
+    static net.minecraft.nbt.Tag saveStack(ItemStack stack) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        net.minecraft.core.HolderLookup.Provider registries = level != null ? level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
+        return stack.saveOptional(registries);
     }
 
     void commit(ForgeJob job) {

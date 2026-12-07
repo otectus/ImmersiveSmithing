@@ -1,0 +1,13 @@
+{
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:iron",
+  "metal_units": 72,
+  "result": {
+    "id": "minecraft:iron_chestplate"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:chestplate",
+  "replaces": [
+    "minecraft:iron_chestplate"
+  ]
+}

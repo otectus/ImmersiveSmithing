@@ -6,15 +6,17 @@ import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.registry.ModBlocks;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
-import net.minecraftforge.items.IItemHandler;
+import net.minecraft.world.item.component.CustomData;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.Optional;
 
@@ -31,10 +33,10 @@ public final class MeltVetoGameTests {
     private static ItemStack vetoed(ItemStack stack) {
         if (!registered) {
             registered = true;
-            ImmersiveSmithingAPI.registerMeltVeto(s -> s.getTag() != null && s.getTag().getBoolean(NO_MELT)
+            ImmersiveSmithingAPI.registerMeltVeto(s -> s.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getBoolean(NO_MELT)
                     ? Optional.of(Component.literal("test veto")) : Optional.empty());
         }
-        stack.getOrCreateTag().putBoolean(NO_MELT, true);
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, t -> t.putBoolean(NO_MELT, true));
         return stack;
     }
 
@@ -52,7 +54,7 @@ public final class MeltVetoGameTests {
 
         if (ServerConfig.get(ServerConfig.ENABLE_AUTOMATION)) {
             for (Direction side : Direction.values()) {
-                IItemHandler input = forge.getCapability(ForgeCapabilities.ITEM_HANDLER, side).orElse(null);
+                IItemHandler input = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, forge.getBlockPos(), forge.getBlockState(), forge, side);
                 if (input == null) continue;
                 h.assertTrue(!input.isItemValid(0, sword), "automation on " + side + " does not accept a vetoed sword");
                 h.assertTrue(input.insertItem(0, sword, false).getCount() == 1, "and cannot insert it from " + side);

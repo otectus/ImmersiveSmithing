@@ -31,13 +31,18 @@ import net.minecraft.world.level.block.state.BlockState;
  * it shows in the smith's tongs again.
  */
 public class SmithsTroughRenderer implements BlockEntityRenderer<SmithsTroughBlockEntity> {
-    private static final ResourceLocation WATER = new ResourceLocation("block/water_still");
+    private static final ResourceLocation WATER = ResourceLocation.parse("block/water_still");
 
     public SmithsTroughRenderer(BlockEntityRendererProvider.Context context) {
     }
 
     @Override
     public int getViewDistance() { return 48; }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(SmithsTroughBlockEntity be) {
+        return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(1.0, 1.5, 1.0);
+    }
 
     @Override
     public void render(SmithsTroughBlockEntity trough, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {

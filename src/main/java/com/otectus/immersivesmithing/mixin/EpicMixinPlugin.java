@@ -1,6 +1,6 @@
 package com.otectus.immersivesmithing.mixin;
 
-import net.minecraftforge.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -12,9 +12,8 @@ import java.util.Set;
 /** Optional bytecode adapters are only enabled for the inspected release ABI. */
 public final class EpicMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, String[]> TARGETS = Map.of(
-            "EpicHeraldryNameMixin", new String[]{"magistuarmory", "10.15"},
-            "EpicDecorationNameMixin", new String[]{"magistuarmory", "10.15"},
-            "QuickSwapPacketMixin", new String[]{"quick_swap", "0.1.0"},
+            "EpicHeraldryNameMixin", new String[]{"magistuarmory", "10.15", "10.16", "10.17"},
+            "EpicDecorationNameMixin", new String[]{"magistuarmory", "10.15", "10.16", "10.17"},
             "ThirtyYearsWarGunMixin", new String[]{"thirtyyearswar", "1.3"},
             "FletcheryShotMixin", new String[]{"fletchery", "0.7"},
             "ArtilleryShotMixin", new String[]{"artillery_addon", "1.16.2"},

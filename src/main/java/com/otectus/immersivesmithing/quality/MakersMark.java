@@ -1,13 +1,18 @@
 package com.otectus.immersivesmithing.quality;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.otectus.immersivesmithing.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,29 +21,35 @@ import java.util.UUID;
 
 /**
  * The smith's mark on a finished piece: who forged it (stamped at the quench, never editable) and whether they
- * signed it with a title and an inscription. Both live in the {@code immersive_smithing} compound next to the
- * quality scores; the title and inscription themselves are written as the vanilla display name and lore so every
- * tooltip mod shows them.
+ * signed it with a title and an inscription. The mark lives in {@link ModDataComponents#MAKERS_MARK}; the title and
+ * inscription themselves are written as vanilla {@link DataComponents#CUSTOM_NAME} and {@link DataComponents#LORE}
+ * so every tooltip mod shows them.
  */
 public record MakersMark(String smithName, UUID smithId, boolean signed) {
     public static final String SMITH_NAME = "SmithName";
     public static final String SMITH_UUID = "SmithUUID";
     public static final String SIGNED = "Signed";
 
+    public static final Codec<MakersMark> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+            Codec.STRING.fieldOf("smith_name").forGetter(MakersMark::smithName),
+            UUIDUtil.CODEC.fieldOf("smith_id").forGetter(MakersMark::smithId),
+            Codec.BOOL.optionalFieldOf("signed", false).forGetter(MakersMark::signed)
+    ).apply(inst, MakersMark::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, MakersMark> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, MakersMark::smithName,
+            UUIDUtil.STREAM_CODEC, MakersMark::smithId,
+            ByteBufCodecs.BOOL, MakersMark::signed,
+            MakersMark::new
+    );
+
     public static Optional<MakersMark> get(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(QualityData.ROOT, Tag.TAG_COMPOUND)) return Optional.empty();
-        CompoundTag root = tag.getCompound(QualityData.ROOT);
-        if (!root.hasUUID(SMITH_UUID)) return Optional.empty();
-        return Optional.of(new MakersMark(root.getString(SMITH_NAME), root.getUUID(SMITH_UUID), root.getBoolean(SIGNED)));
+        return Optional.ofNullable(stack.get(ModDataComponents.MAKERS_MARK.get()));
     }
 
     /** Records who forged the piece. Called once, at the quench. */
     public static void stamp(ItemStack stack, Player smith) {
-        CompoundTag root = stack.getOrCreateTagElement(QualityData.ROOT);
-        root.putString(SMITH_NAME, smith.getGameProfile().getName());
-        root.putUUID(SMITH_UUID, smith.getUUID());
-        root.putBoolean(SIGNED, false);
+        stack.set(ModDataComponents.MAKERS_MARK.get(), new MakersMark(smith.getGameProfile().getName(), smith.getUUID(), false));
     }
 
     /** Whether this player forged the piece and may sign or re-sign it. Faulty work is never signed. */
@@ -57,57 +68,48 @@ public record MakersMark(String smithName, UUID smithId, boolean signed) {
     public static void sign(ItemStack stack, String title, List<String> inscription) {
         SmithingQuality quality = QualityData.get(stack).map(QualityData::quality).orElse(SmithingQuality.STANDARD);
         if (title.isEmpty()) {
-            stack.resetHoverName();
+            stack.remove(DataComponents.CUSTOM_NAME);
         } else {
-            stack.setHoverName(Component.literal(title).withStyle(s -> s.withItalic(false).withColor(quality.color())));
+            stack.set(DataComponents.CUSTOM_NAME, Component.literal(title).withStyle(s -> s.withItalic(false).withColor(quality.color())));
         }
-        CompoundTag display = stack.getOrCreateTagElement(ItemStack.TAG_DISPLAY);
         if (inscription.isEmpty()) {
-            display.remove(ItemStack.TAG_LORE);
+            stack.remove(DataComponents.LORE);
         } else {
-            ListTag lore = new ListTag();
+            List<Component> lines = new ArrayList<>(inscription.size());
             for (String line : inscription) {
-                lore.add(StringTag.valueOf(Component.Serializer.toJson(
-                        Component.literal(line).withStyle(s -> s.withItalic(true).withColor(ChatFormatting.GRAY)))));
+                lines.add(Component.literal(line).withStyle(s -> s.withItalic(true).withColor(ChatFormatting.GRAY)));
             }
-            display.put(ItemStack.TAG_LORE, lore);
+            stack.set(DataComponents.LORE, new ItemLore(lines));
         }
-        if (display.isEmpty()) stack.removeTagKey(ItemStack.TAG_DISPLAY);
-        stack.getOrCreateTagElement(QualityData.ROOT).putBoolean(SIGNED, true);
+        get(stack).ifPresent(m -> stack.set(ModDataComponents.MAKERS_MARK.get(), new MakersMark(m.smithName(), m.smithId(), true)));
     }
 
     /** Copies the mark and, when signed, the title and inscription from one stack to another (upgrades, dyeing). */
     public static void copy(ItemStack from, ItemStack to) {
         Optional<MakersMark> mark = get(from);
         if (mark.isEmpty()) return;
-        CompoundTag root = to.getOrCreateTagElement(QualityData.ROOT);
-        root.putString(SMITH_NAME, mark.get().smithName());
-        root.putUUID(SMITH_UUID, mark.get().smithId());
-        root.putBoolean(SIGNED, mark.get().signed());
+        to.set(ModDataComponents.MAKERS_MARK.get(), mark.get());
         if (!mark.get().signed()) return;
-        if (from.hasCustomHoverName()) to.setHoverName(from.getHoverName());
-        CompoundTag display = from.getTagElement(ItemStack.TAG_DISPLAY);
-        if (display != null && display.contains(ItemStack.TAG_LORE, Tag.TAG_LIST)) {
-            to.getOrCreateTagElement(ItemStack.TAG_DISPLAY).put(ItemStack.TAG_LORE, display.getList(ItemStack.TAG_LORE, Tag.TAG_STRING).copy());
+        if (from.has(DataComponents.CUSTOM_NAME)) {
+            to.set(DataComponents.CUSTOM_NAME, from.get(DataComponents.CUSTOM_NAME));
+        }
+        ItemLore lore = from.get(DataComponents.LORE);
+        if (lore != null && !lore.lines().isEmpty()) {
+            to.set(DataComponents.LORE, lore);
         }
     }
 
     /** The current title (empty when the item shows its own name) and inscription lines, for editing. */
     public static String title(ItemStack stack) {
-        return stack.hasCustomHoverName() ? stack.getHoverName().getString() : "";
+        return stack.has(DataComponents.CUSTOM_NAME) ? stack.getHoverName().getString() : "";
     }
 
     public static List<String> inscription(ItemStack stack) {
-        List<String> lines = new ArrayList<>();
-        CompoundTag display = stack.getTagElement(ItemStack.TAG_DISPLAY);
-        if (display == null || !display.contains(ItemStack.TAG_LORE, Tag.TAG_LIST)) return lines;
-        for (Tag t : display.getList(ItemStack.TAG_LORE, Tag.TAG_STRING)) {
-            try {
-                Component c = Component.Serializer.fromJson(t.getAsString());
-                lines.add(c == null ? "" : c.getString());
-            } catch (RuntimeException e) {
-                lines.add("");
-            }
+        ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore == null) return List.of();
+        List<String> lines = new ArrayList<>(lore.lines().size());
+        for (Component c : lore.lines()) {
+            lines.add(c.getString());
         }
         return lines;
     }

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mazusfurnaces"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "overgeared"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "mazusfurnaces_overgeared_compat"
+      }
+    }
+  ],
+  "type": "immersive_smithing:mazu_cast_firing",
+  "category": "misc",
+  "ingredient": {
+    "item": "overgeared:unfired_tool_cast"
+  },
+  "result": {
+    "id": "overgeared:clay_tool_cast"
+  },
+  "experience": 0.5,
+  "cookingtime": 300,
+  "min_temperature": 600
+}

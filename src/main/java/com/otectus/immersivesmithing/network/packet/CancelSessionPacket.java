@@ -1,29 +1,36 @@
 package com.otectus.immersivesmithing.network.packet;
 
+import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.minigame.SessionManager;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** The smith closed the screen before a result: refund and release, never mark Faulty. */
-public record CancelSessionPacket(int sessionId) {
+public record CancelSessionPacket(int sessionId) implements CustomPacketPayload {
 
-    public void encode(FriendlyByteBuf buf) {
+    public static final Type<CancelSessionPacket> TYPE = new Type<>(ImmersiveSmithing.id("cancel_session"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, CancelSessionPacket> STREAM_CODEC =
+            StreamCodec.ofMember(CancelSessionPacket::encode, CancelSessionPacket::decode);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(sessionId);
     }
 
-    public static CancelSessionPacket decode(FriendlyByteBuf buf) {
+    public static CancelSessionPacket decode(RegistryFriendlyByteBuf buf) {
         return new CancelSessionPacket(buf.readVarInt());
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        NetworkEvent.Context context = ctx.get();
-        ServerPlayer player = context.getSender();
+    public void handleServer(IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (player != null) SessionManager.cancelFromClient(player, sessionId);
+            if (context.player() instanceof ServerPlayer player) SessionManager.cancelFromClient(player, sessionId);
         });
-        context.setPacketHandled(true);
     }
 }

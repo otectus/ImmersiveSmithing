@@ -168,7 +168,7 @@ public final class TroughActions {
         }
         // One wear per completed cycle. The tongs are empty now, so wear can safely break them.
         InteractionHand used = hand;
-        tongs.hurtAndBreak(1, player, pl -> pl.broadcastBreakEvent(used));
+        tongs.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(used));
         QualityData quality = QualityData.get(finished).orElse(null);
         WorkEvents.send(level, trough.getBlockPos(), WorkEvents.COMPLETE, player, hand, 0, StationLayout.TROUGH_CENTER, 1F,
                 quality != null ? quality.quality().ordinal() : 0, piece.id());

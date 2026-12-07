@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "cataclysm"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "cataclysm:black_steel",
+  "metal_units": 13,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "minecraft:planks"
+      },
+      "count": 4
+    }
+  ],
+  "result": {
+    "id": "cataclysm:black_steel_targe"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:shield",
+  "replaces": [
+    "cataclysm:black_steel_targe"
+  ]
+}

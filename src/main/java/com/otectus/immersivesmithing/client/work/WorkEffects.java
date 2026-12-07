@@ -71,7 +71,7 @@ public final class WorkEffects {
         if (mc.player.distanceToSqr(Vec3.atCenterOf(e.pos())) > 40 * 40) return;
         boolean mine = e.actorId() == mc.player.getId();
         double delay = 0;
-        if (mine && (e.type() == WorkEvents.STRIKE || e.type() == WorkEvents.REFUSED) && StationFocus.focusedOn(e.pos())) {
+        if (mine && (e.eventType() == WorkEvents.STRIKE || e.eventType() == WorkEvents.REFUSED) && StationFocus.focusedOn(e.pos())) {
             delay = SceneTools.millisUntilImpact(e.sequence());
         } else if (contactDelayTicks > 0) {
             delay = Math.min(8, contactDelayTicks) * 50.0;
@@ -90,10 +90,10 @@ public final class WorkEffects {
         RandomSource random = level.random;
         float strength = e.clampedStrength();
         boolean reduced = ClientConfig.get(ClientConfig.REDUCED_FLASHES);
-        switch (e.type()) {
+        switch (e.eventType()) {
             case WorkEvents.STRIKE, WorkEvents.REFUSED -> {
                 Vec3 at = anvilPoint(level, e.pos(), facing, e.x(), e.y());
-                boolean accepted = e.type() == WorkEvents.STRIKE;
+                boolean accepted = e.eventType() == WorkEvents.STRIKE;
                 boolean heavyBlow = (e.data() & WorkEvents.HEAVY_BIT) != 0;
                 int outcome = e.data() & 15;
                 if (accepted) {

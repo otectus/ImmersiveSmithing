@@ -47,7 +47,7 @@ public final class SourceRecipes {
      * by keeping the consumed piece's data (see {@link ResultAssembler}).
      */
     private static final Set<ResourceLocation> DATA_CARRYING_SERIALIZERS = Set.of(
-            new ResourceLocation("botania", "armor_upgrade"));
+            ResourceLocation.fromNamespaceAndPath("botania", "armor_upgrade"));
 
     public static Kind kind(Recipe<?> recipe) {
         Class<?> type = recipe.getClass();

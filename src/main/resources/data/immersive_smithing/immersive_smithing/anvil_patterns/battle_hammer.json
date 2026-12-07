@@ -62,6 +62,7 @@
   "time_multiplier": 1.0,
   "categories": [
     "spartanweaponry:battle_hammers",
-    "immersive_smithing:battle_hammers"
+    "immersive_smithing:battle_hammers",
+    "spartan_weaponry_unofficial:battle_hammer"
   ]
 }

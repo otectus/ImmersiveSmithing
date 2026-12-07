@@ -5,6 +5,7 @@ import com.otectus.immersivesmithing.registry.ModBlockEntities;
 import com.otectus.immersivesmithing.work.GrindstoneActions;
 import com.otectus.immersivesmithing.work.WorkLeases;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -47,11 +48,6 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
 
     public SmithsGrindstoneBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SMITHS_GRINDSTONE.get(), pos, state);
-    }
-
-    @Override
-    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
-        return new net.minecraft.world.phys.AABB(worldPosition).inflate(0.25, 0, 0.25).expandTowards(0, 0.5, 0);
     }
 
     public ItemStack piece() {
@@ -169,18 +165,18 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        if (!piece.isEmpty()) tag.put("Piece", piece.save(new CompoundTag()));
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!piece.isEmpty()) tag.put("Piece", piece.save(registries));
         tag.putBoolean("Efficacy", efficacy);
         tag.putLong("Clock", clock);
         tag.putInt("Instance", instanceId);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        piece = tag.contains("Piece", Tag.TAG_COMPOUND) ? ItemStack.of(tag.getCompound("Piece")) : ItemStack.EMPTY;
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        piece = tag.contains("Piece", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("Piece")) : ItemStack.EMPTY;
         efficacy = tag.getBoolean("Efficacy");
         clock = Math.max(0, tag.getLong("Clock"));
         if (tag.contains("Instance", Tag.TAG_INT)) instanceId = tag.getInt("Instance");
@@ -189,9 +185,9 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag tag = super.getUpdateTag();
-        saveAdditional(tag);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        saveAdditional(tag, registries);
         if (contact != null) tag.putUUID("Contact", contact);
         tag.putInt("ContactTicks", contactTicks);
         tag.putBoolean("Occupied", !piece.isEmpty());
@@ -204,9 +200,9 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
     }
 
     @Override
-    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket packet) {
+    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
         CompoundTag tag = packet.getTag();
-        load(tag != null ? tag : new CompoundTag());
+        loadAdditional(tag != null ? tag : new CompoundTag(), registries);
     }
 
     public void sync() {
@@ -218,7 +214,7 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
 
     // ---------------------------------------------------------------- GeckoLib (presentation only)
 
-    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache geoCache =
+    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache geoCache =
             software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     /**
@@ -226,13 +222,13 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
      * block entity's synchronised state ({@code GeoClip}), so nothing here is ever triggered and nothing is saved.
      */
     @Override
-    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "presentation", 0,
-                state -> software.bernie.geckolib.core.object.PlayState.STOP));
+    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "presentation", 0,
+                state -> software.bernie.geckolib.animation.PlayState.STOP));
     }
 
     @Override
-    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return geoCache;
     }
 

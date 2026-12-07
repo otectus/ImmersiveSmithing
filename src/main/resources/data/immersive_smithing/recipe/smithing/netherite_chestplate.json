@@ -1,0 +1,13 @@
+{
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:netherite",
+  "metal_units": 72,
+  "result": {
+    "id": "minecraft:netherite_chestplate"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:chestplate",
+  "replaces": [
+    "minecraft:netherite_chestplate_smithing"
+  ]
+}

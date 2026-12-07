@@ -17,12 +17,16 @@ import java.util.List;
  * texture of this mod. Text follows vanilla containers: dark grey labels on the light panel, black ink in the book.
  */
 public final class VanillaGui {
-    public static final ResourceLocation PANEL = new ResourceLocation("textures/gui/demo_background.png");
-    public static final ResourceLocation SLOTS = new ResourceLocation("textures/gui/container/generic_54.png");
-    public static final ResourceLocation WIDGETS = new ResourceLocation("textures/gui/widgets.png");
-    public static final ResourceLocation SCROLLER = new ResourceLocation("textures/gui/container/creative_inventory/tabs.png");
-    public static final ResourceLocation BOOK = new ResourceLocation("textures/gui/book.png");
-    public static final ResourceLocation FURNACE = new ResourceLocation("textures/gui/container/furnace.png");
+    public static final ResourceLocation PANEL = ResourceLocation.parse("textures/gui/demo_background.png");
+    public static final ResourceLocation SLOTS = ResourceLocation.parse("textures/gui/container/generic_54.png");
+    public static final ResourceLocation BUTTON_SPRITE = ResourceLocation.withDefaultNamespace("widget/button");
+    public static final ResourceLocation BUTTON_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+    public static final ResourceLocation BUTTON_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("widget/button_disabled");
+    public static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("container/creative_inventory/scroller");
+    public static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/creative_inventory/scroller_disabled");
+    public static final ResourceLocation BOOK = ResourceLocation.parse("textures/gui/book.png");
+    public static final ResourceLocation FURNACE = ResourceLocation.parse("textures/gui/container/furnace.png");
+    public static final ResourceLocation BURN_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("container/furnace/burn_progress");
 
     /** Container titles and labels (vanilla {@code 0x404040}). */
     public static final int LABEL = 0xFF404040;
@@ -44,7 +48,32 @@ public final class VanillaGui {
 
     /** A vanilla container panel of any size: the standard bevelled light grey frame. */
     public static void panel(GuiGraphics g, int x, int y, int w, int h) {
-        g.blitNineSliced(PANEL, x, y, w, h, 4, 248, 166, 0, 0);
+        blitNineSliced(g, PANEL, x, y, w, h, 4, 248, 166, 0, 0);
+    }
+
+    private static void blitNineSliced(GuiGraphics g, ResourceLocation tex, int x, int y, int w, int h,
+                                       int border, int texW, int texH, int u, int v) {
+        int bw = Math.min(border, w / 2);
+        int bh = Math.min(border, h / 2);
+        int midW = w - bw * 2;
+        int midH = h - bh * 2;
+        int sliceMidW = texW - border * 2;
+        int sliceMidH = texH - border * 2;
+        g.blit(tex, x, y, bw, bh, u, v, bw, bh, 256, 256);
+        g.blit(tex, x + w - bw, y, bw, bh, u + texW - bw, v, bw, bh, 256, 256);
+        g.blit(tex, x, y + h - bh, bw, bh, u, v + texH - bh, bw, bh, 256, 256);
+        g.blit(tex, x + w - bw, y + h - bh, bw, bh, u + texW - bw, v + texH - bh, bw, bh, 256, 256);
+        if (midW > 0) {
+            g.blit(tex, x + bw, y, midW, bh, u + border, v, sliceMidW, bh, 256, 256);
+            g.blit(tex, x + bw, y + h - bh, midW, bh, u + border, v + texH - bh, sliceMidW, bh, 256, 256);
+        }
+        if (midH > 0) {
+            g.blit(tex, x, y + bh, bw, midH, u, v + border, bw, sliceMidH, 256, 256);
+            g.blit(tex, x + w - bw, y + bh, bw, midH, u + texW - bw, v + border, bw, sliceMidH, 256, 256);
+        }
+        if (midW > 0 && midH > 0) {
+            g.blit(tex, x + bw, y + bh, midW, midH, u + border, v + border, sliceMidW, sliceMidH, 256, 256);
+        }
     }
 
     /** A recessed field in the colours of a vanilla slot (dark top-left edge, white bottom-right edge). */
@@ -69,8 +98,8 @@ public final class VanillaGui {
 
     /** A list row drawn as a vanilla button: disabled, normal, or highlighted (hovered or keyboard-selected). */
     public static void row(GuiGraphics g, int x, int y, int w, int h, boolean active, boolean highlighted) {
-        int v = !active ? 46 : highlighted ? 86 : 66;
-        g.blitNineSliced(WIDGETS, x, y, w, h, 20, 4, 200, 20, 0, v);
+        ResourceLocation sprite = !active ? BUTTON_DISABLED_SPRITE : highlighted ? BUTTON_HIGHLIGHTED_SPRITE : BUTTON_SPRITE;
+        g.blitSprite(sprite, x, y, w, h);
     }
 
     /** A vanilla scroll bar: a recessed track and the creative inventory's scroller handle. */
@@ -78,7 +107,7 @@ public final class VanillaGui {
         inset(g, x, y, 14, h);
         int travel = Math.max(0, h - 17);
         int thumb = y + 1 + Math.round(travel * Math.max(0F, Math.min(1F, position)));
-        g.blit(SCROLLER, x + 1, thumb, enabled ? 232 : 244, 0, 12, 15);
+        g.blitSprite(enabled ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE, x + 1, thumb, 12, 15);
     }
 
     /** True when (mx, my) is on a scroll bar drawn with {@link #scrollbar}. */
@@ -90,7 +119,7 @@ public final class VanillaGui {
     public static void arrow(GuiGraphics g, int x, int y, float progress) {
         g.blit(FURNACE, x, y, 79, 34, 24, 17);
         int filled = Math.round(24 * Math.max(0F, Math.min(1F, progress)));
-        if (filled > 0) g.blit(FURNACE, x, y, 176, 14, filled, 17);
+        if (filled > 0) g.blitSprite(BURN_PROGRESS_SPRITE, 24, 16, 0, 0, x, y, filled, 16);
     }
 
     /** A vanilla-style bar: recessed track, flat fill and a one-pixel highlight on top. */

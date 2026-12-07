@@ -1,0 +1,13 @@
+{
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:netherite",
+  "metal_units": 36,
+  "result": {
+    "id": "minecraft:netherite_boots"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:boots",
+  "replaces": [
+    "minecraft:netherite_boots_smithing"
+  ]
+}

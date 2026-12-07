@@ -3,8 +3,8 @@
   "textures": {
     "layer0": "immersive_smithing:item/hot_workpiece"
   },
-  "loader": "forge:item_layers",
-  "forge_data": {
+  "loader": "neoforge:item_layers",
+  "neoforge_data": {
     "layers": {
       "0": {
         "block_light": 15,

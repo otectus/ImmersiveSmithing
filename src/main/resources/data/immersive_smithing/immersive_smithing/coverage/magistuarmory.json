@@ -1,7 +1,7 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "magistuarmory"
     }
   ],
@@ -359,6 +359,7 @@
         "magistuarmory:bowl_pattern",
         "magistuarmory:bull_pattern",
         "magistuarmory:bullhorns_decoration",
+        "magistuarmory:cat_ears_decoration",
         "magistuarmory:chess_pattern",
         "magistuarmory:crusader_cross_pattern",
         "magistuarmory:demon_horns_decoration",
@@ -383,6 +384,7 @@
         "magistuarmory:tower_pattern",
         "magistuarmory:tree_pattern",
         "magistuarmory:two-headed_eagle_pattern",
+        "magistuarmory:two_headed_eagle_pattern",
         "magistuarmory:unicorn_decoration"
       ],
       "disposition": "non_equipment",

@@ -1,6 +1,9 @@
 package com.otectus.immersivesmithing.work;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -9,7 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -34,7 +39,13 @@ public final class ProcessState {
 
     /** A fitting socket and the exact reserved stacks that go into it. */
     public record Socket(String name, List<ItemStack> stacks, boolean attached) {
-        Socket copy() {
+        public static final Codec<Socket> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+                Codec.STRING.fieldOf("name").forGetter(Socket::name),
+                ItemStack.OPTIONAL_CODEC.listOf().fieldOf("stacks").forGetter(Socket::stacks),
+                Codec.BOOL.fieldOf("attached").forGetter(Socket::attached)
+        ).apply(inst, Socket::new));
+
+        public Socket copy() {
             List<ItemStack> out = new ArrayList<>(stacks.size());
             for (ItemStack s : stacks) out.add(s.copy());
             return new Socket(name, List.copyOf(out), attached);
@@ -42,6 +53,24 @@ public final class ProcessState {
 
         public ItemStack display() {
             return stacks.isEmpty() ? ItemStack.EMPTY : stacks.get(0);
+        }
+
+        public boolean contentEquals(Socket other) {
+            if (!name.equals(other.name) || attached != other.attached || stacks.size() != other.stacks.size()) {
+                return false;
+            }
+            for (int i = 0; i < stacks.size(); i++) {
+                if (!ItemStack.matches(stacks.get(i), other.stacks.get(i))) return false;
+            }
+            return true;
+        }
+
+        public int contentHashCode() {
+            int h = Objects.hash(name, attached);
+            for (ItemStack s : stacks) {
+                h = 31 * h + ItemStack.hashItemAndComponents(s);
+            }
+            return h;
         }
     }
 
@@ -81,7 +110,7 @@ public final class ProcessState {
         s.stage = WorkStage.BILLET;
         s.profile = profile;
         s.thermal = thermal;
-        java.util.Arrays.fill(s.heat, ThermalRules.FRESH_BILLET);
+        Arrays.fill(s.heat, ThermalRules.FRESH_BILLET);
         s.workScale = Math.max(500, Math.min(2000, workScale));
         s.sizeArrays();
         s.sockets = new ArrayList<>(sockets);
@@ -99,7 +128,7 @@ public final class ProcessState {
         s.stage = shaped ? WorkStage.SHAPED : WorkStage.BILLET;
         s.profile = profile;
         s.thermal = thermal;
-        java.util.Arrays.fill(s.heat, ThermalRules.LEGACY_HEAT);
+        Arrays.fill(s.heat, ThermalRules.LEGACY_HEAT);
         s.sizeArrays();
         s.flags = LEGACY_FORGE | COMPONENTS_PAID | MIGRATED | (shaped ? LEGACY_ANVIL : 0);
         if (shaped) {
@@ -226,9 +255,45 @@ public final class ProcessState {
         return out;
     }
 
+    // ------------------------------------------------------------------ equality
+
+    public boolean contentEquals(@Nullable ProcessState o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        if (revision != o.revision || heatTick != o.heatTick || scale != o.scale || burnTicks != o.burnTicks
+                || burnt != o.burnt || heatPrep != o.heatPrep || workScale != o.workScale || flipped != o.flipped
+                || quenchTicks != o.quenchTicks || dips != o.dips || quenchControl != o.quenchControl || flags != o.flags
+                || !Objects.equals(id, o.id) || stage != o.stage
+                || !Objects.equals(profile, o.profile) || !Objects.equals(thermal, o.thermal)
+                || !Arrays.equals(heat, o.heat) || !Arrays.equals(work, o.work)
+                || !Arrays.equals(qualitySum, o.qualitySum) || !Arrays.equals(marks, o.marks)
+                || !Arrays.equals(blows, o.blows) || !Arrays.equals(corrections, o.corrections)
+                || !Objects.equals(quenchPos, o.quenchPos) || sockets.size() != o.sockets.size()) {
+            return false;
+        }
+        for (int i = 0; i < sockets.size(); i++) {
+            if (!sockets.get(i).contentEquals(o.sockets.get(i))) return false;
+        }
+        return true;
+    }
+
+    public int contentHashCode() {
+        int h = Objects.hash(id, revision, stage, profile, thermal, heatTick, scale, burnTicks, burnt,
+                heatPrep, workScale, flipped, quenchTicks, dips, quenchControl, quenchPos, flags);
+        h = 31 * h + Arrays.hashCode(heat);
+        h = 31 * h + Arrays.hashCode(work);
+        h = 31 * h + Arrays.hashCode(qualitySum);
+        h = 31 * h + Arrays.hashCode(marks);
+        h = 31 * h + Arrays.hashCode(blows);
+        h = 31 * h + Arrays.hashCode(corrections);
+        for (Socket s : sockets) h = 31 * h + s.contentHashCode();
+        return h;
+    }
+
     // ------------------------------------------------------------------ persistence
 
-    public CompoundTag save() {
+    /** Saves all fields except sockets (used by the item-component codec, where sockets encode with RegistryOps). */
+    public CompoundTag saveMeta() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("Id", id);
         tag.putInt("Revision", revision);
@@ -252,27 +317,31 @@ public final class ProcessState {
         tag.putInt("Dips", dips);
         tag.putInt("QuenchControl", quenchControl);
         if (quenchPos != null) tag.put("QuenchPos", NbtUtils.writeBlockPos(quenchPos));
+        tag.putInt("Flags", flags);
+        return tag;
+    }
+
+    public CompoundTag save(HolderLookup.Provider registries) {
+        CompoundTag tag = saveMeta();
         ListTag socketList = new ListTag();
         for (Socket s : sockets) {
             CompoundTag c = new CompoundTag();
             c.putString("Name", s.name());
             c.putBoolean("Attached", s.attached());
             ListTag stacks = new ListTag();
-            for (ItemStack st : s.stacks()) stacks.add(st.save(new CompoundTag()));
+            for (ItemStack st : s.stacks()) {
+                if (!st.isEmpty()) stacks.add(st.save(registries));
+            }
             c.put("Stacks", stacks);
             socketList.add(c);
         }
         tag.put("Sockets", socketList);
-        tag.putInt("Flags", flags);
         return tag;
     }
 
-    /**
-     * Reads a saved record. Every number is bounded and every array sized to the profile; a component stack that no longer
-     * decodes (its mod is gone) makes the whole record unreadable instead of silently dropping it.
-     */
+    /** Reads metadata plus pre-decoded sockets (used by the item-component codec). */
     @Nullable
-    public static ProcessState load(CompoundTag tag) {
+    public static ProcessState loadMeta(CompoundTag tag, List<Socket> sockets) {
         ProcessProfile profile = ProcessProfile.load(tag.getCompound("Profile"));
         WorkStage stage = WorkStage.byName(tag.getString("Stage"));
         if (profile == null || stage == null || !tag.hasUUID("Id")) return null;
@@ -300,7 +369,18 @@ public final class ProcessState {
         s.quenchTicks = clamp(tag.getInt("QuenchTicks"), 0, 100_000);
         s.dips = clamp(tag.getInt("Dips"), 0, 1000);
         s.quenchControl = clamp(tag.getInt("QuenchControl"), -1, 1000);
-        s.quenchPos = tag.contains("QuenchPos", Tag.TAG_COMPOUND) ? NbtUtils.readBlockPos(tag.getCompound("QuenchPos")) : null;
+        s.quenchPos = readBlockPos(tag, "QuenchPos");
+        s.sockets = new ArrayList<>(sockets);
+        s.flags = tag.getInt("Flags") & 0xF;
+        return s;
+    }
+
+    /**
+     * Reads a saved record. Every number is bounded and every array sized to the profile; a component stack that no longer
+     * decodes (its mod is gone) makes the whole record unreadable instead of silently dropping it.
+     */
+    @Nullable
+    public static ProcessState load(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag socketList = tag.getList("Sockets", Tag.TAG_COMPOUND);
         List<Socket> sockets = new ArrayList<>();
         for (int i = 0; i < Math.min(socketList.size(), ProcessProfile.MAX_SOCKETS); i++) {
@@ -308,15 +388,36 @@ public final class ProcessState {
             ListTag stacks = c.getList("Stacks", Tag.TAG_COMPOUND);
             List<ItemStack> items = new ArrayList<>();
             for (int j = 0; j < Math.min(stacks.size(), MAX_STACKS_PER_SOCKET); j++) {
-                ItemStack st = ItemStack.of(stacks.getCompound(j));
+                ItemStack st = parseCompatStack(stacks.getCompound(j), registries);
                 if (st.isEmpty()) return null; // a component from a missing mod: keep the raw payload instead
                 items.add(st);
             }
             sockets.add(new Socket(c.getString("Name"), List.copyOf(items), c.getBoolean("Attached")));
         }
-        s.sockets = sockets;
-        s.flags = tag.getInt("Flags") & 0xF;
-        return s;
+        return loadMeta(tag, sockets);
+    }
+
+    static ItemStack parseCompatStack(CompoundTag raw, HolderLookup.Provider registries) {
+        if (!raw.contains("count") && raw.contains("Count", Tag.TAG_ANY_NUMERIC)) {
+            CompoundTag normalized = raw.copy();
+            normalized.putInt("count", Math.max(1, normalized.getInt("Count")));
+            normalized.remove("Count");
+            return ItemStack.parseOptional(registries, normalized);
+        }
+        return ItemStack.parseOptional(registries, raw);
+    }
+
+    @Nullable
+    private static BlockPos readBlockPos(CompoundTag tag, String key) {
+        var modern = NbtUtils.readBlockPos(tag, key);
+        if (modern.isPresent()) return modern.get();
+        if (tag.contains(key, Tag.TAG_COMPOUND)) {
+            CompoundTag p = tag.getCompound(key);
+            if (p.contains("X", Tag.TAG_INT) && p.contains("Y", Tag.TAG_INT) && p.contains("Z", Tag.TAG_INT)) {
+                return new BlockPos(p.getInt("X"), p.getInt("Y"), p.getInt("Z"));
+            }
+        }
+        return null;
     }
 
     private static int[] bounded(int[] values, int length, int min, int max) {

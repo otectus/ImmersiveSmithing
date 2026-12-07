@@ -204,9 +204,10 @@ public final class BladeWorkpieceModel {
 
     private static void vertex(VertexConsumer vc, PoseStack pose, TextureAtlasSprite texture, float x, float y, float z,
                                int color, int light, float nx, float ny, float nz) {
-        float u = (x + 0.5F) * 16F, v = (0.5F - y) * 16F;
-        vc.vertex(pose.last().pose(), x, y, z).color((color >> 16) & 255, (color >> 8) & 255, color & 255, 255)
-                .uv(texture.getU(u), texture.getV(v)).overlayCoords(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
-                .uv2(light).normal(pose.last().normal(), nx, ny, nz).endVertex();
+        float u = x + 0.5F, v = 0.5F - y;
+        PoseStack.Pose last = pose.last();
+        vc.addVertex(last.pose(), x, y, z).setColor((color >> 16) & 255, (color >> 8) & 255, color & 255, 255)
+                .setUv(texture.getU(u), texture.getV(v)).setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
+                .setLight(light).setNormal(last, nx, ny, nz);
     }
 }

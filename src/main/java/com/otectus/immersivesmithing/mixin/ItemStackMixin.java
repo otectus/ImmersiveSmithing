@@ -10,8 +10,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class ItemStackMixin {
 
     /** Scales incoming durability damage for smith-forged stacks before Unbreaking is applied. */
-    @ModifyVariable(method = "hurt(ILnet/minecraft/util/RandomSource;Lnet/minecraft/server/level/ServerPlayer;)Z",
-            at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @ModifyVariable(
+            method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V",
+            at = @At(value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;processDurabilityChange(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;I)I",
+                    shift = At.Shift.BEFORE),
+            argsOnly = true, ordinal = 0)
     private int immersive_smithing$scaleDurabilityDamage(int amount) {
         return QualityHooks.adjustDamage((ItemStack) (Object) this, amount);
     }

@@ -13,10 +13,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 import vazkii.patchouli.api.PatchouliAPI;
 
@@ -28,7 +28,7 @@ import java.util.List;
  * the water). Worked out from the station each frame, so it disappears when nothing is left there; gone once the player
  * is back in the world. Drawn over the book through Forge's screen event, the book's own screen untouched.
  */
-@Mod.EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID, value = Dist.CLIENT)
 public final class HelpBanner {
     @Nullable
     private static BlockPos station;

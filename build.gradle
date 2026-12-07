@@ -1,88 +1,84 @@
-buildscript {
-    repositories { maven { url = 'https://maven.minecraftforge.net/' }; mavenCentral() }
-    dependencies { classpath 'org.spongepowered:mixingradle:0.7.38' }
-}
 plugins {
-    id 'eclipse'
-    id 'net.minecraftforge.gradle' version '6.0.54'
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.148'
 }
-apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
 group = mod_group
-base { archivesName = mod_archive }
-java.toolchain.languageVersion = JavaLanguageVersion.of(17)
-
-mixin {
-    add sourceSets.main, "${mod_id}.refmap.json"
-    config "${mod_id}.mixins.json"
+base {
+    archivesName = "${mod_archive}-neoforge-${minecraft_version}"
 }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
     gameTest {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
-    }
-    // Test-only agent mod (immersive_smithing_packtest): drives a client into a fresh world, checks smithing data, stages
-    // every station and screen for screenshots, writes packtest-result.json and quits. Used by runClient -PsmokeTest
-    // and, as the reobfuscated packTestJar, by tools/packtest against a full modpack. Never shipped.
-    packTest {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
-    }
-}
-
-minecraft {
-    mappings channel: 'official', version: minecraft_version
-    copyIdeResources = true
-    runs {
-        configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.console.level', 'info'
-            property 'forge.enabledGameTestNamespaces', mod_id
-            property 'mixin.env.remapRefMap', 'true'
-            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
-            mods { immersive_smithing { source sourceSets.main } }
-        }
-        client {
-            if (project.hasProperty('smokeTest') || project.hasProperty('stationBenchmark')) {
-                property 'immersive_smithing.packtest.output', file('run/packtest').absolutePath
-                // The optional mods put into the run are also checked: their recipes, kept sources and tags.
-                property 'immersive_smithing.packtest.expect', [project.hasProperty('compatMods') ? 'spartan,shields,upgrades' : null,
-                        project.hasProperty('epicFight') ? 'epicfight' : null,
-                        project.hasProperty('epicKnights') ? 'epicknights' : null,
-                        project.hasProperty('simplySwords') ? 'simplyswords' : null].findAll().join(',')
-                // -PstationBenchmark=<label>: the agent measures the station scenes instead of the smoke test and writes
-                // run/packtest/station-benchmark-<label>.json.
-                if (project.hasProperty('stationBenchmark')) {
-                    property 'immersive_smithing.packtest.benchmark', project.property('stationBenchmark').toString() ?: 'current'
-                }
-                mods { immersive_smithing_packtest { source sourceSets.packTest } }
-            }
-        }
-        server { args '--nogui' }
-        gameTestServer {
-            def compatKeys = project.hasProperty('compatProfile') ? project.property('compatProfile').toString().split(',').collect { it.trim() } : []
-            if (epicKnightsSelection().any { it in ['overgeared', 'terrafirma', 'terrafirmagreg'] }) {
-                property 'forge.enabledGameTestNamespaces', 'immersive_smithing_coexistence'
-            } else if (compatKeys.any { it in ['overgeared', 'overgeared_spartan', 'overgeared_simplyswords', 'mazu_overgeared', 'mazu_overgeared_compat'] }) {
-                property 'forge.enabledGameTestNamespaces', 'immersive_smithing_overgeared'
-            }
-            def profile = project.findProperty('gameTestProfile')?.toString()
-            if (profile != null && !(profile ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('gameTestProfile must be a plain label')
-            workingDirectory project.file(profile == null ? 'run-gametest' : "run-gametest/profiles/${profile}")
-            // The coverage GameTests compare the live catalogs with these checked-in inventories.
-            property 'immersive_smithing.manifestDir', file('docs/compatibility/inventory').absolutePath
-            // -PregistryDump=ns1,ns2 (or all): RegistryDumpGameTests writes the live registry of those mods to logs/.
-            if (project.hasProperty('registryDump')) property 'immersive_smithing.registryDump', project.property('registryDump').toString()
-            mods { immersive_smithing { source sourceSets.gameTest } }
-        }
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
     }
 }
 
 configurations {
-    devRemap { transitive = false }
+    gameTestImplementation.extendsFrom implementation
+    gameTestCompileOnly.extendsFrom compileOnly
+    gameTestRuntimeOnly.extendsFrom runtimeOnly
 }
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            def profile = project.findProperty('gameTestProfile')?.toString()
+            if (profile != null && !(profile ==~ /[a-zA-Z0-9_-]+/)) throw new GradleException('gameTestProfile must be a plain label')
+            gameDirectory = project.file(profile == null ? 'run-gametest' : "run-gametest/profiles/${profile}")
+            sourceSet = sourceSets.gameTest
+            def ogCoexist = compatProfileKeys().contains('overgeared_epicknights')
+            def ogStandalone = compatProfileKeys().any { it in ['overgeared', 'overgeared_spartan', 'overgeared_simplyswords', 'mazu_overgeared', 'mazu_overgeared_compat'] }
+            systemProperty 'neoforge.enabledGameTestNamespaces', ogCoexist ? 'immersive_smithing_coexistence' : (ogStandalone ? 'immersive_smithing_overgeared' : project.mod_id)
+            systemProperty 'immersive_smithing.manifestDir', file('docs/compatibility/inventory').absolutePath
+            if (project.hasProperty('registryDump')) systemProperty 'immersive_smithing.registryDump', project.property('registryDump').toString()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
+        }
+    }
+
+    unitTest {
+        enable()
+        testedMod = mods."${mod_id}"
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.gameTest)
 
 repositories {
     maven {
@@ -95,388 +91,212 @@ repositories {
     }
     maven {
         url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-        content { includeGroup 'software.bernie.geckolib'; includeGroup 'com.eliotlash.mclib' }
+        content { includeGroup 'software.bernie.geckolib' }
     }
-    maven {
-        url = 'https://maven.kosmx.dev/'
-        content { includeGroup 'dev.kosmx.player-anim' }
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
     }
-    maven {
-        url = 'https://api.modrinth.com/maven'
-        content { includeGroup 'maven.modrinth' }
-    }
-    maven {
-        url = 'https://www.cursemaven.com'
-        content { includeGroup 'curse.maven' }
+    exclusiveContent {
+        forRepository { maven { name = 'CurseMaven'; url = 'https://cursemaven.com' } }
+        filter { includeGroup 'curse.maven' }
     }
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    // Library integrations (1.3.1, gradle.properties). Patchouli: the documented compile-against-API arrangement.
-    compileOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}:api")
-    runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
-    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
-    // GeckoLib's keyframe values are mclib IValues. GeckoLib ships mclib 20 inside its jar (jar-in-jar), so it is needed
-    // to compile the rig sampler only, never bundled.
-    compileOnly "com.eliotlash.mclib:mclib:${geckolib_mclib_version}"
-    // Optional client libraries (mods.toml mandatory=false), compiled against and never bundled. Ponder (the
-    // demonstrations; players get it with Create) is reached only from client/compat/ponder, playerAnimator (the smith's
-    // body) only from client/presentation/anim, each after a ModList check.
-    compileOnly(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")) { transitive = false }
-    compileOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}")
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
-    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
-    // Dev runs load the optional mods; -PwithoutOptionalMods leaves them out to check the mod without any of them.
+    // Required on both sides
+    compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}:api"
+    runtimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+
+    // Optional integrations (compileOnly, never bundled)
+    compileOnly("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}") { transitive = false }
+    compileOnly "maven.modrinth:playeranimator:${playeranimator_modrinth_id}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "curse.maven:jade-324717:${jade_curse_file}"
+    compileOnly "curse.maven:${mazus_furnaces_curse}"
+
     if (!project.hasProperty('withoutOptionalMods')) {
-        // Ponder's POM names an older Flywheel build as a runtime dependency; the tested Flywheel is pinned instead.
-        runtimeOnly(fg.deobf("net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}")) { transitive = false }
-        runtimeOnly fg.deobf("dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}")
-        runtimeOnly fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${playeranimator_version}")
-        def compatKeys = project.findProperty('compatProfile')?.toString()?.split(',')?.collect { it.trim() } ?: []
-        if (!compatKeys.contains('tconstruct')) {
-            runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+        runtimeOnly("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}") { transitive = false }
+        runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
+        runtimeOnly "maven.modrinth:playeranimator:${playeranimator_modrinth_id}"
+        runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    }
+
+    compatProfileDependencies().each { coordinate ->
+        if (coordinate.startsWith('!NOTRANS:')) {
+            runtimeOnly(coordinate.substring('!NOTRANS:'.length())) { transitive = false }
+        } else {
+            runtimeOnly coordinate
         }
     }
-    // Station overlays (compat/jade). Jade discovers the plugin by annotation; nothing references it otherwise.
-    compileOnly fg.deobf("curse.maven:jade-324717:${jade_curse_file}")
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-    // Thrown-weapon quality reads Spartan's projectile type (compat/spartanweaponry, reached only when it is loaded).
-    compileOnly fg.deobf("maven.modrinth:spartan-weaponry:${spartan_weaponry_modrinth_id}")
-    // Conditional Mazu kiln recipe/fuel bridge (compat/mazusfurnaces, reached only when mazusfurnaces is loaded).
-    compileOnly fg.deobf("curse.maven:${mazus_furnaces_curse}")
 
-    // Real content mods for the auto-detection GameTests. Never part of a normal build.
-    if (project.hasProperty('compatMods')) {
-        runtimeOnly fg.deobf("maven.modrinth:spartan-weaponry:${spartan_weaponry_modrinth_id}")
-        runtimeOnly fg.deobf("maven.modrinth:spartan-shields:${spartan_shields_modrinth_id}")
-        runtimeOnly fg.deobf("maven.modrinth:immersive-armors:${immersive_armors_modrinth_id}")
-    }
-
-    // Epic Fight and Simply Swords: the main code reaches them only through data, so only the GameTests compile
-    // against them. -PepicFight and -PsimplySwords (alone or together) put the pinned releases into every run.
-    gameTestCompileOnly fg.deobf("maven.modrinth:epic-fight:${epic_fight_modrinth_id}")
-    gameTestCompileOnly fg.deobf("maven.modrinth:simply-swords:${simply_swords_modrinth_id}")
-    if (project.hasProperty('epicFight')) {
-        runtimeOnly fg.deobf("maven.modrinth:epic-fight:${epic_fight_modrinth_id}")
-    }
-    if (project.hasProperty('simplySwords')) {
-        // Built with Architectury Loom: SRG mixin targets without a refmap, so remapDevMods finishes the job.
-        devRemap fg.deobf("maven.modrinth:simply-swords:${simply_swords_modrinth_id}")
-        devRemap fg.deobf("maven.modrinth:architectury-api:${architectury_modrinth_id}")
-        devRemap fg.deobf("maven.modrinth:simply-tooltips:${simply_tooltips_modrinth_id}")
-        runtimeOnly files(fileTree(layout.buildDirectory.dir('devmods')) { include '*.jar' }).builtBy('remapDevMods')
-        runtimeOnly fg.deobf("maven.modrinth:fzzy-config:${fzzy_config_modrinth_id}")
-        runtimeOnly "maven.modrinth:kotlin-for-forge:${kotlin_for_forge_modrinth_id}"
-    }
-
-    // Epic Knights and its add-ons, pinned in gradle.properties. Immersive Smithing ships their recipes as data, so
-    // nothing compiles against them except the GameTests. Every jar goes through remapDevMods: several are built with
-    // Architectury Loom (SRG mixin targets, no refmap) and Medieval Boomsticks has an SRG access transformer.
-    gameTestCompileOnly fg.deobf("maven.modrinth:epic-knights-shields-armor-and-weapons:${epic_knights_modrinth_id}")
-    epicKnightsSelection().each { key ->
-        epicKnightsJars(key).each { coordinate -> devRemap fg.deobf(coordinate) }
-    }
-    if (!epicKnightsSelection().isEmpty()) {
-        runtimeOnly files(fileTree(layout.buildDirectory.dir('devmods')) { include '*.jar' }).builtBy('remapDevMods')
-    }
-    def compatSpec = compatProfileSpecs()
-    compatSpec.fg.each { coordinate -> runtimeOnly fg.deobf(coordinate) }
-    compatSpec.plain.each { coordinate -> runtimeOnly coordinate }
-    compatSpec.remap.each { coordinate -> devRemap fg.deobf(coordinate) }
-    if (!compatSpec.remap.isEmpty() && epicKnightsSelection().isEmpty() && !project.hasProperty('simplySwords')) {
-        runtimeOnly files(fileTree(layout.buildDirectory.dir('devmods')) { include '*.jar' }).builtBy('remapDevMods')
-    }
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-/**
- * The Epic Knights run profile. -PepicKnights (or =all) is the base mod with every add-on that needs no other large
- * mod; =base is Epic Knights alone; a comma list (=addon,slavic or =all,iceandfire) is the base plus those add-ons. The
- * key iceandfire also loads Ice and Fire and Citadel. FoxRall's Visors is client-only and only joins client runs.
- */
-List<String> epicKnightsSelection() {
-    if (!project.hasProperty('epicKnights')) return []
-    def all = ['addon', 'antique', 'slavic', 'oresalloys', 'darkages', 'openhelms', 'swappable', 'artillery', 'boomsticks',
-               'sevenkingdoms']
-    def value = project.property('epicKnights').toString().trim()
-    def keys = []
-    (value.isEmpty() || value == 'true' ? ['all'] : value.split(',').collect { it.trim() }.findAll { !it.isEmpty() }).each { key ->
-        if (key == 'all') keys.addAll(all) else if (key != 'base') keys.add(key)
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
     }
-    keys = keys.unique()
-    def known = all + ['iceandfire', 'foxrall', 'thirtyyearswar', 'fletchery', 'japanese', 'ingots', 'boomsticks-release',
-                       'bettercombat', 'rework', 'overgeared', 'terrafirma', 'terrafirmagreg']
-    keys.each { if (!known.contains(it)) throw new GradleException("Unknown -PepicKnights key '${it}'; known: ${known}") }
-    if (keys.contains('boomsticks') && keys.contains('boomsticks-release')) {
-        throw new GradleException('Select only one Medieval Boomsticks version: boomsticks (alpha) or boomsticks-release.')
-    }
-    if (keys.count { it in ['overgeared', 'terrafirma', 'terrafirmagreg'] } > 1) {
-        throw new GradleException('Manufacturing bridges must be tested separately: overgeared, terrafirma, terrafirmagreg.')
-    }
-    if (project.hasProperty('epicFight') && keys.any { it in ['bettercombat', 'rework'] }) {
-        throw new GradleException('Test Epic Fight and Better Combat in separate profiles.')
-    }
-    return ['base'] + keys
-}
-
-List<String> epicKnightsJars(String key) {
-    def curse = { String pinned -> def (slug, file) = pinned.split(':'); "curse.maven:${slug}:${file}".toString() }
-    switch (key) {
-        case 'base': return ["maven.modrinth:epic-knights-shields-armor-and-weapons:${epic_knights_modrinth_id}".toString(),
-                             "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
-                             "maven.modrinth:cloth-config:${cloth_config_modrinth_id}".toString()]
-        case 'addon': return ["maven.modrinth:epic-knights-addon:${ek_addon_modrinth_id}".toString()]
-        case 'antique': return ["maven.modrinth:epic-knights-antique-legacy:${ek_antique_legacy_modrinth_id}".toString()]
-        case 'slavic': return ["maven.modrinth:epic-knights-slavic-armory:${ek_slavic_armory_modrinth_id}".toString()]
-        case 'sevenkingdoms': return ["maven.modrinth:epic-knights-of-the-seven-kingdoms:${ek_seven_kingdoms_modrinth_id}".toString()]
-        case 'oresalloys': return [curse(ek_ores_and_alloys_curse)]
-        case 'darkages': return [curse(ek_dark_ages_curse)]
-        case 'openhelms': return [curse(ek_open_helms_curse)]
-        case 'swappable': return [curse(ek_swappable_helms_curse)]
-        case 'artillery': return [curse(ek_artillery_curse)]
-        // GeckoLib, playerAnimator and Patchouli come from the main configuration (one copy per run, never a profile jar).
-        case 'boomsticks': return [curse(ek_boomsticks_curse)]
-        case 'boomsticks-release': return [curse(ek_boomsticks_release_curse)]
-        case 'thirtyyearswar': return [curse(ek_thirty_years_war_curse)]
-        case 'fletchery': return [curse(ek_fletchery_curse)]
-        case 'japanese': return [curse(ek_japanese_armory_curse)]
-        case 'ingots': return [curse(ek_ingots_addition_curse)]
-        case 'bettercombat': return ["maven.modrinth:better-combat:${better_combat_modrinth_id}".toString()]
-        case 'rework': return epicKnightsJars('bettercombat') + [curse(ek_better_combat_rework_curse)]
-        case 'overgeared': return [curse(ek_overgeared_bridge_curse), "maven.modrinth:overgeared:${overgeared_ek_compat_modrinth_id}".toString()]
-        case 'terrafirma': return [curse(ek_terrafirma_bridge_curse)] + epicKnightsTerrafirmaDependencies()
-        case 'terrafirmagreg': return [curse(ek_terrafirmagreg_bridge_curse),
-                                      "maven.modrinth:gregtechceu-modern:${gtceu_modrinth_id}".toString()] + epicKnightsTerrafirmaDependencies()
-        case 'iceandfire': return [curse(ek_ice_and_fire_curse), "maven.modrinth:ice-and-fire-dragons:${ice_and_fire_modrinth_id}".toString(),
-                                   "maven.modrinth:citadel:${citadel_modrinth_id}".toString()]
-        case 'foxrall': return gradle.startParameter.taskNames.any { it.toLowerCase().contains('client') } ? [curse(ek_foxralls_visors_curse)] : []
-        default: throw new GradleException("Unknown Epic Knights key ${key}")
-    }
-}
-
-List<String> epicKnightsTerrafirmaDependencies() {
-    return epicKnightsJars('antique') + ["maven.modrinth:terrafirmacraft:${terrafirmacraft_modrinth_id}".toString()]
-}
-
-Map<String, List<String>> compatProfileSpecs() {
-    if (!project.hasProperty('compatProfile')) return [fg: [], remap: [], plain: []]
-    def curse = { String pinned -> def (slug, file) = pinned.split(':'); "curse.maven:${slug}:${file}".toString() }
-    def fgCoords = [] as LinkedHashSet<String>
-    def remapCoords = [] as LinkedHashSet<String>
-    def plainCoords = [] as LinkedHashSet<String>
-    def keys = project.property('compatProfile').toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
-    keys.each { key ->
-        switch (key) {
-            case 'overgeared':
-                fgCoords.add("maven.modrinth:overgeared:${overgeared_modrinth_id}".toString())
-                break
-            case 'overgeared_spartan':
-                fgCoords.add("maven.modrinth:overgeared:${overgeared_modrinth_id}".toString())
-                fgCoords.add("maven.modrinth:spartan-weaponry:${spartan_weaponry_modrinth_id}".toString())
-                fgCoords.add(curse(overgeared_spartan_curse))
-                break
-            case 'overgeared_simplyswords':
-                fgCoords.add("maven.modrinth:overgeared:${overgeared_modrinth_id}".toString())
-                remapCoords.addAll([
-                        "maven.modrinth:simply-swords:${simply_swords_modrinth_id}".toString(),
-                        "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
-                        "maven.modrinth:simply-tooltips:${simply_tooltips_modrinth_id}".toString()
-                ])
-                fgCoords.addAll([
-                        "maven.modrinth:fzzy-config:${fzzy_config_modrinth_id}".toString(),
-                        curse(overgeared_simplyswords_curse)
-                ])
-                plainCoords.add("maven.modrinth:kotlin-for-forge:${kotlin_for_forge_modrinth_id}".toString())
-                break
-            case 'mazu':
-                fgCoords.add(curse(mazus_furnaces_curse))
-                break
-            case 'mazu_overgeared':
-                fgCoords.addAll([curse(mazus_furnaces_curse), "maven.modrinth:overgeared:${overgeared_modrinth_id}".toString()])
-                break
-            case 'mazu_overgeared_compat':
-                // Upstream compat add-on requires Overgeared [1.20.1-1.6.36,) due to version string ordering vs 1.7.2.
-                fgCoords.addAll([curse(mazus_furnaces_curse), "maven.modrinth:overgeared:${overgeared_ek_compat_modrinth_id}".toString(), curse(mazus_overgeared_compat_curse)])
-                break
-            case 'simple_weapons':
-                fgCoords.add(curse(simple_weapons_curse))
-                break
-            case 'simple_weapons_bc':
-                fgCoords.add(curse(simple_weapons_curse))
-                remapCoords.addAll([
-                        "maven.modrinth:better-combat:${better_combat_modrinth_id}".toString(),
-                        "maven.modrinth:cloth-config:${cloth_config_modrinth_id}".toString()
-                ])
-                break
-            case 'simple_weapons_addons':
-                fgCoords.addAll([
-                        curse(simple_weapons_curse),
-                        curse(simple_corinthium_curse),
-                        "maven.modrinth:oreganized:${oreganized_modrinth_id}".toString(),
-                        "maven.modrinth:blueprint:${blueprint_modrinth_id}".toString(),
-                        "maven.modrinth:deeperdarker:${deeperdarker_modrinth_id}".toString(),
-                        curse(enlightend_curse),
-                        curse(twilight_forest_curse),
-                        curse(random_crits_curse)
-                ])
-                break
-            case 'twilightforest':
-                fgCoords.add(curse(twilight_forest_curse))
-                break
-            case 'advancednetherite':
-                fgCoords.add("maven.modrinth:advanced-netherite:${advanced_netherite_modrinth_id}".toString())
-                break
-            case 'iceandfire':
-                fgCoords.addAll([
-                        "maven.modrinth:ice-and-fire-dragons:${ice_and_fire_modrinth_id}".toString(),
-                        "maven.modrinth:citadel:${citadel_modrinth_id}".toString()
-                ])
-                break
-            case 'cataclysm':
-                fgCoords.addAll([
-                        "maven.modrinth:l_enders-cataclysm:${cataclysm_modrinth_id}".toString(),
-                        "maven.modrinth:lionfish-api:${lionfish_api_modrinth_id}".toString()
-                ])
-                break
-            case 'spartancataclysm':
-                fgCoords.addAll([
-                        "maven.modrinth:spartan-weaponry:${spartan_weaponry_modrinth_id}".toString(),
-                        "maven.modrinth:spartan-weaponry-addon-toolkit:${spartan_toolkit_modrinth_id}".toString(),
-                        "maven.modrinth:l_enders-cataclysm:${cataclysm_modrinth_id}".toString(),
-                        "maven.modrinth:lionfish-api:${lionfish_api_modrinth_id}".toString(),
-                        "maven.modrinth:spartancataclysm:${spartan_cataclysm_modrinth_id}".toString()
-                ])
-                break
-            case 'irons_spellbooks':
-                fgCoords.addAll([
-                        "maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_modrinth_id}".toString(),
-                        "maven.modrinth:irons-lib:${irons_lib_modrinth_id}".toString(),
-                        "maven.modrinth:curios:${curios_modrinth_id}".toString(),
-                        "maven.modrinth:caelus:${caelus_modrinth_id}".toString()
-                ])
-                break
-            case 'silentgear':
-                fgCoords.addAll([
-                        "maven.modrinth:silent-gear:${silent_gear_modrinth_id}".toString(),
-                        "maven.modrinth:silent-lib:${silent_lib_modrinth_id}".toString()
-                ])
-                break
-            case 'tetra':
-                fgCoords.addAll([
-                        "maven.modrinth:tetra:${tetra_modrinth_id}".toString(),
-                        "maven.modrinth:mutil:${mutil_modrinth_id}".toString()
-                ])
-                break
-            case 'tconstruct':
-                fgCoords.addAll([
-                        "maven.modrinth:tinkers-construct:${tconstruct_modrinth_id}".toString(),
-                        "maven.modrinth:mantle:${mantle_modrinth_id}".toString()
-                ])
-                break
-            default:
-                throw new GradleException("Unknown -PcompatProfile key '${key}'")
-        }
-    }
-    return [fg: fgCoords.toList(), remap: remapCoords.toList(), plain: plainCoords.toList()]
-}
-
-// Dev runs only: rewrites the SRG member names that fg.deobf leaves in mixin annotations and access transformers.
-tasks.register('remapDevMods', Exec) {
-    dependsOn 'createSrgToMcp'
-    def out = layout.buildDirectory.dir('devmods')
-    inputs.files(configurations.devRemap)
-    inputs.file('tools/devmods/remap_srg_strings.py')
-    outputs.dir(out)
-    onlyIf { !configurations.devRemap.dependencies.isEmpty() }
-    doFirst {
-        delete out
-        commandLine(['python3', file('tools/devmods/remap_srg_strings.py').absolutePath,
-                     layout.buildDirectory.file('createSrgToMcp/output.srg').get().asFile.absolutePath,
-                     out.get().asFile.absolutePath] + configurations.devRemap.files*.absolutePath)
-    }
-}
-tasks.matching { it.name.startsWith('prepareRun') }.configureEach { dependsOn 'remapDevMods' }
-
-// Upstream conflict: Epic Knights: Addon 2.6 and Epic Knights: Ice and Fire 1.1 both name their AutoConfig
-// "epicknightsaddon", so each overwrites the other's config/epicknightsaddon/*.json5 and the next launch with both fails
-// (NullPointerException in AutoConfig). Dev runs that load both start from a fresh folder; players need one or the other.
-tasks.matching { it.name.startsWith('prepareRun') }.configureEach {
-    doFirst {
-        def keys = epicKnightsSelection()
-        if (keys.contains('addon') && keys.contains('iceandfire')) {
-            ['run', 'run-gametest'].each { dir -> delete file("${dir}/config/epicknightsaddon") }
-        }
-    }
-}
-
-tasks.matching { it.name == 'runServer' }.configureEach {
-    if (it.hasProperty('standardInput')) it.standardInput = System.in
 }
 
 tasks.named('processResources', ProcessResources).configure {
-    def properties = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license,
-                      mod_authors: mod_authors, minecraft_version_range: minecraft_version_range,
-                      forge_version_range: forge_version_range, loader_version_range: loader_version_range,
-                      patchouli_version_range: patchouli_version_range,
-                      geckolib_version_range: geckolib_version_range, ponder_version_range: ponder_version_range,
-                      playeranimator_version_range: playeranimator_version_range]
+    def properties = [
+            mod_id: mod_id,
+            mod_name: mod_name,
+            mod_version: mod_version,
+            mod_license: mod_license,
+            mod_authors: mod_authors,
+            minecraft_version_range: minecraft_version_range,
+            neo_version_range: neo_version_range,
+            loader_version_range: loader_version_range,
+            patchouli_version_range: patchouli_version_range,
+            geckolib_version_range: geckolib_version_range,
+            ponder_version_range: ponder_version_range,
+            playeranimator_version_range: playeranimator_version_range
+    ]
     inputs.properties properties
-    filesMatching('META-INF/mods.toml') { expand properties }
-}
-
-tasks.named('processPackTestResources', ProcessResources).configure {
-    inputs.properties mod_version: mod_version, mod_license: mod_license
-    filesMatching('META-INF/mods.toml') { expand mod_version: mod_version, mod_license: mod_license }
+    filteringCharset = 'UTF-8'
+    filesMatching('META-INF/neoforge.mods.toml') { expand properties }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '100000'])
 }
-
-tasks.register('packTestJar', Jar) {
-    archiveClassifier = 'packtest'
-    from sourceSets.packTest.output
-    exclude "${mod_id}.refmap.json"
-    manifest.attributes('Implementation-Title': 'immersive_smithing_packtest', 'Implementation-Version': mod_version)
-}
-
-reobf {
-    // The agent calls inherited Minecraft methods on Immersive Smithing types, so reobf must see the main classes.
-    packTestJar { libraries.from(sourceSets.packTest.compileClasspath) }
-}
-
-tasks.named('packTestJar') { finalizedBy 'reobfPackTestJar' }
-
-def modManifest = ['Specification-Title': mod_id, 'Specification-Vendor': mod_authors,
-                   'Specification-Version': '1', 'Implementation-Title': project.name,
-                   'Implementation-Version': mod_version, 'Implementation-Vendor': mod_authors,
-                   'MixinConfigs': "${mod_id}.mixins.json"]
 
 tasks.named('jar', Jar).configure {
-    manifest.attributes(modManifest)
-    finalizedBy 'reobfJar'
+    manifest.attributes([
+            'Specification-Title': mod_id,
+            'Specification-Vendor': mod_authors,
+            'Specification-Version': '1',
+            'Implementation-Title': project.name,
+            'Implementation-Version': mod_version,
+            'Implementation-Vendor': mod_authors,
+            'MixinConfigs': "${mod_id}.mixins.json"
+    ])
 }
 
-// The mixin annotation processor writes the refmap only when it runs. Swapping a dependency for one with the same API once let
-// an incremental compile skip it, and the jar was packed without the refmap its mixins need outside the development world. So
-// compileJava compiles everything whenever it runs, and the jar is checked for the refmap before anything uses it.
-tasks.named('compileJava', JavaCompile).configure { options.incremental = false }
-
-def checkJarRefmap = tasks.register('checkJarRefmap') {
-    dependsOn 'reobfJar'
-    def jarFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
-    def refmap = "${mod_id}.refmap.json"
-    inputs.file(jarFile)
-    doLast {
-        def zip = new java.util.zip.ZipFile(jarFile.get().asFile)
-        try {
-            def entry = zip.getEntry(refmap)
-            if (entry == null || entry.size <= 2) {
-                throw new GradleException("${jarFile.get().asFile.name} has no ${refmap}; build again with compileJava --rerun")
+afterEvaluate {
+    tasks.named('runGameTestServer') {
+        def profile = project.findProperty('gameTestProfile')?.toString()
+        def logFile = file((profile == null ? 'run-gametest' : "run-gametest/profiles/${profile}") + '/logs/latest.log')
+        doFirst { logFile.delete() }
+        doLast {
+            String log = logFile.exists() ? logFile.getText('UTF-8') : ''
+            if (!(log =~ /All \d+ required tests passed/)) {
+                def failed = (log =~ /(\d+) required tests failed/)
+                throw new GradleException(failed.find()
+                        ? "${failed.group(1)} required GameTest(s) failed; see ${logFile}"
+                        : "The GameTest server did not report a result; see ${logFile}")
             }
-        } finally {
-            zip.close()
         }
     }
+
+    tasks.matching { it.name == 'runServer' }.configureEach {
+        if (it.hasProperty('standardInput')) it.standardInput = System.in
+    }
 }
-tasks.named('assemble') { dependsOn checkJarRefmap }
+
+List<String> compatProfileKeys() {
+    if (!project.hasProperty('compatProfile')) return []
+    return project.property('compatProfile').toString().split(',').collect { it.trim() }.findAll { !it.isEmpty() }
+}
+
+List<String> compatProfileDependencies() {
+    def curse = { String pinned -> def (slug, file) = pinned.split(':'); "curse.maven:${slug}:${file}".toString() }
+    def deps = [] as LinkedHashSet<String>
+    compatProfileKeys().each { key ->
+        switch (key) {
+            case 'overgeared':
+                deps.add("maven.modrinth:overgeared:${overgeared_modrinth_id}".toString())
+                break
+            case 'overgeared_spartan':
+                deps.addAll(["maven.modrinth:overgeared:${overgeared_modrinth_id}".toString(),
+                             "maven.modrinth:spartan-weaponry-unofficial:${spartan_weaponry_unofficial_modrinth_id}".toString(),
+                             curse(overgeared_spartan_curse)])
+                break
+            case 'overgeared_simplyswords':
+                deps.addAll(["maven.modrinth:overgeared:${overgeared_modrinth_id}".toString(),
+                             "maven.modrinth:simply-swords:${simply_swords_modrinth_id}".toString(),
+                             "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
+                             "maven.modrinth:fzzy-config:${fzzy_config_modrinth_id}".toString(),
+                             "maven.modrinth:kotlin-for-forge:${kotlin_for_forge_modrinth_id}".toString(),
+                             "maven.modrinth:simply-tooltips:${simply_tooltips_modrinth_id}".toString(),
+                             curse(overgeared_simplyswords_curse)])
+                break
+            case 'overgeared_epicknights':
+                deps.addAll(["maven.modrinth:overgeared:${overgeared_modrinth_id}".toString(),
+                             "maven.modrinth:epic-knights-shields-armor-and-weapons:${epic_knights_modrinth_id}".toString(),
+                             "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
+                             "maven.modrinth:cloth-config:${cloth_config_modrinth_id}".toString(),
+                             "maven.modrinth:overgeared-x-epic-knights:${overgeared_epic_knights_modrinth_id}".toString()])
+                break
+            case 'epicknights':
+                deps.addAll(["maven.modrinth:epic-knights-shields-armor-and-weapons:${epic_knights_modrinth_id}".toString(),
+                             "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
+                             "maven.modrinth:cloth-config:${cloth_config_modrinth_id}".toString()])
+                break
+            case 'spartan':
+                deps.addAll(["maven.modrinth:spartan-weaponry-unofficial:${spartan_weaponry_unofficial_modrinth_id}".toString(),
+                             "maven.modrinth:spartanshieldsunofficial:${spartan_shields_unofficial_modrinth_id}".toString(),
+                             "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
+                             "maven.modrinth:cloth-config:${cloth_config_modrinth_id}".toString(),
+                             "maven.modrinth:immersive-armors:${immersive_armors_modrinth_id}".toString()])
+                break
+            case 'epicfight':
+                deps.add("maven.modrinth:epic-fight:${epic_fight_modrinth_id}".toString())
+                break
+            case 'simplyswords':
+                deps.addAll(["maven.modrinth:simply-swords:${simply_swords_modrinth_id}".toString(),
+                             "maven.modrinth:architectury-api:${architectury_modrinth_id}".toString(),
+                             "maven.modrinth:fzzy-config:${fzzy_config_modrinth_id}".toString(),
+                             "maven.modrinth:kotlin-for-forge:${kotlin_for_forge_modrinth_id}".toString(),
+                             "maven.modrinth:simply-tooltips:${simply_tooltips_modrinth_id}".toString()])
+                break
+            case 'mazu':
+                deps.add(curse(mazus_furnaces_curse))
+                break
+            case 'mazu_overgeared':
+                deps.addAll([curse(mazus_furnaces_curse), "maven.modrinth:overgeared:${overgeared_modrinth_id}".toString()])
+                break
+            case 'mazu_overgeared_compat':
+                deps.addAll([curse(mazus_furnaces_curse), "maven.modrinth:overgeared:${overgeared_mazu_compat_modrinth_id}".toString(), curse(mazus_overgeared_compat_curse)])
+                break
+            case 'twilightforest':
+                deps.add(curse(twilight_forest_curse))
+                break
+            case 'advancednetherite':
+                deps.add("maven.modrinth:advanced-netherite:${advanced_netherite_modrinth_id}".toString())
+                break
+            case 'cataclysm':
+                deps.addAll(["maven.modrinth:l_enders-cataclysm:${cataclysm_modrinth_id}".toString(),
+                             "maven.modrinth:lionfish-api:${lionfish_api_modrinth_id}".toString()])
+                break
+            case 'irons_spellbooks':
+                deps.addAll(["maven.modrinth:irons-spells-n-spellbooks:${irons_spellbooks_modrinth_id}".toString(),
+                             "maven.modrinth:irons-lib:${irons_lib_modrinth_id}".toString(),
+                             "maven.modrinth:curios:${curios_modrinth_id}".toString(),
+                             "maven.modrinth:caelus:${caelus_modrinth_id}".toString()])
+                break
+            case 'silentgear':
+                deps.addAll(["maven.modrinth:silent-gear:${silent_gear_modrinth_id}".toString(),
+                             "maven.modrinth:silent-lib:${silent_lib_modrinth_id}".toString()])
+                break
+            default:
+                throw new GradleException("Unknown -PcompatProfile key '${key}' on NeoForge 1.21.1")
+        }
+    }
+    return deps.toList()
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

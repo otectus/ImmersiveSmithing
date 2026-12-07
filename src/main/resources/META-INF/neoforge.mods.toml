@@ -1,0 +1,77 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="${mod_authors}"
+description='''
+Metal equipment is forged, not crafted. Melt metal in the Smith's Forge, heat the billet with the bellows, shape it with aimed hammer blows on the Smith's Anvil and quench it in the Smith's Trough. The work happens in the world, at the stations, and how well you heat, strike and quench decides the durability and efficacy of what you make.
+'''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="${neo_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+# The Smithing Guide is a Patchouli book (registered from data on both sides).
+[[dependencies.${mod_id}]]
+    modId="patchouli"
+    type="required"
+    versionRange="${patchouli_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+# The stations and tools are GeckoLib animatables (their mechanisms, tongs and hammers are GeckoLib rigs).
+[[dependencies.${mod_id}]]
+    modId="geckolib"
+    type="required"
+    versionRange="${geckolib_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+# Optional, clients only. The demonstrations are Ponder scenes (Ponder ships inside Create); without Ponder the guide
+# still works and its Watch buttons are inactive.
+[[dependencies.${mod_id}]]
+    modId="ponder"
+    type="optional"
+    versionRange="${ponder_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Optional, clients only. The smith's body poses; without playerAnimator players keep the vanilla swing.
+[[dependencies.${mod_id}]]
+    modId="playeranimator"
+    type="optional"
+    versionRange="${playeranimator_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[19,)"
+    ordering="NONE"
+    side="BOTH"
+
+# Ordering only: loading after Apotheosis puts this mod's global loot modifier (forged_loot) after Apotheosis's.
+[[dependencies.${mod_id}]]
+    modId="apotheosis"
+    type="optional"
+    versionRange="[0,)"
+    ordering="AFTER"
+    side="BOTH"

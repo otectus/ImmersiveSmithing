@@ -9,6 +9,7 @@ import com.otectus.immersivesmithing.work.WorkLeases;
 import com.otectus.immersivesmithing.workpiece.WorkpieceCodec;
 import com.otectus.immersivesmithing.workpiece.WorkpieceData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -47,12 +48,6 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
 
     public SmithsAnvilBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SMITHS_ANVIL.get(), pos, state);
-    }
-
-    /** The visible workpiece/pile can rise above the block; retain normal frustum culling. */
-    @Override
-    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
-        return new net.minecraft.world.phys.AABB(worldPosition).inflate(0.25, 0, 0.25).expandTowards(0, 0.5, 0);
     }
 
     @Nullable
@@ -208,12 +203,12 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        if (workpiece != null) tag.put("Workpiece", WorkpieceCodec.save(workpiece));
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (workpiece != null) tag.put("Workpiece", WorkpieceCodec.save(workpiece, registries));
         else if (workpieceRaw != null) tag.put("Workpiece", workpieceRaw);
         if (!output.isEmpty()) {
-            tag.put("Output", output.save(new CompoundTag()));
+            tag.put("Output", output.save(registries));
             if (outputVisual != null) tag.putString("OutputVisual", outputVisual.toString());
             tag.putBoolean("OutputFlipped", outputFlipped);
         }
@@ -222,12 +217,12 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         workpiece = null;
         workpieceRaw = null;
         if (tag.contains("Workpiece", Tag.TAG_COMPOUND)) {
-            WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Workpiece"));
+            WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Workpiece"), registries);
             if (read.ok()) {
                 workpiece = read.data();
                 if (read.migrated()) {
@@ -240,7 +235,7 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
                 workpieceRaw = tag.getCompound("Workpiece").copy();
             }
         }
-        output = tag.contains("Output", Tag.TAG_COMPOUND) ? ItemStack.of(tag.getCompound("Output")) : ItemStack.EMPTY;
+        output = tag.contains("Output", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("Output")) : ItemStack.EMPTY;
         String visual = tag.getString("OutputVisual");
         outputVisual = output.isEmpty() || visual.isBlank() ? null : ResourceLocation.tryParse(visual);
         outputFlipped = !output.isEmpty() && tag.getBoolean("OutputFlipped");
@@ -254,9 +249,9 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
      * tongs stayed drawn on every client until the chunk was sent again.
      */
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag tag = super.getUpdateTag();
-        saveAdditional(tag);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        saveAdditional(tag, registries);
         tag.putBoolean("Occupied", isOccupied());
         return tag;
     }
@@ -268,9 +263,9 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
 
     /** Loads every update, including an empty one, so the client can never keep a workpiece the server no longer has. */
     @Override
-    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket packet) {
+    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
         CompoundTag tag = packet.getTag();
-        load(tag != null ? tag : new CompoundTag());
+        loadAdditional(tag != null ? tag : new CompoundTag(), registries);
     }
 
     public void sync() {

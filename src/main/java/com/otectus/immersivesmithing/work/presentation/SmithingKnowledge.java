@@ -13,9 +13,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -40,7 +39,7 @@ public final class SmithingKnowledge {
     /** The smithing data was rebuilt (server start, datapack sync, reload): a new generation for everyone. */
     public static void rebuilt(@Nullable MinecraftServer server) {
         current = build(GENERATION.incrementAndGet());
-        if (server != null && current != null) ModNetwork.CHANNEL.send(PacketDistributor.ALL.noArg(), current);
+        if (server != null && current != null) ModNetwork.toAllPlayers(current);
     }
 
     /** A player joined: the current generation, built now if the data was never published. */
@@ -48,7 +47,7 @@ public final class SmithingKnowledge {
         if (player instanceof FakePlayer || player.connection == null) return;
         KnowledgePacket packet = current;
         if (packet == null) packet = current = build(GENERATION.incrementAndGet());
-        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        ModNetwork.toPlayer(player, packet);
     }
 
     public static void onServerStopping() {
@@ -91,12 +90,12 @@ public final class SmithingKnowledge {
         Set<Integer> values = new LinkedHashSet<>();
         for (MaterialFamily.Source source : family.sources()) {
             if (out.size() >= KnowledgePacket.MAX_SOURCES) break;
-            ResourceLocation id = ForgeRegistries.ITEMS.getKey(source.item());
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(source.item());
             if (id != null && values.add(source.units())) out.add(new KnowledgePacket.Source(id, source.units()));
         }
         for (MaterialFamily.Source source : family.sources()) {
             if (out.size() >= KnowledgePacket.MAX_SOURCES) break;
-            ResourceLocation id = ForgeRegistries.ITEMS.getKey(source.item());
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(source.item());
             if (id != null && out.stream().noneMatch(s -> s.item().equals(id))) out.add(new KnowledgePacket.Source(id, source.units()));
         }
         return out;
@@ -105,7 +104,7 @@ public final class SmithingKnowledge {
     private static List<ResourceLocation> cast(CastOutputs casting) {
         List<ResourceLocation> out = new ArrayList<>();
         for (CastOutputs.Output output : casting.offered(true)) {
-            ResourceLocation id = ForgeRegistries.ITEMS.getKey(output.item());
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(output.item());
             if (id != null && !out.contains(id) && out.size() < KnowledgePacket.MAX_SOURCES) out.add(id);
         }
         return out;

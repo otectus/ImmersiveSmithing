@@ -1,0 +1,53 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "longbow",
+        "copper"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/copper"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:copper",
+  "metal_units": 18,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "c:rods/wooden"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "spartanweaponry:handle"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:strings"
+      },
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "spartanweaponry:copper_longbow"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:longbow",
+  "replaces": [
+    "spartanweaponry:copper_longbow"
+  ]
+}

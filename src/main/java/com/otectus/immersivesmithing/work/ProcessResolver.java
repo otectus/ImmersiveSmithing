@@ -6,7 +6,7 @@ import com.otectus.immersivesmithing.recipe.SmithingRecipe;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -102,7 +102,7 @@ public final class ProcessResolver {
                 List<ItemStack> merged = new ArrayList<>(bound.subList(0, ProcessState.MAX_STACKS_PER_SOCKET - 1));
                 for (ItemStack extra : bound.subList(ProcessState.MAX_STACKS_PER_SOCKET - 1, bound.size())) {
                     ItemStack last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
-                    if (last != null && ItemStack.isSameItemSameTags(last, extra)) last.grow(extra.getCount());
+                    if (last != null && ItemStack.isSameItemSameComponents(last, extra)) last.grow(extra.getCount());
                     else merged.add(extra);
                 }
                 bound = merged.subList(0, Math.min(merged.size(), ProcessState.MAX_STACKS_PER_SOCKET));
@@ -116,8 +116,8 @@ public final class ProcessResolver {
     public static String socketFor(ItemStack stack) {
         if (stack.is(Tags.Items.RODS_WOODEN)) return "haft";
         if (stack.is(ItemTags.PLANKS) || stack.is(ItemTags.LOGS)) return "backing";
-        if (stack.is(Tags.Items.LEATHER)) return "strap";
-        if (stack.is(Tags.Items.STRING)) return "string";
+        if (stack.is(Tags.Items.LEATHERS)) return "strap";
+        if (stack.is(Tags.Items.STRINGS)) return "string";
         if (stack.is(Tags.Items.GEMS)) return "inlay";
         if (stack.is(Tags.Items.INGOTS) || stack.is(Tags.Items.NUGGETS)) return "fitting";
         return "component";

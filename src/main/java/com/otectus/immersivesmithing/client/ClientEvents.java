@@ -10,17 +10,17 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 /** Client gameplay events: the quality tooltip. */
-@Mod.EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
 
     @SubscribeEvent

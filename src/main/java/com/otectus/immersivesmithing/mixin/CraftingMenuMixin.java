@@ -7,7 +7,10 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,7 +31,7 @@ public abstract class CraftingMenuMixin {
 
     @Inject(method = "slotChangedCraftingGrid", at = @At("HEAD"), require = 0)
     private static void immersive_smithing$rememberGrid(AbstractContainerMenu menu, Level level, Player player, CraftingContainer grid,
-                                                        ResultContainer result, CallbackInfo ci) {
+                                                        ResultContainer result, @Nullable RecipeHolder<CraftingRecipe> recipe, CallbackInfo ci) {
         immersive_smithing$grid.set(grid);
     }
 
@@ -43,7 +46,7 @@ public abstract class CraftingMenuMixin {
 
     @Inject(method = "slotChangedCraftingGrid", at = @At("RETURN"), require = 0)
     private static void immersive_smithing$forgetGrid(AbstractContainerMenu menu, Level level, Player player, CraftingContainer grid,
-                                                      ResultContainer result, CallbackInfo ci) {
+                                                      ResultContainer result, @Nullable RecipeHolder<CraftingRecipe> recipe, CallbackInfo ci) {
         immersive_smithing$grid.remove();
     }
 }

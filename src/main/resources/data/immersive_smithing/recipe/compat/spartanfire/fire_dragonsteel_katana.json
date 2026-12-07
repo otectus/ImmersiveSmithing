@@ -1,0 +1,40 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartanfire"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "katana"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/fire_dragonsteel"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:fire_dragonsteel",
+  "metal_units": 18,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartanfire:witherbone_handle"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartanfire:fire_dragonsteel_katana"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:katana",
+  "replaces": [
+    "spartanfire:fire_dragonsteel_katana"
+  ]
+}

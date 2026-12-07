@@ -1,140 +1,140 @@
 package com.otectus.immersivesmithing.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
 
 /**
- * Gameplay configuration, registered as Forge's SERVER type. The values come from the world's own file or, when
+ * Gameplay configuration, registered as NeoForge's SERVER type. The values come from the world's own file or, when
  * {@code config/immersive_smithing-server.toml} exists, from that shared file ({@link ServerConfigSource}); remote clients
  * receive the effective values on login and after every reload, so the client can read them once it has joined a world.
  * Every read goes through the helpers at the bottom, which fall back to defaults while no world is loaded.
  */
 public final class ServerConfig {
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
 
-    public static final ForgeConfigSpec.BooleanValue REPLACE_METAL_EQUIPMENT_RECIPES;
-    public static final ForgeConfigSpec.BooleanValue ALLOW_VANILLA_CRAFTING_ALONGSIDE_SMITHING;
-    public static final ForgeConfigSpec.BooleanValue SUPPRESS_SMITHING_TABLE_UPGRADES;
-    public static final ForgeConfigSpec.BooleanValue AUTO_DETECT_EQUIPMENT;
-    public static final ForgeConfigSpec.BooleanValue AUTO_DETECT_MODDED_METALS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> AUTO_METAL_EXCLUSIONS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> RECIPE_BLACKLIST;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MATERIAL_FAMILY_BLACKLIST;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MOD_BLACKLIST;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> AUTO_DETECT_EXCLUSIONS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> SMITHING_RECIPE_BLACKLIST;
-    public static final ForgeConfigSpec.BooleanValue DEBUG_LOGGING;
+    public static final ModConfigSpec.BooleanValue REPLACE_METAL_EQUIPMENT_RECIPES;
+    public static final ModConfigSpec.BooleanValue ALLOW_VANILLA_CRAFTING_ALONGSIDE_SMITHING;
+    public static final ModConfigSpec.BooleanValue SUPPRESS_SMITHING_TABLE_UPGRADES;
+    public static final ModConfigSpec.BooleanValue AUTO_DETECT_EQUIPMENT;
+    public static final ModConfigSpec.BooleanValue AUTO_DETECT_MODDED_METALS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> AUTO_METAL_EXCLUSIONS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> RECIPE_BLACKLIST;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> MATERIAL_FAMILY_BLACKLIST;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> MOD_BLACKLIST;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> AUTO_DETECT_EXCLUSIONS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> SMITHING_RECIPE_BLACKLIST;
+    public static final ModConfigSpec.BooleanValue DEBUG_LOGGING;
 
-    public static final ForgeConfigSpec.IntValue BASE_MELT_TIME_TICKS;
-    public static final ForgeConfigSpec.IntValue FORGE_CAPACITY_UNITS;
-    public static final ForgeConfigSpec.DoubleValue FUEL_CONSUMPTION_MULTIPLIER;
-    public static final ForgeConfigSpec.BooleanValue ACCEPT_ANY_FURNACE_FUEL;
-    public static final ForgeConfigSpec.IntValue LAVA_BUCKET_HEAT_TICKS;
-    public static final ForgeConfigSpec.IntValue MAX_LAVA_BUCKETS;
+    public static final ModConfigSpec.IntValue BASE_MELT_TIME_TICKS;
+    public static final ModConfigSpec.IntValue FORGE_CAPACITY_UNITS;
+    public static final ModConfigSpec.DoubleValue FUEL_CONSUMPTION_MULTIPLIER;
+    public static final ModConfigSpec.BooleanValue ACCEPT_ANY_FURNACE_FUEL;
+    public static final ModConfigSpec.IntValue LAVA_BUCKET_HEAT_TICKS;
+    public static final ModConfigSpec.IntValue MAX_LAVA_BUCKETS;
 
-    public static final ForgeConfigSpec.BooleanValue CASTING_ENABLED;
-    public static final ForgeConfigSpec.BooleanValue CASTING_ALLOW_NUGGETS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> CASTING_PREFERRED_NAMESPACES;
+    public static final ModConfigSpec.BooleanValue CASTING_ENABLED;
+    public static final ModConfigSpec.BooleanValue CASTING_ALLOW_NUGGETS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> CASTING_PREFERRED_NAMESPACES;
 
-    public static final ForgeConfigSpec.IntValue STONE_FORGE_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue IRON_FORGE_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue DIAMOND_FORGE_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue NETHERITE_FORGE_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue STONE_ANVIL_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue IRON_ANVIL_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue DIAMOND_ANVIL_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue NETHERITE_ANVIL_TIME_SECONDS;
-    public static final ForgeConfigSpec.IntValue STONE_TOOL_DURABILITY;
-    public static final ForgeConfigSpec.IntValue IRON_TOOL_DURABILITY;
-    public static final ForgeConfigSpec.IntValue DIAMOND_TOOL_DURABILITY;
-    public static final ForgeConfigSpec.IntValue NETHERITE_TOOL_DURABILITY;
-    public static final ForgeConfigSpec.IntValue STONE_BLOW_RECOVERY_TICKS;
-    public static final ForgeConfigSpec.IntValue IRON_BLOW_RECOVERY_TICKS;
-    public static final ForgeConfigSpec.IntValue DIAMOND_BLOW_RECOVERY_TICKS;
-    public static final ForgeConfigSpec.IntValue NETHERITE_BLOW_RECOVERY_TICKS;
+    public static final ModConfigSpec.IntValue STONE_FORGE_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue IRON_FORGE_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue DIAMOND_FORGE_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue NETHERITE_FORGE_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue STONE_ANVIL_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue IRON_ANVIL_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue DIAMOND_ANVIL_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue NETHERITE_ANVIL_TIME_SECONDS;
+    public static final ModConfigSpec.IntValue STONE_TOOL_DURABILITY;
+    public static final ModConfigSpec.IntValue IRON_TOOL_DURABILITY;
+    public static final ModConfigSpec.IntValue DIAMOND_TOOL_DURABILITY;
+    public static final ModConfigSpec.IntValue NETHERITE_TOOL_DURABILITY;
+    public static final ModConfigSpec.IntValue STONE_BLOW_RECOVERY_TICKS;
+    public static final ModConfigSpec.IntValue IRON_BLOW_RECOVERY_TICKS;
+    public static final ModConfigSpec.IntValue DIAMOND_BLOW_RECOVERY_TICKS;
+    public static final ModConfigSpec.IntValue NETHERITE_BLOW_RECOVERY_TICKS;
 
-    public static final ForgeConfigSpec.DoubleValue WORK_HEAT_WEIGHT;
-    public static final ForgeConfigSpec.DoubleValue WORK_COOLING_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue WORK_HEATING_MULTIPLIER;
-    public static final ForgeConfigSpec.IntValue WORK_LEASE_IDLE_SECONDS;
-    public static final ForgeConfigSpec.IntValue WORK_JOB_PRIORITY_SECONDS;
-    public static final ForgeConfigSpec.BooleanValue WORK_OVERHEAT_BURNS;
-    public static final ForgeConfigSpec.DoubleValue TROUGH_QUENCH_TIME_MULTIPLIER;
-    public static final ForgeConfigSpec.IntValue GRINDSTONE_PASS_TICKS;
+    public static final ModConfigSpec.DoubleValue WORK_HEAT_WEIGHT;
+    public static final ModConfigSpec.DoubleValue WORK_COOLING_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue WORK_HEATING_MULTIPLIER;
+    public static final ModConfigSpec.IntValue WORK_LEASE_IDLE_SECONDS;
+    public static final ModConfigSpec.IntValue WORK_JOB_PRIORITY_SECONDS;
+    public static final ModConfigSpec.BooleanValue WORK_OVERHEAT_BURNS;
+    public static final ModConfigSpec.DoubleValue TROUGH_QUENCH_TIME_MULTIPLIER;
+    public static final ModConfigSpec.IntValue GRINDSTONE_PASS_TICKS;
 
-    public static final ForgeConfigSpec.IntValue READY_DELAY_MS;
-    public static final ForgeConfigSpec.IntValue TIMING_TOLERANCE_MS;
-    public static final ForgeConfigSpec.IntValue MAX_LATENCY_COMPENSATION_MS;
-    public static final ForgeConfigSpec.DoubleValue MAX_STATION_DISTANCE;
-    public static final ForgeConfigSpec.DoubleValue MAX_ASSIST_TIME_MULTIPLIER;
+    public static final ModConfigSpec.IntValue READY_DELAY_MS;
+    public static final ModConfigSpec.IntValue TIMING_TOLERANCE_MS;
+    public static final ModConfigSpec.IntValue MAX_LATENCY_COMPENSATION_MS;
+    public static final ModConfigSpec.DoubleValue MAX_STATION_DISTANCE;
+    public static final ModConfigSpec.DoubleValue MAX_ASSIST_TIME_MULTIPLIER;
 
-    public static final ForgeConfigSpec.DoubleValue MINIMUM_DURABILITY_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue MAXIMUM_DURABILITY_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue FAULTY_DURABILITY_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue MINIMUM_EFFICACY_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue MAXIMUM_EFFICACY_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue FAULTY_EFFICACY_MULTIPLIER;
-    public static final ForgeConfigSpec.DoubleValue TOOL_ATTACK_EFFICACY_FACTOR;
-    public static final ForgeConfigSpec.BooleanValue SCALE_ARMOR_TOUGHNESS;
+    public static final ModConfigSpec.DoubleValue MINIMUM_DURABILITY_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue MAXIMUM_DURABILITY_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue FAULTY_DURABILITY_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue MINIMUM_EFFICACY_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue MAXIMUM_EFFICACY_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue FAULTY_EFFICACY_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue TOOL_ATTACK_EFFICACY_FACTOR;
+    public static final ModConfigSpec.BooleanValue SCALE_ARMOR_TOUGHNESS;
 
-    public static final ForgeConfigSpec.DoubleValue RECYCLING_EFFICIENCY;
-    public static final ForgeConfigSpec.BooleanValue SCALE_RECYCLING_BY_DURABILITY;
+    public static final ModConfigSpec.DoubleValue RECYCLING_EFFICIENCY;
+    public static final ModConfigSpec.BooleanValue SCALE_RECYCLING_BY_DURABILITY;
 
-    public static final ForgeConfigSpec.IntValue TROUGH_QUENCHES_PER_BUCKET;
-    public static final ForgeConfigSpec.IntValue TROUGH_CAPACITY_BUCKETS;
+    public static final ModConfigSpec.IntValue TROUGH_QUENCHES_PER_BUCKET;
+    public static final ModConfigSpec.IntValue TROUGH_CAPACITY_BUCKETS;
 
-    public static final ForgeConfigSpec.BooleanValue ENABLE_SMITH_GRINDSTONE;
-    public static final ForgeConfigSpec.IntValue GRINDSTONE_SCORE_STEP;
-    public static final ForgeConfigSpec.IntValue GRINDSTONE_BASE_LEVEL_COST;
-    public static final ForgeConfigSpec.IntValue GRINDSTONE_SCORE_PER_EXTRA_LEVEL;
+    public static final ModConfigSpec.BooleanValue ENABLE_SMITH_GRINDSTONE;
+    public static final ModConfigSpec.IntValue GRINDSTONE_SCORE_STEP;
+    public static final ModConfigSpec.IntValue GRINDSTONE_BASE_LEVEL_COST;
+    public static final ModConfigSpec.IntValue GRINDSTONE_SCORE_PER_EXTRA_LEVEL;
 
-    public static final ForgeConfigSpec.BooleanValue ENABLE_VILLAGER_TRADES;
-    public static final ForgeConfigSpec.BooleanValue ALLOW_FAULTY_VILLAGER_ITEMS;
+    public static final ModConfigSpec.BooleanValue ENABLE_VILLAGER_TRADES;
+    public static final ModConfigSpec.BooleanValue ALLOW_FAULTY_VILLAGER_ITEMS;
 
-    public static final ForgeConfigSpec.BooleanValue ENABLE_AUTOMATION;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FORGE_METAL_FACES;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FORGE_FUEL_FACES;
-    public static final ForgeConfigSpec.BooleanValue TROUGH_FLUID_INPUT;
+    public static final ModConfigSpec.BooleanValue ENABLE_AUTOMATION;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> FORGE_METAL_FACES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> FORGE_FUEL_FACES;
+    public static final ModConfigSpec.BooleanValue TROUGH_FLUID_INPUT;
 
-    public static final ForgeConfigSpec.BooleanValue GRANT_GUIDE_BOOK_AUTOMATICALLY;
+    public static final ModConfigSpec.BooleanValue GRANT_GUIDE_BOOK_AUTOMATICALLY;
 
-    public static final ForgeConfigSpec.BooleanValue SPARTAN_WEAPONRY_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue EPIC_FIGHT_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue SIMPLY_SWORDS_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue EPIC_KNIGHTS_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue EPIC_KNIGHTS_RANGED_EFFICACY;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EPIC_KNIGHTS_HELMET_PAIRS;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EPIC_KNIGHTS_DISABLED_ADDONS;
-    public static final ForgeConfigSpec.BooleanValue TERRAFIRMACRAFT_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue OVERGEARED_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue MAZUS_FURNACES_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue SIMPLE_WEAPONS_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue ADVANCED_NETHERITE_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue TWILIGHT_FOREST_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue ICE_AND_FIRE_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue CATACLYSM_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue IRONS_SPELLBOOKS_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue SILENT_GEAR_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue TETRA_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue TINKERS_CONSTRUCT_INTEGRATION;
-    public static final ForgeConfigSpec.BooleanValue FIRE_VANILLA_CRAFT_EVENT;
-    public static final ForgeConfigSpec.BooleanValue INHERIT_QUALITY_ON_CRAFT;
+    public static final ModConfigSpec.BooleanValue SPARTAN_WEAPONRY_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue EPIC_FIGHT_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue SIMPLY_SWORDS_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue EPIC_KNIGHTS_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue EPIC_KNIGHTS_RANGED_EFFICACY;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EPIC_KNIGHTS_HELMET_PAIRS;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EPIC_KNIGHTS_DISABLED_ADDONS;
+    public static final ModConfigSpec.BooleanValue TERRAFIRMACRAFT_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue OVERGEARED_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue MAZUS_FURNACES_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue SIMPLE_WEAPONS_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue ADVANCED_NETHERITE_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue TWILIGHT_FOREST_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue ICE_AND_FIRE_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue CATACLYSM_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue IRONS_SPELLBOOKS_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue SILENT_GEAR_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue TETRA_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue TINKERS_CONSTRUCT_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue FIRE_VANILLA_CRAFT_EVENT;
+    public static final ModConfigSpec.BooleanValue INHERIT_QUALITY_ON_CRAFT;
 
     public enum LootQualityMode { OFF, STANDARD, RANDOM }
 
-    public static final ForgeConfigSpec.EnumValue<LootQualityMode> LOOT_QUALITY_MODE;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> LOOT_QUALITY_EXCLUDED_TABLES;
+    public static final ModConfigSpec.EnumValue<LootQualityMode> LOOT_QUALITY_MODE;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> LOOT_QUALITY_EXCLUDED_TABLES;
 
-    public static final ForgeConfigSpec.BooleanValue ENABLE_SIGNING;
-    public static final ForgeConfigSpec.BooleanValue OPEN_SIGNING_AFTER_QUENCH;
-    public static final ForgeConfigSpec.BooleanValue ALLOW_RESIGNING;
-    public static final ForgeConfigSpec.IntValue MAX_TITLE_LENGTH;
-    public static final ForgeConfigSpec.IntValue MAX_INSCRIPTION_LINES;
-    public static final ForgeConfigSpec.IntValue MAX_INSCRIPTION_LINE_LENGTH;
+    public static final ModConfigSpec.BooleanValue ENABLE_SIGNING;
+    public static final ModConfigSpec.BooleanValue OPEN_SIGNING_AFTER_QUENCH;
+    public static final ModConfigSpec.BooleanValue ALLOW_RESIGNING;
+    public static final ModConfigSpec.IntValue MAX_TITLE_LENGTH;
+    public static final ModConfigSpec.IntValue MAX_INSCRIPTION_LINES;
+    public static final ModConfigSpec.IntValue MAX_INSCRIPTION_LINE_LENGTH;
 
     static {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
 
         b.comment("Recipe replacement and automatic compatibility").push("recipes");
         REPLACE_METAL_EQUIPMENT_RECIPES = b.comment("Disable ordinary crafting recipes for metal equipment that can be smithed.")
@@ -145,14 +145,14 @@ public final class ServerConfig {
                 .define("suppressSmithingTableUpgrades", true);
         AUTO_DETECT_EQUIPMENT = b.comment("Generate smithing recipes by analysing crafting recipes of weapons, tools, armor and metal shields.")
                 .define("autoDetectEquipment", true);
-        AUTO_DETECT_MODDED_METALS = b.comment("Create material families from forge:ingots/<metal> tags that no datapack defines.")
+        AUTO_DETECT_MODDED_METALS = b.comment("Create material families from c:ingots/<metal> tags that no datapack defines.")
                 .define("autoDetectModdedMetals", true);
-        AUTO_METAL_EXCLUSIONS = b.comment("forge:ingots/<name> tags that are never turned into material families.")
+        AUTO_METAL_EXCLUSIONS = b.comment("c:ingots/<name> tags that are never turned into material families.")
                 .defineListAllowEmpty("autoMetalExclusions", List.of("brick", "nether_brick", "steeleaf"), o -> o instanceof String);
         RECIPE_BLACKLIST = b.comment("Native recipe ids (crafting or smithing table, e.g. minecraft:iron_sword) that automatic detection never",
                         "converts and that are never disabled. Another recipe for the same item may still be converted; this one stays.")
                 .defineListAllowEmpty("recipeBlacklist", List.of(), o -> o instanceof String);
-        MATERIAL_FAMILY_BLACKLIST = b.comment("Material family ids (e.g. forge:steel) that do not exist for Immersive Smithing: the metal cannot be",
+        MATERIAL_FAMILY_BLACKLIST = b.comment("Material family ids (e.g. c:steel) that do not exist for Immersive Smithing: the metal cannot be",
                         "melted and every smithing recipe in it is inactive. The only material-level switch.")
                 .defineListAllowEmpty("materialFamilyBlacklist", List.of(), o -> o instanceof String);
         MOD_BLACKLIST = b.comment("Mod ids (item namespaces) whose equipment is neither auto-detected nor disabled, whichever mod's recipe",
@@ -383,24 +383,24 @@ public final class ServerConfig {
         SPEC = b.build();
     }
 
-    public static boolean get(ForgeConfigSpec.BooleanValue value) {
+    public static boolean get(ModConfigSpec.BooleanValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
-    public static int get(ForgeConfigSpec.IntValue value) {
+    public static int get(ModConfigSpec.IntValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
-    public static double get(ForgeConfigSpec.DoubleValue value) {
+    public static double get(ModConfigSpec.DoubleValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
-    public static <T extends Enum<T>> T get(ForgeConfigSpec.EnumValue<T> value) {
+    public static <T extends Enum<T>> T get(ModConfigSpec.EnumValue<T> value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
     @SuppressWarnings("unchecked")
-    public static List<String> list(ForgeConfigSpec.ConfigValue<List<? extends String>> value) {
+    public static List<String> list(ModConfigSpec.ConfigValue<List<? extends String>> value) {
         return (List<String>) (SPEC.isLoaded() ? value.get() : value.getDefault());
     }
 

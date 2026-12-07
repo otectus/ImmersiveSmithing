@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "magistuarmory"
+    },
+    {
+      "type": "immersive_smithing:mod_version",
+      "modid": "magistuarmory",
+      "versions": "[10.15,10.18)"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "magistuarmory:netherite_guisarme"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:netherite",
+  "source_policy": "epic_knights",
+  "result": {
+    "id": "magistuarmory:netherite_guisarme"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:glaive",
+  "replaces": [
+    "magistuarmory:netherite_guisarme_smithing"
+  ]
+}

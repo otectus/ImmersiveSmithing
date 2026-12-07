@@ -5,8 +5,8 @@ import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.config.ServerConfigSource;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -133,7 +133,7 @@ public final class SharedConfigGameTests {
             byte[] toml = ServerConfigSource.effectiveToml();
             h.assertTrue(toml != null && toml.length > 0, "The effective TOML is written");
             // What a remote client does with the packet: parse it and bind it, the call Forge's own sync makes.
-            ServerConfig.SPEC.setConfig(ServerConfigSource.decode(toml));
+            ServerConfigSource.accept(ServerConfigSource.decode(toml));
             h.assertTrue(capacity() == 99, "The client sees the shared value, not the world file's: " + capacity());
             h.assertTrue(ServerConfig.list(ServerConfig.MOD_BLACKLIST).equals(java.util.List.of("examplemod")),
                     "Lists survive the trip: " + ServerConfig.list(ServerConfig.MOD_BLACKLIST));

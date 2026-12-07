@@ -17,9 +17,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 
@@ -31,8 +31,8 @@ import java.util.List;
 @GameTestHolder(ImmersiveSmithing.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class IntegrationGameTests {
-    private static final ResourceLocation EMERALDINE = new ResourceLocation("immersive_smithing_test", "emeraldine");
-    private static final ResourceLocation LAPISINE = new ResourceLocation("immersive_smithing_test", "lapisine");
+    private static final ResourceLocation EMERALDINE = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "emeraldine");
+    private static final ResourceLocation LAPISINE = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "lapisine");
 
     private static SmithingRecipe only(GameTestHelper h, net.minecraft.world.item.Item item) {
         List<SmithingRecipe> recipes = SmithingData.current().recipesProducing(item);
@@ -48,7 +48,7 @@ public final class IntegrationGameTests {
     public static void materialUpgradePolicyParses(GameTestHelper h) {
         MaterialFamily emeraldine = SmithingData.current().materials().family(EMERALDINE).orElseThrow();
         MaterialFamily lapisine = SmithingData.current().materials().family(LAPISINE).orElseThrow();
-        MaterialFamily iron = SmithingData.current().materials().family(new ResourceLocation("minecraft", "iron")).orElseThrow();
+        MaterialFamily iron = SmithingData.current().materials().family(ResourceLocation.fromNamespaceAndPath("minecraft", "iron")).orElseThrow();
         h.assertTrue(emeraldine.upgradePolicy() == UpgradePolicy.ADDITION, "Emeraldine uses the addition policy");
         h.assertTrue(lapisine.upgradePolicy() == UpgradePolicy.SHAPE, "Lapisine uses the shape policy");
         h.assertTrue(iron.upgradePolicy() == UpgradePolicy.SHAPE, "Shape is the default");
@@ -61,7 +61,7 @@ public final class IntegrationGameTests {
                 {"type": "immersive_smithing:smithing", "material": "minecraft:iron", "metal_units": 9,
                  "auxiliary": [{"ingredient": {"item": "minecraft:netherite_helmet"}, "consume_equipment": true},
                                {"ingredient": {"item": "minecraft:stick"}, "count": 2}],
-                 "result": {"item": "minecraft:iron_helmet"}}""").getAsJsonObject();
+                 "result": {"id": "minecraft:iron_helmet"}}""").getAsJsonObject();
         SmithingRecipe recipe = new SmithingRecipeSerializer().fromJson(ImmersiveSmithing.id("test_consume"), json);
         h.assertTrue(recipe.auxiliary().size() == 2, "Two auxiliaries");
         AuxiliaryIngredient base = recipe.auxiliary().get(0);
@@ -92,8 +92,8 @@ public final class IntegrationGameTests {
         h.assertTrue(recipe.auxiliary().size() == 1 && recipe.auxiliary().get(0).consumesEquipment()
                 && recipe.auxiliary().get(0).ingredient().test(new ItemStack(Items.CHAINMAIL_HELMET)), "The chainmail helmet is reworked");
         RecipeManager rm = h.getLevel().getServer().getRecipeManager();
-        h.assertTrue(rm.byKey(new ResourceLocation("immersive_smithing_test", "unpriced_base_upgrade")).isEmpty(), "The table upgrade is redirected");
-        h.assertTrue(rm.byKey(new ResourceLocation("minecraft", "turtle_helmet")).isPresent(), "The scute recipe has no metal and stays");
+        h.assertTrue(rm.byKey(ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "unpriced_base_upgrade")).isEmpty(), "The table upgrade is redirected");
+        h.assertTrue(rm.byKey(ResourceLocation.fromNamespaceAndPath("minecraft", "turtle_helmet")).isPresent(), "The scute recipe has no metal and stays");
         h.succeed();
     }
 
@@ -107,7 +107,7 @@ public final class IntegrationGameTests {
         AuxiliaryIngredient stick = recipe.auxiliary().stream().filter(a -> !a.consumesEquipment()).findFirst().orElseThrow();
         h.assertTrue(stick.count() == 1 && stick.ingredient().test(new ItemStack(Items.STICK)), "The stick stays a component");
         RecipeManager rm = h.getLevel().getServer().getRecipeManager();
-        ResourceLocation source = new ResourceLocation("immersive_smithing_test", "chain_addition");
+        ResourceLocation source = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "chain_addition");
         h.assertTrue(source.equals(recipe.sourceRecipe()) && rm.byKey(source).isEmpty(), "The crafting chain is disabled");
         h.succeed();
     }
@@ -117,7 +117,7 @@ public final class IntegrationGameTests {
         SmithingRecipe recipe = only(h, Items.CHAINMAIL_LEGGINGS);
         h.assertTrue(recipe.family().equals(LAPISINE) && recipe.metalUnits() == 63, "The leggings' shape in lapisine, got " + recipe.metalUnits());
         h.assertTrue(recipe.auxiliary().stream().noneMatch(AuxiliaryIngredient::consumesEquipment), "Shape policy needs no base piece");
-        h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(new ResourceLocation("immersive_smithing_test", "chain_shape")).isEmpty(),
+        h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "chain_shape")).isEmpty(),
                 "The crafting chain is disabled");
         h.succeed();
     }
@@ -126,7 +126,7 @@ public final class IntegrationGameTests {
     public static void predominanceRuleSkipsTrinkets(GameTestHelper h) {
         h.assertTrue(SmithingData.current().recipesProducing(Items.LEATHER_HELMET).isEmpty(), "A nugget on leather is not smithing");
         h.assertTrue(skipped("minecraft:leather_helmet", "not predominantly metal"), "Skip reason is reported");
-        h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(new ResourceLocation("immersive_smithing_test", "predominance")).isPresent(),
+        h.assertTrue(h.getLevel().getServer().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "predominance")).isPresent(),
                 "The crafting recipe is left alone");
         h.succeed();
     }

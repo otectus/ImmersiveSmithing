@@ -3,7 +3,7 @@ package com.otectus.immersivesmithing.compat.epicknights;
 import com.otectus.immersivesmithing.compat.Integrations;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 import java.util.LinkedHashSet;
 import java.util.Set;

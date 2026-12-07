@@ -8,21 +8,22 @@ import com.otectus.immersivesmithing.minigame.ForgePattern;
 import com.otectus.immersivesmithing.quality.*;
 import com.otectus.immersivesmithing.recipe.SmithingData;
 import com.otectus.immersivesmithing.recipe.SmithingRecipe;
+import com.otectus.immersivesmithing.registry.ModDataComponents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
 import java.util.List;
 
-/** Alternative metallurgy intentionally does not satisfy tests that require vanilla smithing ownership. */
+/** NeoForge 1.21.1 coexistence checks for Overgeared + Epic Knights. */
 @GameTestHolder("immersive_smithing_coexistence")
 @PrefixGameTestTemplate(false)
 public final class ExternalWorkflowGameTests {
@@ -30,13 +31,15 @@ public final class ExternalWorkflowGameTests {
     public static void nativeManufacturingRetainsEverySourceAcrossReload(GameTestHelper h) throws IOException {
         h.assertTrue(!ExternalWorkflow.namespaces().isEmpty(), "A real manufacturing bridge is loaded");
         var server = h.getLevel().getServer();
-        var before = SmithingData.current().sourceRecipes().stream().filter(r -> !(r instanceof SmithingRecipe)).toList();
-        h.assertTrue(before.stream().anyMatch(r -> ExternalWorkflow.owns(r.getId().getNamespace())), "Native manufacturing recipes are present");
+        var before = SmithingData.current().sourceRecipes().stream()
+                .filter(holder -> !(holder.value() instanceof SmithingRecipe)).toList();
+        h.assertTrue(before.stream().anyMatch(holder -> ExternalWorkflow.owns(holder.id().getNamespace())),
+                "Native manufacturing recipes are present");
         SmithingData.rebuild(server);
         SmithingData.rebuild(server);
         for (var source : before) {
-            h.assertTrue(server.getRecipeManager().byKey(source.getId()).orElse(null) == source,
-                    "Native recipe preserved exactly: " + source.getId());
+            h.assertTrue(server.getRecipeManager().byKey(source.id()).map(holder -> holder.value() == source.value()).orElse(false),
+                    "Native recipe preserved exactly: " + source.id());
         }
         h.assertTrue(SmithingData.current().suppressedRecipes().isEmpty(), "No native route suppressed by our workflow");
         for (var item : BuiltInRegistries.ITEM) {
@@ -54,17 +57,17 @@ public final class ExternalWorkflowGameTests {
     @GameTest(template = "empty")
     public static void importedQualityCannotStackWithTheOwnersQuality(GameTestHelper h) {
         for (String id : List.of("minecraft:iron_sword", "magistuarmory:steel_bastardsword", "magistuarmory:knight_chestplate")) {
-            h.assertTrue(BuiltInRegistries.ITEM.containsKey(new ResourceLocation(id)), "Real owner fixture exists: " + id);
-            var item = BuiltInRegistries.ITEM.get(new ResourceLocation(id));
+            h.assertTrue(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(id)), "Real owner fixture exists: " + id);
+            var item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
             ItemStack nativeStack = new ItemStack(item);
-            var nativeAttributes = nativeStack.getAttributeModifiers(EquipmentSlot.MAINHAND);
+            var nativeModifiers = nativeStack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers();
             ItemStack imported = nativeStack.copy();
             new QualityData(100, 100, false).apply(imported);
-            imported.getOrCreateTagElement(QualityData.ROOT).putDouble(QualityData.CARRY, .375);
+            imported.set(ModDataComponents.DURABILITY_CARRY.get(), 0.375);
             imported.setDamageValue(7);
             var saved = imported.copy();
-            h.assertTrue(imported.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE)
-                    .equals(nativeAttributes.get(Attributes.ATTACK_DAMAGE)), "No added damage modifier: " + id);
+            h.assertTrue(imported.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers().equals(nativeModifiers),
+                    "No added damage modifier: " + id);
             h.assertTrue(QualityHooks.adjustDamage(imported, 7) == 7 && ProjectileEfficacy.efficacy(imported) == 1,
                     "Native durability and ranged damage: " + id);
             h.assertTrue(ItemStack.matches(imported, saved), "Read-only coexistence preserves imported metadata");
@@ -75,10 +78,10 @@ public final class ExternalWorkflowGameTests {
 
     @GameTest(template = "empty")
     public static void recipeProviderCannotBypassTheNativeOwner(GameTestHelper h) {
-        var id = new ResourceLocation("immersive_smithing", "test/external_owner");
+        var id = ResourceLocation.fromNamespaceAndPath("immersive_smithing", "test/external_owner");
         ISmithingRecipeProvider provider = (materials, access) -> List.of(new SmithingRecipe(id,
-                new ResourceLocation("minecraft", "iron"), 1, List.of(), new ItemStack(Items.IRON_SWORD),
-                ForgePattern.STANDARD, new ResourceLocation("immersive_smithing", "sword"), false, null));
+                ResourceLocation.fromNamespaceAndPath("minecraft", "iron"), 1, List.of(), new ItemStack(Items.IRON_SWORD),
+                ForgePattern.STANDARD, ResourceLocation.fromNamespaceAndPath("immersive_smithing", "sword"), false, null));
         try {
             ImmersiveSmithingAPI.registerRecipeProvider(provider);
             SmithingData.rebuild(h.getLevel().getServer());
@@ -90,4 +93,6 @@ public final class ExternalWorkflowGameTests {
         }
         h.succeed();
     }
+
+    private ExternalWorkflowGameTests() {}
 }

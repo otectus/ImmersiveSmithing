@@ -1,23 +1,23 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "botania"
     }
   ],
-  "family": "forge:manasteel",
-  "display_name": "material.forge.manasteel",
+  "family": "c:manasteel",
+  "display_name": "material.c.manasteel",
   "sources": [
     {
-      "tag": "forge:ingots/manasteel",
+      "tag": "c:ingots/manasteel",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/manasteel",
+      "tag": "c:nuggets/manasteel",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/manasteel",
+      "tag": "c:storage_blocks/manasteel",
       "units": 81
     }
   ],

@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import vazkii.patchouli.api.IComponentRenderContext;
 import vazkii.patchouli.api.IVariable;
 
@@ -47,7 +47,7 @@ public class MaterialCard extends GuideCard {
         int left = x;
         for (KnowledgePacket.Source source : m.sources()) {
             if (left + 22 > x + PAGE_WIDTH) break;
-            Item item = ForgeRegistries.ITEMS.getValue(source.item());
+            Item item = BuiltInRegistries.ITEM.getOptional(source.item()).orElse(null);
             if (item == null) continue;
             context.renderItemStack(graphics, left, top, mouseX, mouseY, new ItemStack(item));
             graphics.drawString(font(), String.valueOf(source.units()), left + 17 - font().width(String.valueOf(source.units())), top + 9,

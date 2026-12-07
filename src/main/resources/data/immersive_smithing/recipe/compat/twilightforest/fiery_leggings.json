@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:fiery",
+  "metal_units": 63,
+  "result": {
+    "id": "twilightforest:fiery_leggings"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:leggings",
+  "replaces": [
+    "twilightforest:equipment/fiery_leggings",
+    "twilightforest:equipment/fiery_fiery_leggings"
+  ]
+}

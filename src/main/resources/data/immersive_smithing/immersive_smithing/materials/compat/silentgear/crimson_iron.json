@@ -1,30 +1,30 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "silentgear"
     },
     {
-      "type": "forge:not",
+      "type": "neoforge:not",
       "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:ingots/crimson_iron"
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/crimson_iron"
       }
     }
   ],
-  "family": "forge:crimson_iron",
-  "display_name": "material.forge.crimson_iron",
+  "family": "c:crimson_iron",
+  "display_name": "material.c.crimson_iron",
   "sources": [
     {
-      "tag": "forge:ingots/crimson_iron",
+      "tag": "c:ingots/crimson_iron",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/crimson_iron",
+      "tag": "c:nuggets/crimson_iron",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/crimson_iron",
+      "tag": "c:storage_blocks/crimson_iron",
       "units": 81
     }
   ],

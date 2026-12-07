@@ -1,15 +1,14 @@
 package com.otectus.immersivesmithing.network.packet;
 
-import com.otectus.immersivesmithing.client.ClientPacketHandler;
-import net.minecraft.network.FriendlyByteBuf;
+import com.otectus.immersivesmithing.ImmersiveSmithing;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * The server's answer in the Forge screen's selection stage: after a cast (what was cast, how much metal is left) or a
@@ -17,25 +16,32 @@ import java.util.function.Supplier;
  * is empty and the session is over.
  */
 public record CastResultPacket(int sessionId, int sequence, ItemStack cast, int moltenUnits, List<OpenForgeScreenPacket.Entry> entries,
-                               List<OpenForgeScreenPacket.CastOption> castOptions, Component message, boolean closed) {
+                               List<OpenForgeScreenPacket.CastOption> castOptions, Component message, boolean closed)
+        implements CustomPacketPayload {
 
-    public void encode(FriendlyByteBuf buf) {
+    public static final Type<CastResultPacket> TYPE = new Type<>(ImmersiveSmithing.id("cast_result"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, CastResultPacket> STREAM_CODEC =
+            StreamCodec.ofMember(CastResultPacket::encode, CastResultPacket::decode);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(sessionId);
         buf.writeVarInt(sequence);
-        buf.writeItem(cast);
+        ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, cast);
         buf.writeVarInt(moltenUnits);
         OpenForgeScreenPacket.writeEntries(buf, entries);
         OpenForgeScreenPacket.writeCastOptions(buf, castOptions);
-        buf.writeComponent(message);
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, message);
         buf.writeBoolean(closed);
     }
 
-    public static CastResultPacket decode(FriendlyByteBuf buf) {
-        return new CastResultPacket(buf.readVarInt(), buf.readVarInt(), buf.readItem(), buf.readVarInt(),
-                OpenForgeScreenPacket.readEntries(buf), OpenForgeScreenPacket.readCastOptions(buf), buf.readComponent(), buf.readBoolean());
-    }
-
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketHandler.castResult(this));
+    public static CastResultPacket decode(RegistryFriendlyByteBuf buf) {
+        return new CastResultPacket(buf.readVarInt(), buf.readVarInt(), ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(),
+                OpenForgeScreenPacket.readEntries(buf), OpenForgeScreenPacket.readCastOptions(buf),
+                ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf), buf.readBoolean());
     }
 }

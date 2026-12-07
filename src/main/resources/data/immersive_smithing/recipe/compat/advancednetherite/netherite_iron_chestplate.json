@@ -1,0 +1,34 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "advancednetherite"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "advancednetherite:netherite_iron",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "advancednetherite:chestplate/upgrade_to_netherite_iron"
+      },
+      "count": 1,
+      "consume_equipment": true
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_upgrade_smithing_template"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "advancednetherite:netherite_iron_chestplate"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:chestplate",
+  "replaces": [
+    "advancednetherite:netherite_iron_chestplate_smithing"
+  ]
+}

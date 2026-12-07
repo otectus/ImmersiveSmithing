@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:ironwood",
+  "metal_units": 45,
+  "result": {
+    "id": "twilightforest:ironwood_helmet",
+    "components": {
+      "minecraft:enchantments": {
+        "levels": {
+          "minecraft:aqua_affinity": 1
+        }
+      }
+    }
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:helmet",
+  "replaces": [
+    "twilightforest:equipment/ironwood_helmet"
+  ]
+}

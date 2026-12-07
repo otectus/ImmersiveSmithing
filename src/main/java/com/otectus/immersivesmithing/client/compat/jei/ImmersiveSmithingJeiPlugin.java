@@ -78,7 +78,9 @@ public class ImmersiveSmithingJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         if (Minecraft.getInstance().level == null) return;
         List<SmithingRecipe> recipes = new ArrayList<>(Minecraft.getInstance().level.getRecipeManager()
-                .getAllRecipesFor(ModRecipeTypes.SMITHING.get()));
+                .getAllRecipesFor(ModRecipeTypes.SMITHING.get()).stream()
+                .map(net.minecraft.world.item.crafting.RecipeHolder::value)
+                .toList());
         recipes.sort(Comparator.comparing(r -> BuiltInRegistries.ITEM.getKey(r.resultItem()).toString()));
         registration.addRecipes(SmithingRecipeCategory.TYPE, recipes);
         for (var item : BuiltInRegistries.ITEM) {

@@ -54,7 +54,7 @@ public final class PresentationClock {
     /** The world's presentation ticks now (render thread), paused with the game. */
     public static double worldTicks() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.level == null ? 0 : mc.level.getGameTime() + mc.getFrameTime();
+        return mc.level == null ? 0 : mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
     }
 
     private PresentationClock() {}

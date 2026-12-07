@@ -1,6 +1,6 @@
 package com.otectus.immersivesmithing.loot;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.quality.QualityData;
@@ -11,8 +11,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraftforge.common.loot.IGlobalLootModifier;
-import net.minecraftforge.common.loot.LootModifier;
+import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
+import net.neoforged.neoforge.common.loot.LootModifier;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -24,7 +24,8 @@ import java.util.List;
  * ever written. The band comes from the server config: Standard only by default, so anything Fine or better is someone's work.
  */
 public class ForgedLootModifier extends LootModifier {
-    public static final Codec<ForgedLootModifier> CODEC = RecordCodecBuilder.create(inst -> codecStart(inst).apply(inst, ForgedLootModifier::new));
+    public static final MapCodec<ForgedLootModifier> CODEC =
+            RecordCodecBuilder.mapCodec(inst -> codecStart(inst).apply(inst, ForgedLootModifier::new));
 
     public ForgedLootModifier(LootItemCondition[] conditions) {
         super(conditions);
@@ -54,7 +55,7 @@ public class ForgedLootModifier extends LootModifier {
     }
 
     @Override
-    public Codec<? extends IGlobalLootModifier> codec() {
+    public MapCodec<? extends IGlobalLootModifier> codec() {
         return CODEC;
     }
 }

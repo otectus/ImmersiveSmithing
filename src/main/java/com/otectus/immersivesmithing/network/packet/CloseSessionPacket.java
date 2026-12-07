@@ -1,27 +1,30 @@
 package com.otectus.immersivesmithing.network.packet;
 
-import com.otectus.immersivesmithing.client.ClientPacketHandler;
-import net.minecraft.network.FriendlyByteBuf;
+import com.otectus.immersivesmithing.ImmersiveSmithing;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-
-import java.util.function.Supplier;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** The server ended a session without a result (cancelled, walked away, tool changed...). */
-public record CloseSessionPacket(int sessionId, Component reason) {
+public record CloseSessionPacket(int sessionId, Component reason) implements CustomPacketPayload {
 
-    public void encode(FriendlyByteBuf buf) {
+    public static final Type<CloseSessionPacket> TYPE = new Type<>(ImmersiveSmithing.id("close_session"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, CloseSessionPacket> STREAM_CODEC =
+            StreamCodec.ofMember(CloseSessionPacket::encode, CloseSessionPacket::decode);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(sessionId);
-        buf.writeComponent(reason);
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, reason);
     }
 
-    public static CloseSessionPacket decode(FriendlyByteBuf buf) {
-        return new CloseSessionPacket(buf.readVarInt(), buf.readComponent());
-    }
-
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketHandler.closeSession(this));
+    public static CloseSessionPacket decode(RegistryFriendlyByteBuf buf) {
+        return new CloseSessionPacket(buf.readVarInt(), ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf));
     }
 }

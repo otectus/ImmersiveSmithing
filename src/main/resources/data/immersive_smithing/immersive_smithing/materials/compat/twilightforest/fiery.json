@@ -1,7 +1,7 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "twilightforest"
     }
   ],
@@ -9,11 +9,11 @@
   "display_name": "material.twilightforest.fiery",
   "sources": [
     {
-      "tag": "forge:ingots/fiery",
+      "tag": "c:ingots/fiery",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/fiery",
+      "tag": "c:storage_blocks/fiery",
       "units": 81
     }
   ],

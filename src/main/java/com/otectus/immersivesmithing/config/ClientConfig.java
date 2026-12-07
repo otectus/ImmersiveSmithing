@@ -2,11 +2,11 @@ package com.otectus.immersivesmithing.config;
 
 import java.util.List;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Presentation settings. None of these change scoring windows. */
 public final class ClientConfig {
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
 
     public enum ParticleAmount { NORMAL, REDUCED, MINIMAL }
 
@@ -27,36 +27,36 @@ public final class ClientConfig {
     /** Tutorial camera motion: normal, or reduced (fewer turns, no sweeps). */
     public enum TutorialMotion { NORMAL, REDUCED }
 
-    public static final ForgeConfigSpec.EnumValue<CameraMode> CAMERA_MODE;
-    public static final ForgeConfigSpec.DoubleValue CAMERA_TRANSITION_SPEED;
-    public static final ForgeConfigSpec.EnumValue<Side> CAMERA_SIDE;
-    public static final ForgeConfigSpec.IntValue CAMERA_FOV;
-    public static final ForgeConfigSpec.BooleanValue REDUCED_MOTION;
-    public static final ForgeConfigSpec.BooleanValue SHOW_WORK_GUIDES;
-    public static final ForgeConfigSpec.BooleanValue EXPANDED_STATUS;
-    public static final ForgeConfigSpec.BooleanValue HOLD_TO_ACT;
-    public static final ForgeConfigSpec.DoubleValue EFFECT_SOUND_VOLUME;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> FAVORITE_PATTERNS;
-    public static final ForgeConfigSpec.ConfigValue<String> LAST_PATTERN;
+    public static final ModConfigSpec.EnumValue<CameraMode> CAMERA_MODE;
+    public static final ModConfigSpec.DoubleValue CAMERA_TRANSITION_SPEED;
+    public static final ModConfigSpec.EnumValue<Side> CAMERA_SIDE;
+    public static final ModConfigSpec.IntValue CAMERA_FOV;
+    public static final ModConfigSpec.BooleanValue REDUCED_MOTION;
+    public static final ModConfigSpec.BooleanValue SHOW_WORK_GUIDES;
+    public static final ModConfigSpec.BooleanValue EXPANDED_STATUS;
+    public static final ModConfigSpec.BooleanValue HOLD_TO_ACT;
+    public static final ModConfigSpec.DoubleValue EFFECT_SOUND_VOLUME;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> FAVORITE_PATTERNS;
+    public static final ModConfigSpec.ConfigValue<String> LAST_PATTERN;
 
-    public static final ForgeConfigSpec.BooleanValue SHOW_NUMERIC_QUALITY_SCORES;
-    public static final ForgeConfigSpec.BooleanValue REDUCED_SCREEN_SHAKE;
-    public static final ForgeConfigSpec.BooleanValue REDUCED_FLASHES;
-    public static final ForgeConfigSpec.EnumValue<ParticleAmount> PARTICLE_AMOUNT;
-    public static final ForgeConfigSpec.BooleanValue HIGH_CONTRAST_MINIGAMES;
-    public static final ForgeConfigSpec.BooleanValue LARGE_MINIGAME_TARGETS;
-    public static final ForgeConfigSpec.BooleanValue COLORBLIND_SAFE_TARGETS;
-    public static final ForgeConfigSpec.BooleanValue TIMING_CUE_SOUNDS;
-    public static final ForgeConfigSpec.DoubleValue SOUND_CUE_VOLUME;
-    public static final ForgeConfigSpec.IntValue FEEDBACK_LABEL_MS;
-    public static final ForgeConfigSpec.BooleanValue STATION_NOTICES;
-    public static final ForgeConfigSpec.IntValue NOTICE_SECONDS;
-    public static final ForgeConfigSpec.EnumValue<WorkAnimations> WORK_ANIMATIONS;
-    public static final ForgeConfigSpec.EnumValue<StationMotion> STATION_MOTION;
-    public static final ForgeConfigSpec.EnumValue<TutorialMotion> TUTORIAL_MOTION;
+    public static final ModConfigSpec.BooleanValue SHOW_NUMERIC_QUALITY_SCORES;
+    public static final ModConfigSpec.BooleanValue REDUCED_SCREEN_SHAKE;
+    public static final ModConfigSpec.BooleanValue REDUCED_FLASHES;
+    public static final ModConfigSpec.EnumValue<ParticleAmount> PARTICLE_AMOUNT;
+    public static final ModConfigSpec.BooleanValue HIGH_CONTRAST_MINIGAMES;
+    public static final ModConfigSpec.BooleanValue LARGE_MINIGAME_TARGETS;
+    public static final ModConfigSpec.BooleanValue COLORBLIND_SAFE_TARGETS;
+    public static final ModConfigSpec.BooleanValue TIMING_CUE_SOUNDS;
+    public static final ModConfigSpec.DoubleValue SOUND_CUE_VOLUME;
+    public static final ModConfigSpec.IntValue FEEDBACK_LABEL_MS;
+    public static final ModConfigSpec.BooleanValue STATION_NOTICES;
+    public static final ModConfigSpec.IntValue NOTICE_SECONDS;
+    public static final ModConfigSpec.EnumValue<WorkAnimations> WORK_ANIMATIONS;
+    public static final ModConfigSpec.EnumValue<StationMotion> STATION_MOTION;
+    public static final ModConfigSpec.EnumValue<TutorialMotion> TUTORIAL_MOTION;
 
     static {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.push("tooltips");
         SHOW_NUMERIC_QUALITY_SCORES = b.comment("Show raw 0-100 scores in the detailed (Shift) quality tooltip.")
                 .define("showNumericQualityScores", false);
@@ -125,19 +125,19 @@ public final class ClientConfig {
         SPEC = b.build();
     }
 
-    public static boolean get(ForgeConfigSpec.BooleanValue value) {
+    public static boolean get(ModConfigSpec.BooleanValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
-    public static double get(ForgeConfigSpec.DoubleValue value) {
+    public static double get(ModConfigSpec.DoubleValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
-    public static int get(ForgeConfigSpec.IntValue value) {
+    public static int get(ModConfigSpec.IntValue value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 
-    public static <T extends Enum<T>> T get(ForgeConfigSpec.EnumValue<T> value) {
+    public static <T extends Enum<T>> T get(ModConfigSpec.EnumValue<T> value) {
         return SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 

@@ -182,10 +182,10 @@ public final class CompatibilityReport {
         for (String modId : disabled) integrations.add(modId + ": "
                 + (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(modId)
                 ? com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.reason() : "disabled in the config; native routes retained"));
-        var companions = java.util.Map.of("quick_swap", "0.1.0", "overgeared_epic_knights", "1.20.1-1.1.1",
-                "knightsofterrafirma", "3.1.2|3.1.2-gregified", "bettercombat", "1.9.0+1.20.1",
+        var companions = java.util.Map.of("quick_swap", "0.1.0", "overgeared_epic_knights", "1.20.1-1.1.1|1.21.1-1.2.0",
+                "knightsofterrafirma", "3.1.2|3.1.2-gregified", "bettercombat", "1.9.0+1.20.1|2.4.0+1.21.1-neoforge",
                 "epic_knights_x_better_combat", "1.0.1-1.20.1+1.21.1");
-        net.minecraftforge.fml.ModList.get().getMods().stream().sorted(java.util.Comparator.comparing(m -> m.getModId())).forEach(mod -> {
+        net.neoforged.fml.ModList.get().getMods().stream().sorted(java.util.Comparator.comparing(m -> m.getModId())).forEach(mod -> {
             String expected = com.otectus.immersivesmithing.compat.CoveragePolicies.testedVersions().get(mod.getModId());
             if (expected == null) expected = companions.get(mod.getModId());
             if (expected == null && !com.otectus.immersivesmithing.compat.Integrations.EPIC_KNIGHTS_NAMESPACES.contains(mod.getModId())) return;

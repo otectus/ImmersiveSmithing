@@ -4,7 +4,7 @@ Metal equipment is forged, not crafted. Melt metal in the Smith's Forge, heat a 
 aimed hammer blows on the Smith's Anvil and quench it in the Smith's Trough. The work happens in the world, at the
 stations, and how well you heat, strike and quench decides the durability and efficacy of what you make.
 
-A Forge mod for Minecraft 1.20.1.
+A NeoForge mod for Minecraft 1.21.1.
 
 ## Documentation
 

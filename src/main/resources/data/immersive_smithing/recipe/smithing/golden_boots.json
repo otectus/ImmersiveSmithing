@@ -1,0 +1,13 @@
+{
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:gold",
+  "metal_units": 36,
+  "result": {
+    "id": "minecraft:golden_boots"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:boots",
+  "replaces": [
+    "minecraft:golden_boots"
+  ]
+}

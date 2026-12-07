@@ -3,7 +3,9 @@ package com.otectus.immersivesmithing.recipe;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import com.otectus.immersivesmithing.compat.CoverageDisposition;
 import com.otectus.immersivesmithing.compat.CoveragePolicies;
 import com.otectus.immersivesmithing.compat.Integrations;
@@ -18,8 +20,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraftforge.fml.ModList;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.fml.ModList;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -54,7 +58,7 @@ public final class WeaponCatalog {
         Integrations.forNamespace(namespace).ifPresent(i -> root.addProperty("integration", i.id()));
         // The other mods change routes (a tin supplier, Swappable Helms): the catalog is only comparable within one set.
         JsonArray loaded = new JsonArray();
-        ModList.get().getMods().stream().map(m -> m.getModId()).filter(id -> !List.of("minecraft", "forge", "immersive_smithing").contains(id))
+        ModList.get().getMods().stream().map(m -> m.getModId()).filter(id -> !List.of("minecraft", "forge", "neoforge", "immersive_smithing").contains(id))
                 .sorted().forEach(loaded::add);
         root.add("loaded_mods", loaded);
         JsonObject versions = new JsonObject();
@@ -69,15 +73,16 @@ public final class WeaponCatalog {
             if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(namespace)) registered.add(item);
         }
         registered.sort(Comparator.comparing(i -> BuiltInRegistries.ITEM.getKey(i).toString()));
-        java.util.Map<Item, List<Recipe<?>>> sources = new java.util.HashMap<>();
-        for (Recipe<?> recipe : data.sourceRecipes()) {
+        java.util.Map<Item, List<RecipeHolder<?>>> sources = new java.util.HashMap<>();
+        for (RecipeHolder<?> holder : data.sourceRecipes()) {
+            Recipe<?> recipe = holder.value();
             if (recipe instanceof SmithingRecipe) continue;
             try {
                 ItemStack result = recipe.getResultItem(access);
-                if (!result.isEmpty()) sources.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(recipe);
+                if (!result.isEmpty()) sources.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(holder);
             } catch (RuntimeException | LinkageError ignored) { /* Invalid native results are not an acquisition proof. */ }
         }
-        sources.values().forEach(list -> list.sort(Comparator.comparing(r -> r.getId().toString())));
+        sources.values().forEach(list -> list.sort(Comparator.comparing(r -> r.id().toString())));
         for (Item item : registered) {
             ItemStack stack = new ItemStack(item);
             items.add(entry(stack, data, access, sources.getOrDefault(item, List.of())));
@@ -96,10 +101,15 @@ public final class WeaponCatalog {
     static boolean isEquipment(ItemStack stack) {
         if (EquipmentClassifier.isCandidate(stack)) return true;
         if (stack.getMaxStackSize() != 1) return false;
-        return stack.isDamageableItem() || !stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).isEmpty();
+        if (stack.isDamageableItem()) return true;
+        boolean[] hasAttack = {false};
+        stack.forEachModifier(EquipmentSlot.MAINHAND, (attr, mod) -> {
+            if (attr.equals(Attributes.ATTACK_DAMAGE)) hasAttack[0] = true;
+        });
+        return hasAttack[0];
     }
 
-    private static JsonObject entry(ItemStack stack, SmithingData data, RegistryAccess access, List<Recipe<?>> sources) {
+    private static JsonObject entry(ItemStack stack, SmithingData data, RegistryAccess access, List<RecipeHolder<?>> sources) {
         Item item = stack.getItem();
         JsonObject out = new JsonObject();
         out.addProperty("id", BuiltInRegistries.ITEM.getKey(item).toString());
@@ -128,19 +138,21 @@ public final class WeaponCatalog {
         }
         out.add("forge", forge);
         JsonArray natives = new JsonArray();
-        for (Recipe<?> r : sources) {
+        for (RecipeHolder<?> holder : sources) {
+            ResourceLocation id = holder.id();
+            Recipe<?> r = holder.value();
             JsonObject n = new JsonObject();
-            n.addProperty("recipe", r.getId().toString());
+            n.addProperty("recipe", id.toString());
             ResourceLocation serializer = SourceRecipes.serializerId(r);
             n.addProperty("type", serializer != null ? serializer.toString() : "?");
             JsonArray ingredients = new JsonArray();
-            r.getIngredients().forEach(ingredient -> ingredients.add(ingredient.toJson()));
+            r.getIngredients().forEach(ingredient -> ingredients.add(ingredientJson(ingredient)));
             n.add("ingredients", ingredients);
             n.addProperty("result_count", r.getResultItem(access).getCount());
-            n.addProperty("result_nbt", r.getResultItem(access).save(new net.minecraft.nbt.CompoundTag()).toString());
+            n.addProperty("result_nbt", r.getResultItem(access).saveOptional(access).toString());
             String state;
-            if (data.suppressedRecipes().containsKey(r.getId())) state = "disabled: replaced by the forge recipe";
-            else if (data.retainedRecipes().containsKey(r.getId())) state = "kept: " + data.retainedRecipes().get(r.getId());
+            if (data.suppressedRecipes().containsKey(id)) state = "disabled: replaced by the forge recipe";
+            else if (data.retainedRecipes().containsKey(id)) state = "kept: " + data.retainedRecipes().get(id);
             else state = "untouched";
             n.addProperty("state", state);
             natives.add(n);
@@ -167,7 +179,7 @@ public final class WeaponCatalog {
      * of the coverage data; else, for a curated integration, a gap ({@code missing_support}). Other mods (automatic
      * detection) are described from their native recipes.
      */
-    private static String[] disposition(ItemStack stack, List<SmithingRecipe> recipes, List<Recipe<?>> sources, SmithingData data) {
+    private static String[] disposition(ItemStack stack, List<SmithingRecipe> recipes, List<RecipeHolder<?>> sources, SmithingData data) {
         Item item = stack.getItem();
         String namespace = BuiltInRegistries.ITEM.getKey(item).getNamespace();
         if (com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(namespace)) {
@@ -201,24 +213,24 @@ public final class WeaponCatalog {
         }
         Optional<CoveragePolicies.Policy> policy = CoveragePolicies.policy(item);
         if (policy.isPresent()) return pair(policy.get().disposition(), policy.get().reason());
-        if (!sources.isEmpty() && sources.stream().allMatch(r -> data.retainedRecipes().containsKey(r.getId()))) {
+        if (!sources.isEmpty() && sources.stream().allMatch(r -> data.retainedRecipes().containsKey(r.id()))) {
             return pair(CoverageDisposition.NATIVE_TRANSFORMATION, sources.stream()
-                    .map(r -> r.getId() + ": " + data.retainedRecipes().get(r.getId())).collect(java.util.stream.Collectors.joining("; ")));
+                    .map(r -> r.id() + ": " + data.retainedRecipes().get(r.id())).collect(java.util.stream.Collectors.joining("; ")));
         }
         if (Integrations.forNamespace(namespace).map(Integrations.Integration::curated).orElse(false)) {
             return pair(CoverageDisposition.MISSING_SUPPORT, "no forge recipe and no reviewed decision for this version of the mod");
         }
         // Automatic detection: explain from the native recipes.
-        boolean kept = sources.stream().anyMatch(r -> data.retainedRecipes().containsKey(r.getId()));
-        boolean untouched = sources.stream().anyMatch(r -> !data.retainedRecipes().containsKey(r.getId())
-                && !data.suppressedRecipes().containsKey(r.getId()));
+        boolean kept = sources.stream().anyMatch(r -> data.retainedRecipes().containsKey(r.id()));
+        boolean untouched = sources.stream().anyMatch(r -> !data.retainedRecipes().containsKey(r.id())
+                && !data.suppressedRecipes().containsKey(r.id()));
         if (sources.isEmpty()) {
             return QualityEligibility.canCarryQuality(stack) ? pair(CoverageDisposition.PROTECTED_LOOT, "loot or unique: graded when found, never forged")
                     : pair(CoverageDisposition.NON_EQUIPMENT, "no recipe: obtained by other means");
         }
         if (kept) return pair(CoverageDisposition.NATIVE_TRANSFORMATION, "made by the mod's own recipe, kept: "
-                + sources.stream().filter(r -> data.retainedRecipes().containsKey(r.getId())).findFirst()
-                        .map(r -> data.retainedRecipes().get(r.getId())).orElse(""));
+                + sources.stream().filter(r -> data.retainedRecipes().containsKey(r.id())).findFirst()
+                        .map(r -> data.retainedRecipes().get(r.id())).orElse(""));
         if (untouched) return pair(CoverageDisposition.NATIVE_NONMETAL_RECIPE, "crafted as the mod ships it");
         return pair(CoverageDisposition.MISSING_SUPPORT, "its native recipes are disabled but nothing forges it");
     }
@@ -245,7 +257,11 @@ public final class WeaponCatalog {
      * the description does not change when another mod adds items to the tag.
      */
     static String describe(AuxiliaryIngredient aux) {
-        return aux.count() + "x " + describe(aux.ingredient().toJson()) + (aux.consumesEquipment() ? " (reworked)" : "");
+        return aux.count() + "x " + describe(ingredientJson(aux.ingredient())) + (aux.consumesEquipment() ? " (reworked)" : "");
+    }
+
+    private static JsonElement ingredientJson(Ingredient ingredient) {
+        return Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient).result().orElseGet(JsonArray::new);
     }
 
     private static String describe(com.google.gson.JsonElement json) {

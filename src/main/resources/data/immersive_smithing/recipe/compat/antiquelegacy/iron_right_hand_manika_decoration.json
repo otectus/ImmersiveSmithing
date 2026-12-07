@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "antiquelegacy"
+    },
+    {
+      "type": "immersive_smithing:mod_version",
+      "modid": "antiquelegacy",
+      "versions": "[1.13]"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "antiquelegacy:iron_right_hand_manika_decoration"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:iron",
+  "source_policy": "epic_knights",
+  "result": {
+    "id": "antiquelegacy:iron_right_hand_manika_decoration"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:chestplate",
+  "replaces": [
+    "antiquelegacy:iron_right_hand_manika_decoration"
+  ]
+}

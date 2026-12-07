@@ -23,8 +23,7 @@ public final class VisorSwap {
         if (!pairs.contains(sourceId + "-" + requestedItem) && !pairs.contains(requestedItem + "-" + sourceId)) return;
         ItemStack target = new ItemStack(BuiltInRegistries.ITEM.get(targetId));
         if (!(target.getItem() instanceof ArmorItem targetArmor) || targetArmor.getEquipmentSlot() != EquipmentSlot.HEAD) return;
-        // This is the addon's equivalent-state operation, not a structural upgrade. Its native contract copies NBT.
-        if (source.hasTag()) target.setTag(source.getTag().copy());
+        target.applyComponents(source.getComponentsPatch());
         UpgradeStackData.transferWear(source, target);
         sender.setItemSlot(EquipmentSlot.HEAD, target);
     }

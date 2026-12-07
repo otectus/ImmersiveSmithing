@@ -1,20 +1,21 @@
 package com.otectus.immersivesmithing.recipe;
 
+import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.material.MaterialFamily;
 import com.otectus.immersivesmithing.material.MaterialUnits;
 import com.otectus.immersivesmithing.minigame.EquipmentClassifier;
 import com.otectus.immersivesmithing.registry.ModItems;
 import com.otectus.immersivesmithing.registry.ModRecipeSerializers;
 import com.otectus.immersivesmithing.registry.ModRecipeTypes;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -28,8 +29,10 @@ import java.util.List;
  * which forge and anvil patterns it uses. Explicit recipes come from datapacks; automatic ones are generated
  * from crafting recipes at reload and inserted into the recipe manager so clients (and JEI) receive them too.
  */
-public class SmithingRecipe implements Recipe<Container> {
-    private final ResourceLocation id;
+public class SmithingRecipe implements Recipe<RecipeInput> {
+    private static final ResourceLocation UNASSIGNED_ID = ImmersiveSmithing.id("unassigned");
+
+    private ResourceLocation id;
     private final ResourceLocation family;
     private final int metalUnits;
     private final List<AuxiliaryIngredient> auxiliary;
@@ -67,10 +70,10 @@ public class SmithingRecipe implements Recipe<Container> {
     @Nullable
     private ResourceLocation resolvedAnvilPattern;
 
-    public SmithingRecipe(ResourceLocation id, ResourceLocation family, int metalUnits, List<AuxiliaryIngredient> auxiliary,
+    public SmithingRecipe(@Nullable ResourceLocation id, ResourceLocation family, int metalUnits, List<AuxiliaryIngredient> auxiliary,
                           ItemStack result, ResourceLocation forgePattern, @Nullable ResourceLocation anvilPattern,
                           boolean auto, @Nullable ResourceLocation sourceRecipe) {
-        this.id = id;
+        this.id = id != null ? id : UNASSIGNED_ID;
         this.family = family;
         this.metalUnits = metalUnits;
         this.auxiliary = List.copyOf(auxiliary);
@@ -82,8 +85,12 @@ public class SmithingRecipe implements Recipe<Container> {
         this.familyName = MaterialFamily.defaultName(family);
     }
 
-    public ResourceLocation family() { return family; }
+    public SmithingRecipe setId(ResourceLocation id) {
+        if (id != null) this.id = id;
+        return this;
+    }
     public int metalUnits() { return metalUnits; }
+    public ResourceLocation family() { return family; }
     public List<AuxiliaryIngredient> auxiliary() { return auxiliary; }
     public ItemStack result() { return result; }
     public ResourceLocation forgePattern() { return forgePattern; }
@@ -162,12 +169,12 @@ public class SmithingRecipe implements Recipe<Container> {
     }
 
     @Override
-    public boolean matches(Container container, Level level) {
+    public boolean matches(RecipeInput container, Level level) {
         return false;
     }
 
     @Override
-    public ItemStack assemble(Container container, RegistryAccess access) {
+    public ItemStack assemble(RecipeInput container, HolderLookup.Provider access) {
         return result.copy();
     }
 
@@ -177,7 +184,7 @@ public class SmithingRecipe implements Recipe<Container> {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess access) {
+    public ItemStack getResultItem(HolderLookup.Provider access) {
         return result;
     }
 
@@ -203,7 +210,6 @@ public class SmithingRecipe implements Recipe<Container> {
         return new ItemStack(ModItems.SMITHS_FORGE.get());
     }
 
-    @Override
     public ResourceLocation getId() {
         return id;
     }

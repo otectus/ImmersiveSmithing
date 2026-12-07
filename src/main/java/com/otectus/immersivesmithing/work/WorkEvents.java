@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -89,7 +88,7 @@ public final class WorkEvents {
                 strength, data, piece != null ? pieceKey(piece) : pieceKey(be), level.getGameTime());
         Consumer<WorkEventPacket> sink = testSink;
         if (sink != null) sink.accept(packet);
-        ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_CHUNK.with(() -> level.getChunkAt(pos)), packet);
+        ModNetwork.toTrackingChunk(level, pos, packet);
     }
 
     public static void send(ServerLevel level, BlockPos pos, int type, @Nullable Player actor, @Nullable InteractionHand hand,

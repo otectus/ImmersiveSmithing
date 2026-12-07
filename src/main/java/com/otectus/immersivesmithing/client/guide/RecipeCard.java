@@ -14,7 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.jetbrains.annotations.Nullable;
 import vazkii.patchouli.api.IComponentRenderContext;
 import vazkii.patchouli.api.IVariable;
@@ -51,7 +51,7 @@ public class RecipeCard extends GuideCard {
     @Override
     protected void draw(GuiGraphics graphics, IComponentRenderContext context, float partialTick, int mouseX, int mouseY) {
         ResourceLocation itemId = ResourceLocation.tryParse(item == null ? "" : item);
-        Item target = itemId == null ? null : ForgeRegistries.ITEMS.getValue(itemId);
+        Item target = itemId == null ? null : BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
         int top = y;
         if (target == null) {
             text(graphics, context, Component.translatable("book.immersive_smithing.card.recipe.unknown_item", String.valueOf(item)), x, top, PAGE_WIDTH,
@@ -126,7 +126,7 @@ public class RecipeCard extends GuideCard {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return Map.of();
         RecipeManager manager = mc.level.getRecipeManager();
-        List<SmithingRecipe> recipes = manager.getAllRecipesFor(ModRecipeTypes.SMITHING.get());
+        List<SmithingRecipe> recipes = manager.getAllRecipesFor(ModRecipeTypes.SMITHING.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
         if (manager != indexed || recipes.size() != indexedSize) {
             Map<Item, List<SmithingRecipe>> next = new HashMap<>();
             for (SmithingRecipe r : recipes) next.computeIfAbsent(r.resultItem(), k -> new ArrayList<>()).add(r);

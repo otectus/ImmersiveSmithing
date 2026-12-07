@@ -7,8 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
  * The server's side of a station's work view, the close-up camera a client draws by itself. A client asks with
@@ -40,7 +39,7 @@ public final class WorkViews {
         }
 
         private void send(ServerPlayer player, FocusPacket packet) {
-            if (!(player instanceof FakePlayer) && player.connection != null) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+            if (!(player instanceof FakePlayer) && player.connection != null) ModNetwork.toPlayer(player, packet);
         }
     };
 

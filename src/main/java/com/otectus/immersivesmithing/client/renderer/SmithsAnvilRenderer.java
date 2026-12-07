@@ -52,6 +52,11 @@ public class SmithsAnvilRenderer implements BlockEntityRenderer<SmithsAnvilBlock
     public int getViewDistance() { return 48; }
 
     @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(SmithsAnvilBlockEntity be) {
+        return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(1.0, 1.5, 1.0);
+    }
+
+    @Override
     public void render(SmithsAnvilBlockEntity anvil, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         BlockState state = anvil.getBlockState();
         Direction facing = state.getBlock() instanceof SmithsAnvilBlock ? state.getValue(SmithsAnvilBlock.FACING) : Direction.NORTH;

@@ -54,6 +54,7 @@
   "time_multiplier": 1.0,
   "categories": [
     "spartanweaponry:rapiers",
-    "immersive_smithing:rapiers"
+    "immersive_smithing:rapiers",
+    "spartan_weaponry_unofficial:rapier"
   ]
 }

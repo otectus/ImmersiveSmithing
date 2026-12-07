@@ -4,10 +4,12 @@ import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.api.IEquipmentClassifier;
 import com.otectus.immersivesmithing.api.ImmersiveSmithingAPI;
 import com.otectus.immersivesmithing.registry.ModTags;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.DiggerItem;
@@ -24,8 +26,8 @@ import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TridentItem;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.ToolActions;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.ItemAbilities;
 
 /** Decides which equipment is smithable and which anvil pattern family an item uses. */
 public final class EquipmentClassifier {
@@ -74,11 +76,11 @@ public final class EquipmentClassifier {
             };
         }
         if (isShield(stack)) return SHIELD;
-        if (stack.canPerformAction(ToolActions.SWORD_DIG)) return SWORD;
-        if (stack.canPerformAction(ToolActions.PICKAXE_DIG)) return PICKAXE;
-        if (stack.canPerformAction(ToolActions.AXE_DIG)) return AXE;
-        if (stack.canPerformAction(ToolActions.SHOVEL_DIG)) return SHOVEL;
-        if (stack.canPerformAction(ToolActions.HOE_DIG)) return HOE;
+        if (stack.canPerformAction(ItemAbilities.SWORD_DIG)) return SWORD;
+        if (stack.canPerformAction(ItemAbilities.PICKAXE_DIG)) return PICKAXE;
+        if (stack.canPerformAction(ItemAbilities.AXE_DIG)) return AXE;
+        if (stack.canPerformAction(ItemAbilities.SHOVEL_DIG)) return SHOVEL;
+        if (stack.canPerformAction(ItemAbilities.HOE_DIG)) return HOE;
         if (item instanceof DiggerItem || item instanceof ShearsItem || stack.is(Tags.Items.TOOLS)) return GENERIC_TOOL;
         if (item instanceof TieredItem || hasAttackDamage(stack)) return GENERIC_WEAPON;
         if (stack.is(Tags.Items.ARMORS)) return GENERIC_ARMOR;
@@ -96,8 +98,9 @@ public final class EquipmentClassifier {
         Item item = stack.getItem();
         if (stack.getMaxStackSize() != 1 || !stack.isDamageableItem()) return false;
         if (item instanceof ProjectileWeaponItem || item instanceof FishingRodItem || item instanceof TridentItem) return false;
-        if (stack.is(Tags.Items.TOOLS_BOWS) || stack.is(Tags.Items.TOOLS_CROSSBOWS)
-                || stack.is(Tags.Items.TOOLS_FISHING_RODS) || stack.is(Tags.Items.TOOLS_TRIDENTS)) return false;
+        if (stack.is(Tags.Items.TOOLS_BOW) || stack.is(Tags.Items.TOOLS_CROSSBOW)
+                || stack.is(Tags.Items.TOOLS_FISHING_ROD) || stack.getItem() instanceof TridentItem
+                || stack.is(Tags.Items.TOOLS_IGNITER) || stack.is(Tags.Items.TOOLS_BRUSH)) return false;
         if (isShield(stack)) return !stack.is(ModTags.NON_SMITHABLE_SHIELDS);
         return item instanceof TieredItem
                 || item instanceof DiggerItem
@@ -105,11 +108,12 @@ public final class EquipmentClassifier {
                 || armorSlot(stack) != null
                 || stack.is(Tags.Items.TOOLS)
                 || stack.is(Tags.Items.ARMORS)
-                || stack.is(ItemTags.TOOLS)
-                || stack.canPerformAction(ToolActions.SWORD_DIG)
-                || stack.canPerformAction(ToolActions.PICKAXE_DIG)
-                || stack.canPerformAction(ToolActions.AXE_DIG)
-                || stack.canPerformAction(ToolActions.SHOVEL_DIG);
+                || stack.is(Tags.Items.MELEE_WEAPON_TOOLS)
+                || stack.is(Tags.Items.MINING_TOOL_TOOLS)
+                || stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG)
+                || stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.PICKAXE_DIG)
+                || stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.AXE_DIG)
+                || stack.canPerformAction(net.neoforged.neoforge.common.ItemAbilities.SHOVEL_DIG);
     }
 
     /** {@link #whyNotCandidate} for items that are no equipment at all (they stack or never wear): not worth a report line. */
@@ -125,9 +129,10 @@ public final class EquipmentClassifier {
         Item item = stack.getItem();
         if (stack.getMaxStackSize() != 1 || !stack.isDamageableItem()) return NOT_EQUIPMENT;
         if (item instanceof ProjectileWeaponItem || item instanceof FishingRodItem || item instanceof TridentItem
-                || stack.is(Tags.Items.TOOLS_BOWS) || stack.is(Tags.Items.TOOLS_CROSSBOWS)
-                || stack.is(Tags.Items.TOOLS_FISHING_RODS) || stack.is(Tags.Items.TOOLS_TRIDENTS)) {
-            return "bows, crossbows, fishing rods and tridents are forged only when tagged #" + ModTags.SMITHABLE_EQUIPMENT.location();
+                || stack.is(Tags.Items.TOOLS_BOW) || stack.is(Tags.Items.TOOLS_CROSSBOW)
+                || stack.is(Tags.Items.TOOLS_FISHING_ROD) || stack.is(Tags.Items.TOOLS_IGNITER)
+                || stack.is(Tags.Items.TOOLS_BRUSH)) {
+            return "bows, crossbows, fishing rods, tridents, lighters and brushes are forged only when tagged #" + ModTags.SMITHABLE_EQUIPMENT.location();
         }
         if (isShield(stack)) return "tagged #" + ModTags.NON_SMITHABLE_SHIELDS.location();
         return "not recognised as a weapon, tool, armour piece or shield (tag it #" + ModTags.SMITHABLE_EQUIPMENT.location() + ")";
@@ -151,15 +156,23 @@ public final class EquipmentClassifier {
         var role = com.otectus.immersivesmithing.compat.epicknights.EpicEquipment.role(stack);
         if (role == com.otectus.immersivesmithing.compat.epicknights.EpicEquipment.Role.WEAPON) return false;
         if (role == com.otectus.immersivesmithing.compat.epicknights.EpicEquipment.Role.SHIELD) return true;
-        if (stack.getItem() instanceof ShieldItem || stack.is(Tags.Items.TOOLS_SHIELDS) || stack.is(ModTags.SMITHABLE_SHIELDS)) return true;
-        return stack.canPerformAction(ToolActions.SHIELD_BLOCK) && !hasOwnAttackDamage(stack);
+        if (stack.getItem() instanceof ShieldItem || stack.is(Tags.Items.TOOLS_SHIELD) || stack.is(ModTags.SMITHABLE_SHIELDS)) return true;
+        return stack.canPerformAction(ItemAbilities.SHIELD_BLOCK) && !hasOwnAttackDamage(stack);
     }
 
     /** Main-hand attack damage the item itself grants. Read without firing ItemAttributeModifierEvent (safe inside it). */
     public static boolean hasOwnAttackDamage(ItemStack stack) {
         try {
-            return stack.getItem().getAttributeModifiers(EquipmentSlot.MAINHAND, stack).get(Attributes.ATTACK_DAMAGE).stream()
-                    .anyMatch(m -> m.getAmount() > 0);
+            boolean[] found = {false};
+            ItemAttributeModifiers component = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+            component.forEach(EquipmentSlot.MAINHAND, (attr, mod) -> {
+                if (attr.equals(Attributes.ATTACK_DAMAGE) && mod.amount() > 0) found[0] = true;
+            });
+            if (found[0]) return true;
+            stack.getItem().getDefaultAttributeModifiers(stack).forEach(EquipmentSlot.MAINHAND, (attr, mod) -> {
+                if (attr.equals(Attributes.ATTACK_DAMAGE) && mod.amount() > 0) found[0] = true;
+            });
+            return found[0];
         } catch (RuntimeException e) {
             return false;
         }
@@ -168,15 +181,22 @@ public final class EquipmentClassifier {
     public static EquipmentSlot armorSlot(ItemStack stack) {
         if (stack.getItem() instanceof ArmorItem armor) return armor.getEquipmentSlot();
         Equipable equipable = Equipable.get(stack);
-        if (equipable != null && equipable.getEquipmentSlot().getType() == EquipmentSlot.Type.ARMOR
-                && !stack.getAttributeModifiers(equipable.getEquipmentSlot()).get(Attributes.ARMOR).isEmpty()) {
-            return equipable.getEquipmentSlot();
+        if (equipable != null && equipable.getEquipmentSlot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+            boolean[] hasArmor = {false};
+            stack.forEachModifier(equipable.getEquipmentSlot(), (attr, mod) -> {
+                if (attr.equals(Attributes.ARMOR)) hasArmor[0] = true;
+            });
+            if (hasArmor[0]) return equipable.getEquipmentSlot();
         }
         return null;
     }
 
     private static boolean hasAttackDamage(ItemStack stack) {
-        return !stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).isEmpty();
+        boolean[] has = {false};
+        stack.forEachModifier(EquipmentSlot.MAINHAND, (attr, mod) -> {
+            if (attr.equals(Attributes.ATTACK_DAMAGE)) has[0] = true;
+        });
+        return has[0];
     }
 
     private EquipmentClassifier() {}

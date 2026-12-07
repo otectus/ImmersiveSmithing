@@ -9,8 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -36,14 +35,14 @@ public final class SmithPresence {
         State before = now == null ? SENT.remove(player.getUUID()) : SENT.put(player.getUUID(), now);
         if (Objects.equals(now, before)) return;
         if (now == null && before == null) return;
-        ModNetwork.CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), packet(player, now));
+        ModNetwork.toTrackingEntityAndSelf(player, packet(player, now));
     }
 
     /** A player began tracking an entity: if it is a smith at a station, tell them where. */
     public static void onStartTracking(ServerPlayer tracker, Entity target) {
         if (!(target instanceof ServerPlayer smith) || tracker instanceof FakePlayer) return;
         State state = SENT.get(smith.getUUID());
-        if (state != null) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> tracker), packet(smith, state));
+        if (state != null) ModNetwork.toPlayer(tracker, packet(smith, state));
     }
 
     public static void onLogout(ServerPlayer player) {

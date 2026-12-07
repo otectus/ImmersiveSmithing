@@ -50,6 +50,7 @@
   "time_multiplier": 1.0,
   "categories": [
     "spartanweaponry:scythes",
-    "immersive_smithing:scythes"
+    "immersive_smithing:scythes",
+    "spartan_weaponry_unofficial:scythe"
   ]
 }

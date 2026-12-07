@@ -12,8 +12,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.ForgeEventFactory;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * The one place a workpiece becomes its finished item, in this order: the result from its frozen target snapshot, quality,
@@ -40,10 +40,10 @@ public final class SmithingCompletionService {
         MakersMark.stamp(result, smith);
         BlockPos trough = p.quenchPos != null ? p.quenchPos : completionPos;
         // Progression mods hear about the piece before it reaches its output and may still change it.
-        MinecraftForge.EVENT_BUS.post(new ItemSmithedEvent(smith, result, quality, piece.recipeId(), piece.family(),
+        NeoForge.EVENT_BUS.post(new ItemSmithedEvent(smith, result, quality, piece.recipeId(), piece.family(),
                 piece.metalUnits(), trough, completionPos, station));
         if (ServerConfig.get(ServerConfig.FIRE_VANILLA_CRAFT_EVENT)) {
-            ForgeEventFactory.firePlayerCraftingEvent(smith, result, new SimpleContainer(1));
+            EventHooks.firePlayerCraftingEvent(smith, result, new SimpleContainer(1));
         }
         SmithingQuality label = quality.quality();
         if (label == SmithingQuality.FAULTY) ModAdvancements.award(smith, ModAdvancements.THATLL_BUFF_OUT);

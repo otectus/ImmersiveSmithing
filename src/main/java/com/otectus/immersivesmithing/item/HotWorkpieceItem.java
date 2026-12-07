@@ -7,14 +7,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
  * A workpiece left behind when its station was broken (anvil, trough, forge rest), with its whole process record (or, if it
- * no longer decodes, its raw data untouched). It cannot be used as equipment; pick it up with Smithing Tongs, place it on an
- * anvil, or deliberately recycle it at a forge.
+ * no longer decodes, its raw data untouched).
  */
 public class HotWorkpieceItem extends Item {
 
@@ -30,7 +28,7 @@ public class HotWorkpieceItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         var data = WorkpieceCodec.getHeld(stack);
         if (data.isPresent()) SmithingTongsItem.appendWorkpiece(data.get(), tooltip);
         else if (WorkpieceCodec.isHolding(stack)) tooltip.add(Component.translatable("tooltip.immersive_smithing.workpiece.unreadable").withStyle(ChatFormatting.RED));

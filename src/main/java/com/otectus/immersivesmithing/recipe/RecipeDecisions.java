@@ -3,7 +3,7 @@ package com.otectus.immersivesmithing.recipe;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -68,10 +68,10 @@ public final class RecipeDecisions {
     }
 
     /** Remembers the serializer of every source recipe, so a decision can name its type. */
-    void sources(Collection<Recipe<?>> recipes) {
-        for (Recipe<?> r : recipes) {
-            ResourceLocation serializer = SourceRecipes.serializerId(r);
-            types.put(r.getId(), serializer != null ? serializer.toString() : "?");
+    void sources(Collection<RecipeHolder<?>> recipes) {
+        for (RecipeHolder<?> holder : recipes) {
+            ResourceLocation serializer = SourceRecipes.serializerId(holder.value());
+            types.put(holder.id(), serializer != null ? serializer.toString() : "?");
         }
     }
 

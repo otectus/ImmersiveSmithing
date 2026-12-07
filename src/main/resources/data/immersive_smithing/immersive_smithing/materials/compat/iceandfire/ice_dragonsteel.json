@@ -1,12 +1,12 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "iceandfire"
     }
   ],
-  "family": "forge:ice_dragonsteel",
-  "display_name": "material.forge.ice_dragonsteel",
+  "family": "c:ice_dragonsteel",
+  "display_name": "material.c.ice_dragonsteel",
   "sources": [
     {
       "item": "iceandfire:dragonsteel_ice_ingot",
@@ -17,11 +17,11 @@
       "units": 81
     },
     {
-      "tag": "forge:ingots/ice_dragonsteel",
+      "tag": "c:ingots/ice_dragonsteel",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/ice_dragonsteel",
+      "tag": "c:storage_blocks/ice_dragonsteel",
       "units": 81
     }
   ],

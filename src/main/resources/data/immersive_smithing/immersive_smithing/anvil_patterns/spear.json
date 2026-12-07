@@ -38,6 +38,7 @@
   "time_multiplier": 1.0,
   "categories": [
     "spartanweaponry:spears",
-    "immersive_smithing:spears"
+    "immersive_smithing:spears",
+    "spartan_weaponry_unofficial:spear"
   ]
 }

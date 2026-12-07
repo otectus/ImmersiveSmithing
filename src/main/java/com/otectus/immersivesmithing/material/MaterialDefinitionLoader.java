@@ -6,13 +6,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.recipe.SmithingData;
+import com.otectus.immersivesmithing.util.ConditionUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -46,7 +46,7 @@ public class MaterialDefinitionLoader extends SimpleJsonResourceReloadListener {
         for (Map.Entry<ResourceLocation, JsonElement> entry : new TreeMap<>(files).entrySet()) {
             try {
                 JsonObject json = GsonHelper.convertToJsonObject(entry.getValue(), "material");
-                if (!CraftingHelper.processConditions(json, "conditions", context)) continue;
+                if (!ConditionUtil.shouldLoad(json, context)) continue;
                 MaterialDefinition def = MaterialDefinition.fromJson(json);
                 byFamily.merge(def.family(), def, MaterialDefinition::merge);
                 // Optional heat behaviour; a bad block is reported and ignored, the metal itself still loads.

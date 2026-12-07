@@ -3,6 +3,7 @@ package com.otectus.immersivesmithing.test;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.material.MaterialFamily;
 import com.otectus.immersivesmithing.minigame.EquipmentClassifier;
@@ -17,11 +18,13 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -32,20 +35,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.TreeSet;
 
-/**
- * Development aid, not a check: with {@code -Dimmersive_smithing.registryDump=ns1,ns2} (or {@code all} for every loaded
- * mod but Minecraft and Forge) it writes {@code logs/immersive_smithing_registry_<ns>.json}, the live registry as the
- * game sees it: every item's class chain, stack size, durability, the metal families it is repaired with, its tags and
- * the recipes that make it. tools/generate_epic_compat.py --registry reads these to confirm what the jars register.
- */
+/** NeoForge 1.21.1 live registry dump aid activated by {@code -Dimmersive_smithing.registryDump}. */
 @GameTestHolder(ImmersiveSmithing.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class RegistryDumpGameTests {
     private static final List<String> NON_METAL_SAMPLES = List.of("minecraft:oak_planks", "minecraft:cobblestone", "minecraft:diamond",
             "minecraft:emerald", "minecraft:leather", "minecraft:rabbit_hide", "minecraft:string", "minecraft:white_wool", "minecraft:bone",
             "minecraft:stick", "minecraft:flint", "minecraft:phantom_membrane", "minecraft:scute", "minecraft:amethyst_shard",
-            "minecraft:prismarine_shard", "minecraft:obsidian", "minecraft:blaze_rod", "iceandfire:dragonbone", "iceandfire:witherbone",
-            "iceandfire:myrmex_desert_chitin", "iceandfire:myrmex_jungle_chitin", "magistuarmory:woolen_fabric");
+            "minecraft:prismarine_shard", "minecraft:obsidian", "minecraft:blaze_rod");
 
     @GameTest(template = "empty")
     public static void dumpRegistriesWhenAsked(GameTestHelper h) throws IOException {
@@ -57,30 +54,32 @@ public final class RegistryDumpGameTests {
         TreeSet<String> namespaces = new TreeSet<>();
         if (wanted.equals("all")) {
             ModList.get().getMods().forEach(m -> namespaces.add(m.getModId()));
-            namespaces.removeAll(List.of("minecraft", "forge", ImmersiveSmithing.MOD_ID));
+            namespaces.removeAll(List.of("minecraft", "neoforge", ImmersiveSmithing.MOD_ID));
         } else {
             for (String ns : wanted.split(",")) if (!ns.isBlank()) namespaces.add(ns.trim());
         }
         var access = h.getLevel().registryAccess();
-        List<Recipe<?>> sources = SmithingData.current().sourceRecipes();
-        java.util.Map<Item, List<Recipe<?>>> byResult = new java.util.HashMap<>();
+        List<RecipeHolder<?>> sources = SmithingData.current().sourceRecipes();
+        java.util.Map<Item, List<RecipeHolder<?>>> byResult = new java.util.HashMap<>();
         java.util.Map<String, JsonArray> dynamic = new java.util.TreeMap<>();
-        for (Recipe<?> recipe : sources) {
+        for (RecipeHolder<?> holder : sources) {
+            Recipe<?> recipe = holder.value();
             if (recipe instanceof SmithingRecipe) continue;
             try {
                 ItemStack result = recipe.getResultItem(access);
-                if (!result.isEmpty()) byResult.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(recipe);
+                if (!result.isEmpty()) byResult.computeIfAbsent(result.getItem(), key -> new ArrayList<>()).add(holder);
                 else {
                     JsonObject route = new JsonObject();
-                    route.addProperty("id", recipe.getId().toString());
+                    route.addProperty("id", holder.id().toString());
                     ResourceLocation serializer = SourceRecipes.serializerId(recipe);
                     route.addProperty("serializer", serializer == null ? "?" : serializer.toString());
                     route.addProperty("class", recipe.getClass().getName());
-                    route.addProperty("active", h.getLevel().getServer().getRecipeManager().byKey(recipe.getId()).isPresent());
-                    route.addProperty("suppressed", SmithingData.current().suppressedRecipes().containsKey(recipe.getId()));
-                    dynamic.computeIfAbsent(recipe.getId().getNamespace(), key -> new JsonArray()).add(route);
+                    route.addProperty("active", h.getLevel().getServer().getRecipeManager().byKey(holder.id()).isPresent());
+                    route.addProperty("suppressed", SmithingData.current().suppressedRecipes().containsKey(holder.id()));
+                    dynamic.computeIfAbsent(holder.id().getNamespace(), key -> new JsonArray()).add(route);
                 }
-            } catch (RuntimeException ignored) { /* Invalid native result remains recorded by jar inventory. */ }
+            } catch (RuntimeException ignored) {
+            }
         }
         for (String ns : namespaces) {
             JsonArray items = new JsonArray();
@@ -104,9 +103,11 @@ public final class RegistryDumpGameTests {
                 EquipmentSlot slot = EquipmentClassifier.armorSlot(stack);
                 if (slot != null) o.addProperty("armorSlot", slot.getName());
                 o.addProperty("shield", EquipmentClassifier.isShield(stack));
-                double damage = stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).stream()
-                        .mapToDouble(a -> a.getAmount()).sum();
-                o.addProperty("attackDamage", damage);
+                double[] damage = {0.0};
+                stack.forEachModifier(EquipmentSlot.MAINHAND, (attr, mod) -> {
+                    if (attr.equals(Attributes.ATTACK_DAMAGE)) damage[0] += mod.amount();
+                });
+                o.addProperty("attackDamage", damage[0]);
                 JsonArray repair = new JsonArray();
                 for (MaterialFamily family : SmithingData.current().materials().families()) {
                     boolean repairs = family.sources().stream().anyMatch(s -> {
@@ -119,14 +120,12 @@ public final class RegistryDumpGameTests {
                     if (repairs) repair.add(family.id().toString());
                 }
                 o.add("repairFamilies", repair);
-                // Common non-metal repair materials: wood, stone, gems, leather, cloth and mob materials.
                 JsonArray repairOther = new JsonArray();
                 for (String sample : NON_METAL_SAMPLES) {
-                    Item other = BuiltInRegistries.ITEM.get(new ResourceLocation(sample));
+                    Item other = BuiltInRegistries.ITEM.get(ResourceLocation.parse(sample));
                     try {
-                        if (other != net.minecraft.world.item.Items.AIR && item.isValidRepairItem(stack, new ItemStack(other))) repairOther.add(sample);
+                        if (other != Items.AIR && item.isValidRepairItem(stack, new ItemStack(other))) repairOther.add(sample);
                     } catch (RuntimeException ignored) {
-                        // a broken repair check repairs nothing
                     }
                 }
                 o.add("repairOther", repairOther);
@@ -134,7 +133,8 @@ public final class RegistryDumpGameTests {
                 stack.getTags().map(t -> t.location().toString()).sorted().forEach(tags::add);
                 o.add("tags", tags);
                 JsonArray made = new JsonArray();
-                for (Recipe<?> r : byResult.getOrDefault(item, List.of())) {
+                for (RecipeHolder<?> holder : byResult.getOrDefault(item, List.of())) {
+                    Recipe<?> r = holder.value();
                     if (r instanceof SmithingRecipe) continue;
                     ItemStack result;
                     try {
@@ -144,12 +144,12 @@ public final class RegistryDumpGameTests {
                     }
                     if (result.isEmpty() || result.getItem() != item) continue;
                     JsonObject m = new JsonObject();
-                    m.addProperty("id", r.getId().toString());
+                    m.addProperty("id", holder.id().toString());
                     ResourceLocation serializer = SourceRecipes.serializerId(r);
                     m.addProperty("serializer", serializer == null ? "?" : serializer.toString());
                     m.addProperty("kind", SourceRecipes.kind(r).name());
                     m.addProperty("count", result.getCount());
-                    m.addProperty("result_nbt", result.save(new net.minecraft.nbt.CompoundTag()).toString());
+                    m.addProperty("result_nbt", result.saveOptional(access).toString());
                     JsonArray ingredients = new JsonArray();
                     JsonArray completeIngredients = new JsonArray();
                     for (Ingredient ingredient : r.getIngredients()) {
@@ -158,7 +158,8 @@ public final class RegistryDumpGameTests {
                         for (ItemStack s : ingredient.getItems()) ids.add(BuiltInRegistries.ITEM.getKey(s.getItem()).toString());
                         ingredients.add(ids.size() <= 3 ? String.join("|", ids) : ids.first() + "|+" + (ids.size() - 1));
                         JsonObject complete = new JsonObject();
-                        complete.add("definition", ingredient.toJson());
+                        Ingredient.CODEC.encodeStart(JsonOps.INSTANCE, ingredient).result()
+                                .ifPresent(el -> complete.add("definition", el));
                         JsonArray bound = new JsonArray();
                         ids.forEach(bound::add);
                         complete.add("bound_items", bound);

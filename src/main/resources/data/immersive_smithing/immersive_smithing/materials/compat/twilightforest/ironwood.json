@@ -1,7 +1,7 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "twilightforest"
     }
   ],
@@ -9,11 +9,11 @@
   "display_name": "material.twilightforest.ironwood",
   "sources": [
     {
-      "tag": "forge:ingots/ironwood",
+      "tag": "c:ingots/ironwood",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/ironwood",
+      "tag": "c:storage_blocks/ironwood",
       "units": 81
     }
   ],

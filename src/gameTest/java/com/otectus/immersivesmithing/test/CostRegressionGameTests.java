@@ -36,9 +36,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Optional;
 
@@ -46,7 +46,7 @@ import java.util.Optional;
 @GameTestHolder(ImmersiveSmithing.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class CostRegressionGameTests {
-    private static final ResourceLocation IRON = new ResourceLocation("minecraft", "iron");
+    private static final ResourceLocation IRON = ResourceLocation.fromNamespaceAndPath("minecraft", "iron");
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void discountedForgingCannotMintMetal(GameTestHelper h) {
@@ -65,7 +65,7 @@ public final class CostRegressionGameTests {
             SmithsForgeBlockEntity forge = (SmithsForgeBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(SmithingRun.FORGE));
             int paid = recipe.metalUnits() - forge.moltenUnits();
             h.assertTrue(paid == 36, "The full server smithing flow charged 36 of the initial 72 units");
-            ItemStack restored = ItemStack.of(piece.save(new CompoundTag()));
+            ItemStack restored = ItemStack.parseOptional(h.getLevel().registryAccess(), (CompoundTag) piece.save(h.getLevel().registryAccess()));
             h.assertTrue(MaterialResolver.recyclingValue(restored).orElseThrow().units() == paid,
                     "The paid amount survives quenching, save/load and removal of the discount");
             h.assertTrue(forge.insertMetal(restored, 1, false, null) == 1 && forge.depositUnits() == paid,
@@ -76,7 +76,7 @@ public final class CostRegressionGameTests {
                     "Legacy and found pieces without a paid record retain their normal value");
             RecyclingData.record(restored, IRON, 500);
             h.assertTrue(MaterialResolver.recyclingValue(restored).orElseThrow().units() == 72, "The record cannot raise the normal value");
-            RecyclingData.record(restored, new ResourceLocation("minecraft", "gold"), 36);
+            RecyclingData.record(restored, ResourceLocation.fromNamespaceAndPath("minecraft", "gold"), 36);
             h.assertTrue(MaterialResolver.recyclingValue(restored).isEmpty(), "A mismatched record cannot create another metal");
         } finally {
             ImmersiveSmithingAPI.unregisterCostModifier(half);
@@ -113,12 +113,12 @@ public final class CostRegressionGameTests {
 
     @GameTest(template = "empty")
     public static void nativeSmithingKeepsPaidMetal(GameTestHelper h) {
-        ResourceLocation netherite = new ResourceLocation("minecraft", "netherite");
+        ResourceLocation netherite = ResourceLocation.fromNamespaceAndPath("minecraft", "netherite");
         ItemStack base = new ItemStack(Items.NETHERITE_SWORD);
         RecyclingData.record(base, netherite, 9);
-        var remake = new SmithingTransformRecipe(ImmersiveSmithing.id("test/paid_remake"), Ingredient.of(Items.PAPER),
+        var remake = new SmithingTransformRecipe(Ingredient.of(Items.PAPER),
                 Ingredient.of(Items.NETHERITE_SWORD), Ingredient.of(Items.DIAMOND), new ItemStack(Items.NETHERITE_AXE));
-        ItemStack made = remake.assemble(new SimpleContainer(new ItemStack(Items.PAPER), base, new ItemStack(Items.DIAMOND)), h.getLevel().registryAccess());
+        ItemStack made = remake.assemble(new net.minecraft.world.item.crafting.SmithingRecipeInput(new ItemStack(Items.PAPER), base, new ItemStack(Items.DIAMOND)), h.getLevel().registryAccess());
         h.assertTrue(MaterialResolver.recyclingValue(made).orElseThrow().units() == 9, "Native tag-copying upgrades retain the cap");
         h.succeed();
     }
@@ -171,12 +171,12 @@ public final class CostRegressionGameTests {
         };
         try {
             ImmersiveSmithingAPI.registerCostModifier(discount);
-            CompoundTag before = sword.save(new CompoundTag());
+            var before = sword.save(h.getLevel().registryAccess());
             GrindstonePreview preview = GrindstonePreview.forPlayer(player, pos).orElseThrow();
             h.assertTrue(preview.durabilityCost() == 1 && preview.efficacyCost() == 2, "Both prices include the requesting player's discount");
             h.assertTrue(GrindstonePreview.forPlayer(other, pos).orElseThrow().durabilityCost() == 3, "Another player's price stays undiscounted");
-            h.assertTrue(before.equals(sword.save(new CompoundTag())) && player.experienceLevel == 20, "Quoting neither changes the piece nor charges XP");
-            FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+            h.assertTrue(before.equals(sword.save(h.getLevel().registryAccess())) && player.experienceLevel == 20, "Quoting neither changes the piece nor charges XP");
+            var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
             GrindstonePreview decoded;
             try {
                 new GrindstonePreviewPacket(preview).encode(buffer);
@@ -187,7 +187,7 @@ public final class CostRegressionGameTests {
             h.assertTrue(decoded.matches(player.level().dimension().location(), pos, sword)
                     && decoded.durabilityCost() == preview.durabilityCost() && decoded.efficacyCost() == preview.efficacyCost(),
                     "The overlay receives the exact quote and item identity over the wire");
-            h.assertTrue(!decoded.matches(new ResourceLocation("minecraft", "the_nether"), pos, sword)
+            h.assertTrue(!decoded.matches(ResourceLocation.fromNamespaceAndPath("minecraft", "the_nether"), pos, sword)
                     && !decoded.matches(player.level().dimension().location(), pos.above(), sword)
                     && !decoded.matches(player.level().dimension().location(), pos, new ItemStack(Items.IRON_AXE)), "Stale context never matches");
             TestSupport.use(h, player, 0.8); // rests the sword at the wheel

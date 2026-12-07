@@ -17,7 +17,7 @@ public final class InventoryRoom {
         long room = 0;
         for (ItemStack stack : inventory.items) {
             if (stack.isEmpty()) room += limit;
-            else if (stack.isStackable() && ItemStack.isSameItemSameTags(stack, item)) room += Math.max(0, Math.min(stack.getMaxStackSize(), limit) - stack.getCount());
+            else if (stack.isStackable() && ItemStack.isSameItemSameComponents(stack, item)) room += Math.max(0, Math.min(stack.getMaxStackSize(), limit) - stack.getCount());
         }
         return (int) Math.min(Integer.MAX_VALUE, room);
     }

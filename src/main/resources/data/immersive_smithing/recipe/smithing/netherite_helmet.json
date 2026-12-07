@@ -1,0 +1,13 @@
+{
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:netherite",
+  "metal_units": 45,
+  "result": {
+    "id": "minecraft:netherite_helmet"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:helmet",
+  "replaces": [
+    "minecraft:netherite_helmet_smithing"
+  ]
+}

@@ -67,7 +67,7 @@ public class QualityCard extends GuideCard {
         return Math.round(multiplier * 100) + "%";
     }
 
-    private static double mid(net.minecraftforge.common.ForgeConfigSpec.DoubleValue min, net.minecraftforge.common.ForgeConfigSpec.DoubleValue max) {
+    private static double mid(net.neoforged.neoforge.common.ModConfigSpec.DoubleValue min, net.neoforged.neoforge.common.ModConfigSpec.DoubleValue max) {
         return (ServerConfig.get(min) + ServerConfig.get(max)) / 2.0;
     }
 

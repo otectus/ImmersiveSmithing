@@ -1,0 +1,47 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "flanged_mace",
+        "invar"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/invar"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:invar",
+  "metal_units": 27,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "c:rods/wooden"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "spartanweaponry:handle"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartanweaponry:invar_flanged_mace"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:flanged_mace",
+  "replaces": [
+    "spartanweaponry:invar_flanged_mace"
+  ]
+}

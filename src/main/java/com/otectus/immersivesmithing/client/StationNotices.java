@@ -5,19 +5,19 @@ import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.client.work.WorkHud;
 import com.otectus.immersivesmithing.config.ClientConfig;
 import net.minecraft.Util;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import java.util.List;
  * out the reason the player is reading. Every notice is also narrated when the narrator reads system messages. With
  * {@code stationNotices} off, messages go to the vanilla action bar as before.
  */
-@Mod.EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID, value = Dist.CLIENT)
 public final class StationNotices {
     private static final int MAX_NOTICES = 3;
     private static final int MAX_LINES = 2;
@@ -85,17 +85,18 @@ public final class StationNotices {
         return newest == null ? "" : newest.text().getString();
     }
 
-    static void register(RegisterGuiOverlaysEvent event) {
-        event.registerAbove(VanillaGuiOverlay.RECORD_OVERLAY.id(), "station_notices", StationNotices::render);
+    static void register(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, ImmersiveSmithing.id("station_notices"), StationNotices::render);
     }
 
-    private static void render(ForgeGui gui, GuiGraphics g, float partialTick, int width, int height) {
+    private static void render(GuiGraphics g, DeltaTracker delta) {
         if (NOTICES.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         // In a work view the HUD steps aside; the work view's screen draws them there (renderInWorkView).
         if (mc.options.hideGui || mc.screen != null || StationFocus.active()) return;
+        int width = g.guiWidth(), height = g.guiHeight();
         // Above the action bar and whatever the HUD stacked above the hotbar (health, armour, air, mounts).
-        draw(g, width, height, height - Math.max(70, Math.max(gui.leftHeight, gui.rightHeight) + 24), false);
+        draw(g, width, height, height - Math.max(70, Math.max(mc.gui.leftHeight, mc.gui.rightHeight) + 24), false);
     }
 
     /** In a work view: the newest message, centred beside the status panel and above the hotbar and the key legend. */

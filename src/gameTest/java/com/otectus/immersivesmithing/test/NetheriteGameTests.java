@@ -22,9 +22,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import java.util.Map;
@@ -39,7 +39,7 @@ import static com.otectus.immersivesmithing.test.TestSupport.STATION;
 @GameTestHolder(ImmersiveSmithing.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class NetheriteGameTests {
-    private static final ResourceLocation NETHERITE = new ResourceLocation("minecraft", "netherite");
+    private static final ResourceLocation NETHERITE = ResourceLocation.fromNamespaceAndPath("minecraft", "netherite");
 
     private record Piece(Item item, int units, String pattern, String upgrade) {}
 
@@ -59,7 +59,7 @@ public final class NetheriteGameTests {
             h.assertTrue(!r.isAuto() && r.family().equals(NETHERITE) && r.metalUnits() == piece.units() && r.auxiliary().isEmpty(),
                     piece.item() + " costs " + piece.units() + " netherite units and nothing else, got " + r.metalUnits());
             h.assertTrue(r.anvilPattern().toString().equals(piece.pattern()), piece.item() + " is shaped on " + piece.pattern());
-            h.assertTrue(manager.byKey(new ResourceLocation(piece.upgrade())).isEmpty(), "Its smithing-table upgrade is replaced");
+            h.assertTrue(manager.byKey(ResourceLocation.parse(piece.upgrade())).isEmpty(), "Its smithing-table upgrade is replaced");
         }
         h.succeed();
     }
@@ -110,7 +110,7 @@ public final class NetheriteGameTests {
         h.assertTrue(addition.isAuto() && addition.metalUnits() == 9 && addition.auxiliary().stream().anyMatch(AuxiliaryIngredient::consumesEquipment),
                 "One emerald and the reworked base");
         for (String upgrade : List.of("immersive_smithing_test:lapis_upgrade", "immersive_smithing_test:unpriced_base_upgrade")) {
-            h.assertTrue(manager.byKey(new ResourceLocation(upgrade)).isEmpty(), upgrade + " is replaced on the smithing table");
+            h.assertTrue(manager.byKey(ResourceLocation.parse(upgrade)).isEmpty(), upgrade + " is replaced on the smithing table");
         }
         h.assertTrue(SmithingData.current().decisionsFor(Items.CHAINMAIL_HELMET).stream().anyMatch(d -> d.outcome() == RecipeDecisions.Outcome.DISABLED
                 && "immersive_smithing_test:lapis_upgrade".equals(String.valueOf(d.recipe()))), "And the decision names it");

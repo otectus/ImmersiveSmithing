@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "darkagesarmory"
+    },
+    {
+      "type": "immersive_smithing:mod_version",
+      "modid": "darkagesarmory",
+      "versions": "[1.1]"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "darkagesarmory:steel_javelin"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:steel",
+  "source_policy": "epic_knights",
+  "result": {
+    "id": "darkagesarmory:steel_javelin"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:javelin",
+  "replaces": [
+    "darkagesarmory:steel_javelin"
+  ]
+}

@@ -13,7 +13,7 @@ import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.createmod.ponder.api.registration.SharedTextRegistrationHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -131,11 +131,11 @@ final class SmithingPonderPlugin implements PonderPlugin {
     }
 
     static Item item(ResourceLocation id) {
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
         return item != null ? item : ModItems.SMITHING_GUIDE.get();
     }
 
     private static ResourceLocation id(Item item) {
-        return ForgeRegistries.ITEMS.getKey(item);
+        return BuiltInRegistries.ITEM.getKey(item);
     }
 }

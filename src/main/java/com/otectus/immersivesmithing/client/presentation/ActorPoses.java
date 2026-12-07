@@ -199,7 +199,7 @@ public final class ActorPoses {
         if (hold == null || hold.kind != WorkLeases.Station.TROUGH || !hold.dimension.equals(entity.level().dimension().location())) return false;
         if (!entity.level().isLoaded(hold.pos) || !(entity.level().getBlockEntity(hold.pos) instanceof SmithsTroughBlockEntity trough)) return false;
         boolean holding = (player.getUUID().equals(trough.quencher()) && trough.quenchPiece() != null)
-                || StationVisuals.lifting(trough, PresentationClock.ticks(entity.level(), Minecraft.getInstance().getFrameTime()));
+                || StationVisuals.lifting(trough, PresentationClock.ticks(entity.level(), Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
         return holding && WorkEvents.arm(player, WorkEvents.tongsHand(player)) == arm;
     }
 
@@ -347,7 +347,7 @@ public final class ActorPoses {
     private static Vec3 contactPoint(ClientLevel level, WorkEventPacket event, @Nullable BlockEntity be) {
         if (be == null) return null;
         Direction facing = WorkTargets.facing(level, event.pos());
-        if (event.type() == WorkEvents.STRIKE || event.type() == WorkEvents.REFUSED) {
+        if (event.eventType() == WorkEvents.STRIKE || event.eventType() == WorkEvents.REFUSED) {
             return StationLayout.toWorld(event.pos(), facing, StationLayout.ANVIL_WORK_CENTER);
         }
         return StationLayout.toWorld(event.pos(), facing, event.x(), event.y(), event.z());
@@ -360,7 +360,7 @@ public final class ActorPoses {
      */
     @Nullable
     static SmithClip clipFor(WorkEventPacket event, @Nullable WorkLeases.Station kind, boolean local) {
-        return switch (event.type()) {
+        return switch (event.eventType()) {
             case WorkEvents.STRIKE -> (event.data() & WorkEvents.HEAVY_BIT) != 0 ? SmithClip.STRIKE_HEAVY : SmithClip.STRIKE_LIGHT;
             case WorkEvents.REFUSED -> local ? SmithClip.REFUSE : null;
             case WorkEvents.PUMP -> SmithClip.BELLOWS_PUMP;

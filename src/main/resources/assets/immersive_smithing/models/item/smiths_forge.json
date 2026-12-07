@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/block",
-  "loader": "forge:composite",
+  "loader": "neoforge:composite",
   "children": {
     "station": {
       "parent": "immersive_smithing:block/smiths_forge"

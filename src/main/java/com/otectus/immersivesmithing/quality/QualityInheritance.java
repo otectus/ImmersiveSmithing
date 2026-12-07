@@ -3,16 +3,13 @@ package com.otectus.immersivesmithing.quality;
 import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.material.RecyclingData;
 import com.otectus.immersivesmithing.minigame.EquipmentClassifier;
+import com.otectus.immersivesmithing.registry.ModDataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * Quality inheritance at the crafting table: a recipe that turns exactly one graded piece into other equipment
  * (dyeing a helmet, making a sword into a spear, an elemental upgrade) keeps that piece's quality and maker's mark.
- * Applied to the crafting preview ({@code CraftingMenuMixin}) so the shown and the taken result agree, and again when
- * the result is taken, for crafting screens that replace the vanilla grid logic. Two graded inputs have no honest
- * answer and no quality is inherited. Recycling accounting is preserved independently of quality. Smithing-table
- * upgrades need no help: they copy the base piece's data themselves.
  */
 public final class QualityInheritance {
 
@@ -37,10 +34,16 @@ public final class QualityInheritance {
         if (source.isEmpty()) return false;
         var decoration = com.otectus.immersivesmithing.compat.epicknights.EpicEquipment.Role.DECORATION;
         if (com.otectus.immersivesmithing.compat.epicknights.EpicEquipment.role(result) == decoration
-                && com.otectus.immersivesmithing.compat.epicknights.EpicEquipment.role(source) != decoration) return false;
+                && com.otectus.immersivesmithing.compat.epicknights.EpicEquipment.role(source) != decoration) {
+            return false;
+        }
         com.otectus.immersivesmithing.recipe.UpgradeStackData.transfer(source, result);
-        // Includes fractional durability carry, signing rights, title and inscription, not just the two scores.
-        result.getOrCreateTag().put(QualityData.ROOT, source.getTagElement(QualityData.ROOT).copy());
+        QualityData.get(source).ifPresent(q -> q.apply(result));
+        Double carry = source.get(ModDataComponents.DURABILITY_CARRY.get());
+        if (carry != null && Double.isFinite(carry) && carry >= 0 && carry < 1) {
+            result.set(ModDataComponents.DURABILITY_CARRY.get(), carry);
+        }
+        MakersMark.copy(source, result);
         RecyclingData.inherit(result, inputs);
         return true;
     }

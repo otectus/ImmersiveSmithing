@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:ironwood",
+  "metal_units": 36,
+  "result": {
+    "id": "twilightforest:ironwood_boots",
+    "components": {
+      "minecraft:enchantments": {
+        "levels": {
+          "minecraft:feather_falling": 1
+        }
+      }
+    }
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:boots",
+  "replaces": [
+    "twilightforest:equipment/ironwood_boots"
+  ]
+}

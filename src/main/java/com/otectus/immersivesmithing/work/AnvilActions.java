@@ -23,7 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -241,7 +241,7 @@ public final class AnvilActions {
         if (result.finishedAll() && current.stage != WorkStage.SHAPED) {
             ItemStack hammer = player.getItemInHand(hand);
             InteractionHand used = hand;
-            hammer.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(used));
+            hammer.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(used));
             ModAdvancements.award(player, ModAdvancements.HAMMER_AND_STEEL);
             WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.SHAPED, player, hand, sequence, StationLayout.ANVIL_WORK_CENTER, 1F, 0, piece.id());
             Feedback.info(player, "shaped_quench_next", piece.target().getHoverName());

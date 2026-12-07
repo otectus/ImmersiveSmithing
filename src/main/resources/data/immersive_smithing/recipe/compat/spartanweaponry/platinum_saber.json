@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "saber",
+        "platinum"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/platinum"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:platinum",
+  "metal_units": 27,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartanweaponry:handle"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartanweaponry:platinum_saber"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:saber",
+  "replaces": [
+    "spartanweaponry:platinum_saber"
+  ]
+}

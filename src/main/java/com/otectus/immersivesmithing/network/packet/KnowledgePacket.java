@@ -1,20 +1,19 @@
 package com.otectus.immersivesmithing.network.packet;
 
-import com.otectus.immersivesmithing.client.ClientPacketHandler;
+import com.otectus.immersivesmithing.ImmersiveSmithing;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
 /**
  * The server's public smithing reference (protocol 8), for the Smithing Guide's live cards and the tutorials' server
@@ -25,11 +24,20 @@ import java.util.function.Supplier;
  * {@code generation} so clients drop cached cards. Bounded on both sides.
  */
 public record KnowledgePacket(int generation, List<CompoundTag> profiles, Map<ResourceLocation, ResourceLocation> patterns,
-                             List<Material> materials) {
+                              List<Material> materials) implements CustomPacketPayload {
     public static final int MAX_PROFILES = 256;
     public static final int MAX_PATTERNS = 1024;
     public static final int MAX_MATERIALS = 256;
     public static final int MAX_SOURCES = 12;
+
+    public static final Type<KnowledgePacket> TYPE = new Type<>(ImmersiveSmithing.id("knowledge"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, KnowledgePacket> STREAM_CODEC =
+            StreamCodec.ofMember(KnowledgePacket::encode, KnowledgePacket::decode);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
 
     /** One material family as the guide shows it. {@code thermal} is null when the family has no heat bands of its own. */
     public record Material(ResourceLocation family, Component name, int tint, @Nullable CompoundTag thermal, boolean requiresIgnition,
@@ -38,7 +46,7 @@ public record KnowledgePacket(int generation, List<CompoundTag> profiles, Map<Re
 
     public record Source(ResourceLocation item, int units) {}
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(generation);
         int profileCount = Math.min(MAX_PROFILES, profiles.size());
         buf.writeVarInt(profileCount);
@@ -54,7 +62,7 @@ public record KnowledgePacket(int generation, List<CompoundTag> profiles, Map<Re
         for (int i = 0; i < materialCount; i++) {
             Material m = materials.get(i);
             buf.writeResourceLocation(m.family());
-            buf.writeComponent(m.name());
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, m.name());
             buf.writeInt(m.tint());
             buf.writeBoolean(m.thermal() != null);
             if (m.thermal() != null) buf.writeNbt(m.thermal());
@@ -75,7 +83,7 @@ public record KnowledgePacket(int generation, List<CompoundTag> profiles, Map<Re
         }
     }
 
-    public static KnowledgePacket decode(FriendlyByteBuf buf) {
+    public static KnowledgePacket decode(RegistryFriendlyByteBuf buf) {
         int generation = buf.readVarInt();
         int profileCount = bounded(buf.readVarInt(), MAX_PROFILES);
         List<CompoundTag> profiles = new ArrayList<>(profileCount);
@@ -90,7 +98,7 @@ public record KnowledgePacket(int generation, List<CompoundTag> profiles, Map<Re
         List<Material> materials = new ArrayList<>(materialCount);
         for (int i = 0; i < materialCount; i++) {
             ResourceLocation family = buf.readResourceLocation();
-            Component name = buf.readComponent();
+            Component name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
             int tint = buf.readInt();
             CompoundTag thermal = buf.readBoolean() ? buf.readNbt() : null;
             boolean ignition = buf.readBoolean();
@@ -112,10 +120,5 @@ public record KnowledgePacket(int generation, List<CompoundTag> profiles, Map<Re
     private static int bounded(int count, int max) {
         if (count < 0 || count > max) throw new IllegalArgumentException("knowledge list of " + count + " exceeds " + max);
         return count;
-    }
-
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketHandler.knowledge(this)));
-        ctx.get().setPacketHandled(true);
     }
 }

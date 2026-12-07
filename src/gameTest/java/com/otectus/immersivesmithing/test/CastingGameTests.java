@@ -27,10 +27,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -45,8 +45,8 @@ import static com.otectus.immersivesmithing.test.TestSupport.STATION;
 @GameTestHolder(ImmersiveSmithing.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class CastingGameTests {
-    private static final ResourceLocation IRON = new ResourceLocation("minecraft", "iron");
-    private static final ResourceLocation PEARLITE = new ResourceLocation("immersive_smithing_test", "pearlite");
+    private static final ResourceLocation IRON = ResourceLocation.fromNamespaceAndPath("minecraft", "iron");
+    private static final ResourceLocation PEARLITE = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "pearlite");
 
     private static SmithsForgeBlockEntity forge(GameTestHelper h) {
         h.setBlock(STATION, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
@@ -127,22 +127,22 @@ public final class CastingGameTests {
         record Expect(String family, Item ingot, Item nugget) {}
         for (Expect e : List.of(new Expect("minecraft:iron", Items.IRON_INGOT, Items.IRON_NUGGET), new Expect("minecraft:gold", Items.GOLD_INGOT, Items.GOLD_NUGGET),
                 new Expect("minecraft:copper", Items.COPPER_INGOT, null), new Expect("minecraft:netherite", Items.NETHERITE_INGOT, null))) {
-            CastOutputs outputs = data.materials().family(new ResourceLocation(e.family())).orElseThrow().casting();
+            CastOutputs outputs = data.materials().family(ResourceLocation.parse(e.family())).orElseThrow().casting();
             h.assertTrue(outputs.ingots().stream().anyMatch(o -> o.item() == e.ingot()), e.family() + " casts " + e.ingot() + ": " + outputs);
             h.assertTrue(e.nugget() == null ? outputs.nuggets().stream().allMatch(o ->
-                            o.unitsEach() == 1 && o.item().builtInRegistryHolder().is(net.minecraft.tags.ItemTags.create(new ResourceLocation("forge", "nuggets/" + e.family().split(":")[1]))))
+                            o.unitsEach() == 1 && o.item().builtInRegistryHolder().is(net.minecraft.tags.ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "nuggets/" + e.family().split(":")[1]))))
                             : outputs.nuggets().stream().anyMatch(o -> o.item() == e.nugget()),
                     e.family() + " nuggets: " + outputs.nuggets());
         }
-        h.assertTrue(data.materials().family(new ResourceLocation("minecraft", "iron")).orElseThrow().casting().find(Items.RAW_IRON).isEmpty(),
+        h.assertTrue(data.materials().family(ResourceLocation.fromNamespaceAndPath("minecraft", "iron")).orElseThrow().casting().find(Items.RAW_IRON).isEmpty(),
                 "Raw iron is worth an ingot but is never cast");
-        h.assertTrue(data.materials().family(new ResourceLocation("immersive_smithing_test", "emeraldine")).orElseThrow().casting().isEmpty(),
+        h.assertTrue(data.materials().family(ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "emeraldine")).orElseThrow().casting().isEmpty(),
                 "A metal listed by item without forge:ingots casts into nothing");
         h.assertTrue(data.materials().family(PEARLITE).orElseThrow().casting().ingots().get(0).item() == Items.ENDER_PEARL,
                 "A material file's casting entry names the ingot");
 
         // Several tagged ingots: the preferred namespaces first, then the family's own, then item ids.
-        ResourceLocation family = new ResourceLocation("immersive_smithing", "test_metal");
+        ResourceLocation family = ResourceLocation.fromNamespaceAndPath("immersive_smithing", "test_metal");
         List<MaterialFamily.Source> tagged = List.of(new MaterialFamily.Source(ModItems.SMITHS_ANVIL.get(), 9, "#forge:ingots/test_metal"),
                 new MaterialFamily.Source(Items.COPPER_INGOT, 9, "#forge:ingots/test_metal"), new MaterialFamily.Source(Items.BRICK, 9, "#forge:ingots/test_metal"),
                 new MaterialFamily.Source(Items.RAW_COPPER, 9, "#forge:raw_materials/test_metal"));
@@ -293,7 +293,7 @@ public final class CastingGameTests {
         h.startSequence().thenWaitUntil(() -> h.assertTrue(a.isReady() && b.isReady(), "Melted")).thenExecute(() -> {
             int[] smithed = {0};
             Consumer<ItemSmithedEvent> listener = e -> smithed[0]++;
-            MinecraftForge.EVENT_BUS.addListener(listener);
+            NeoForge.EVENT_BUS.addListener(listener);
             try {
                 FakePlayer player = smith(h);
                 SmithingSession first = open(h, player, a);
@@ -305,10 +305,10 @@ public final class CastingGameTests {
                 SessionManager.castIngots(player, second.id, 1, id(Items.IRON_INGOT), 64);
                 h.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 3 && b.isEmpty(), "At half efficiency only 1 more: casting adds nothing");
                 h.assertTrue(smithed[0] == 0, "Casting posts no ItemSmithedEvent");
-                var advancement = h.getLevel().getServer().getAdvancements().getAdvancement(ImmersiveSmithing.id(ModAdvancements.INTO_SHAPE));
+                var advancement = h.getLevel().getServer().getAdvancements().get(ImmersiveSmithing.id(ModAdvancements.INTO_SHAPE));
                 h.assertTrue(advancement == null || !player.getAdvancements().getOrStartProgress(advancement).isDone(), "And awards no advancement");
             } finally {
-                MinecraftForge.EVENT_BUS.unregister(listener);
+                NeoForge.EVENT_BUS.unregister(listener);
             }
         }).thenSucceed();
     }

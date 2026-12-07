@@ -14,6 +14,7 @@ import com.otectus.immersivesmithing.quality.QualityData;
 import com.otectus.immersivesmithing.quality.QualityEligibility;
 import com.otectus.immersivesmithing.workpiece.WorkpieceData;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -70,7 +71,8 @@ public class SmithingJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (!(accessor.getBlockEntity() instanceof SmithsForgeBlockEntity forge)) return;
+            if (!(accessor.getBlockEntity() instanceof SmithsForgeBlockEntity forge) || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             data.putInt("Molten", forge.moltenUnits());
             data.putInt("Reserved", forge.reservedUnits());
             data.putInt("Deposits", forge.depositUnits());
@@ -78,25 +80,25 @@ public class SmithingJadePlugin implements IWailaPlugin {
             data.putBoolean("Ready", forge.isReady());
             data.putBoolean("Burning", forge.isBurning());
             data.putBoolean("Lava", forge.hasLava());
-            forge.familyData().ifPresent(f -> data.putString("Family", Component.Serializer.toJson(f.displayName())));
+            forge.familyData().ifPresent(f -> data.putString("Family", Component.Serializer.toJson(f.displayName(), registries)));
             forge.familyData().filter(f -> forge.isReady() && ServerConfig.get(ServerConfig.CASTING_ENABLED)).ifPresent(f -> {
                 if (!f.casting().ingots().isEmpty()) data.putBoolean("CastIngots", true);
                 if (!f.casting().nuggets().isEmpty() && ServerConfig.get(ServerConfig.CASTING_ALLOW_NUGGETS)) data.putBoolean("CastNuggets", true);
             });
             ItemStack fuel = forge.fuel();
-            if (!fuel.isEmpty()) data.put("Fuel", fuel.save(new CompoundTag()));
-            if (forge.plan() != null && accessor.getLevel() != null) {
+            if (!fuel.isEmpty()) data.put("Fuel", fuel.saveOptional(registries));
+            if (forge.plan() != null) {
                 accessor.getLevel().getRecipeManager().byKey(forge.plan()).ifPresent(r ->
-                        data.put("Plan", r.getResultItem(accessor.getLevel().registryAccess()).save(new CompoundTag())));
+                        data.put("Plan", r.value().getResultItem(registries).saveOptional(registries)));
             }
             var job = forge.job();
             if (job != null) {
-                data.put("Job", job.target.save(new CompoundTag()));
+                data.put("Job", job.target.saveOptional(registries));
                 data.putString("JobHeat", job.thermal.band(com.otectus.immersivesmithing.work.ThermalRules.coolest(job.heat)).key());
             }
             var rest = forge.rest();
             if (rest != null) {
-                data.put("Rest", rest.target().save(new CompoundTag()));
+                data.put("Rest", rest.target().saveOptional(registries));
                 data.putString("RestHeat", rest.process().thermal.band(com.otectus.immersivesmithing.work.ThermalRules.coolest(rest.process().heat)).key());
             }
         }
@@ -104,32 +106,34 @@ public class SmithingJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             CompoundTag data = accessor.getServerData();
-            if (!data.contains("Capacity")) return;
+            if (!data.contains("Capacity") || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             int molten = data.getInt("Molten");
             int reserved = data.getInt("Reserved");
             int deposits = data.getInt("Deposits");
             if (molten + deposits == 0) {
                 tooltip.add(line("forge.empty").withStyle(ChatFormatting.GRAY));
             } else {
-                Component family = data.contains("Family") ? Component.Serializer.fromJson(data.getString("Family")) : Component.empty();
+                Component parsed = data.contains("Family") ? Component.Serializer.fromJson(data.getString("Family"), registries) : null;
+                Component family = parsed != null ? parsed : Component.empty();
                 if (molten > 0) tooltip.add(line("forge.molten", family, MaterialUnits.describe(molten)).withStyle(ChatFormatting.GOLD));
                 if (reserved > 0) tooltip.add(line("forge.reserved", MaterialUnits.describe(reserved)).withStyle(ChatFormatting.GRAY));
                 if (deposits > 0) tooltip.add(line("forge.deposits", family, MaterialUnits.describe(deposits)).withStyle(ChatFormatting.GRAY));
             }
             if (data.contains("Job")) {
-                tooltip.add(line("forge.job", ItemStack.of(data.getCompound("Job")).getHoverName(), heat(data.getString("JobHeat"))).withStyle(ChatFormatting.YELLOW));
+                tooltip.add(line("forge.job", ItemStack.parseOptional(registries, data.getCompound("Job")).getHoverName(), heat(data.getString("JobHeat"))).withStyle(ChatFormatting.YELLOW));
             } else if (data.contains("Plan")) {
-                tooltip.add(line("forge.plan", ItemStack.of(data.getCompound("Plan")).getHoverName()).withStyle(ChatFormatting.GREEN));
+                tooltip.add(line("forge.plan", ItemStack.parseOptional(registries, data.getCompound("Plan")).getHoverName()).withStyle(ChatFormatting.GREEN));
             }
             if (data.contains("Rest")) {
-                tooltip.add(line("forge.rest", ItemStack.of(data.getCompound("Rest")).getHoverName(), heat(data.getString("RestHeat"))).withStyle(ChatFormatting.GOLD));
+                tooltip.add(line("forge.rest", ItemStack.parseOptional(registries, data.getCompound("Rest")).getHoverName(), heat(data.getString("RestHeat"))).withStyle(ChatFormatting.GOLD));
             }
             Component castable = castable(data, molten - reserved);
             if (castable != null) tooltip.add(line("forge.castable", castable).withStyle(ChatFormatting.GOLD));
             else if (data.getBoolean("Burning")) tooltip.add(line("forge.heating").withStyle(ChatFormatting.YELLOW));
             if (data.getBoolean("Lava")) tooltip.add(line("forge.lava").withStyle(ChatFormatting.RED));
             else if (data.contains("Fuel")) {
-                ItemStack fuel = ItemStack.of(data.getCompound("Fuel"));
+                ItemStack fuel = ItemStack.parseOptional(registries, data.getCompound("Fuel"));
                 tooltip.add(line("forge.fuel", fuel.getCount(), fuel.getHoverName()).withStyle(ChatFormatting.GRAY));
             } else {
                 tooltip.add(line("forge.no_fuel").withStyle(ChatFormatting.DARK_GRAY));
@@ -159,13 +163,14 @@ public class SmithingJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (!(accessor.getBlockEntity() instanceof SmithsAnvilBlockEntity anvil)) return;
+            if (!(accessor.getBlockEntity() instanceof SmithsAnvilBlockEntity anvil) || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             data.putBoolean("Locked", anvil.isLocked());
-            if (anvil.hasOutput()) data.put("Output", anvil.output().save(new CompoundTag()));
+            if (anvil.hasOutput()) data.put("Output", anvil.output().saveOptional(registries));
             WorkpieceData workpiece = anvil.workpiece();
             if (workpiece == null) return;
             var p = workpiece.process();
-            data.put("Target", workpiece.target().save(new CompoundTag()));
+            data.put("Target", workpiece.target().saveOptional(registries));
             data.putString("Stage", p.stage.key());
             data.putInt("Progress", p.progress() / 10);
             data.putString("Heat", p.thermal.band(com.otectus.immersivesmithing.work.ThermalRules.coolest(anvil.currentHeat())).key());
@@ -175,13 +180,14 @@ public class SmithingJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             CompoundTag data = accessor.getServerData();
-            if (!data.contains("Locked")) return;
+            if (!data.contains("Locked") || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             if (data.contains("Output")) {
-                tooltip.add(line("anvil.output", ItemStack.of(data.getCompound("Output")).getHoverName()).withStyle(ChatFormatting.GREEN));
+                tooltip.add(line("anvil.output", ItemStack.parseOptional(registries, data.getCompound("Output")).getHoverName()).withStyle(ChatFormatting.GREEN));
             } else if (!data.contains("Target")) {
                 tooltip.add(line("anvil.empty").withStyle(ChatFormatting.GRAY));
             } else {
-                ItemStack target = ItemStack.of(data.getCompound("Target"));
+                ItemStack target = ItemStack.parseOptional(registries, data.getCompound("Target"));
                 tooltip.add(line("anvil.piece", target.getHoverName(), Component.translatable("stage.immersive_smithing." + data.getString("Stage")))
                         .withStyle(ChatFormatting.GOLD));
                 String stage = data.getString("Stage");
@@ -204,13 +210,14 @@ public class SmithingJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (!(accessor.getBlockEntity() instanceof SmithsTroughBlockEntity trough)) return;
+            if (!(accessor.getBlockEntity() instanceof SmithsTroughBlockEntity trough) || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             data.putInt("Quenches", trough.quenchesLeft());
             data.putInt("Water", trough.water());
             data.putInt("WaterCapacity", trough.capacity());
             WorkpieceData piece = trough.quenchPiece();
             if (piece != null) {
-                data.put("Quenching", piece.target().save(new CompoundTag()));
+                data.put("Quenching", piece.target().saveOptional(registries));
                 data.putInt("QuenchProgress", Math.min(100, com.otectus.immersivesmithing.work.QuenchRules.progress(piece.process(), trough.quenchDuration()) / 10));
             }
         }
@@ -218,11 +225,12 @@ public class SmithingJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             CompoundTag data = accessor.getServerData();
-            if (!data.contains("Quenches")) return;
+            if (!data.contains("Quenches") || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             tooltip.add(line("trough.quenches", data.getInt("Quenches"), data.getInt("Water"), data.getInt("WaterCapacity"))
                     .withStyle(data.getInt("Quenches") > 0 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
             if (data.contains("Quenching")) {
-                tooltip.add(line("trough.quenching", ItemStack.of(data.getCompound("Quenching")).getHoverName(), data.getInt("QuenchProgress"))
+                tooltip.add(line("trough.quenching", ItemStack.parseOptional(registries, data.getCompound("Quenching")).getHoverName(), data.getInt("QuenchProgress"))
                         .withStyle(ChatFormatting.GOLD));
             }
         }
@@ -239,11 +247,13 @@ public class SmithingJadePlugin implements IWailaPlugin {
 
         @Override
         public void appendServerData(CompoundTag data, BlockAccessor accessor) {
-            if (!(accessor.getBlockEntity() instanceof com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity stone)) return;
+            if (!(accessor.getBlockEntity() instanceof com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity stone)
+                    || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             data.putBoolean("Enabled", ServerConfig.get(ServerConfig.ENABLE_SMITH_GRINDSTONE));
             ItemStack piece = stone.piece();
             if (piece.isEmpty()) return;
-            data.put("Piece", piece.save(new CompoundTag()));
+            data.put("Piece", piece.saveOptional(registries));
             data.putBoolean("Efficacy", stone.efficacy());
             QualityData quality = QualityData.get(piece).orElse(null);
             boolean ungraded = quality == null;
@@ -261,7 +271,8 @@ public class SmithingJadePlugin implements IWailaPlugin {
         @Override
         public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
             CompoundTag data = accessor.getServerData();
-            if (!data.contains("Enabled")) return;
+            if (!data.contains("Enabled") || accessor.getLevel() == null) return;
+            HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             if (!data.getBoolean("Enabled")) {
                 tooltip.add(Component.translatable("message.immersive_smithing.grindstone_disabled").withStyle(ChatFormatting.GRAY));
                 return;
@@ -270,7 +281,7 @@ public class SmithingJadePlugin implements IWailaPlugin {
                 tooltip.add(line("grindstone.empty").withStyle(ChatFormatting.GRAY));
                 return;
             }
-            tooltip.add(line("grindstone.piece", ItemStack.of(data.getCompound("Piece")).getHoverName()).withStyle(ChatFormatting.GOLD));
+            tooltip.add(line("grindstone.piece", ItemStack.parseOptional(registries, data.getCompound("Piece")).getHoverName()).withStyle(ChatFormatting.GOLD));
             if (data.getBoolean("Faulty")) {
                 tooltip.add(line("grindstone.faulty").withStyle(ChatFormatting.RED));
                 return;

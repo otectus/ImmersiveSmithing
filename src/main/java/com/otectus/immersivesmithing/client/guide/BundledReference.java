@@ -10,8 +10,8 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.fml.ModList;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.Reader;
@@ -78,7 +78,7 @@ public final class BundledReference {
     public static synchronized BundledRecipe recipe(String path) {
         if (RECIPES.containsKey(path)) return RECIPES.get(path);
         BundledRecipe recipe = null;
-        JsonObject json = read("data", ImmersiveSmithing.MOD_ID, "recipes", path + ".json");
+        JsonObject json = read("data", ImmersiveSmithing.MOD_ID, "recipe", path + ".json");
         if (json != null) {
             try {
                 ItemStack result = stack(GsonHelper.getAsJsonObject(json, "result"), 1);
@@ -88,9 +88,9 @@ public final class BundledReference {
                     ItemStack stack = stack(GsonHelper.getAsJsonObject(aux, "ingredient"), GsonHelper.getAsInt(aux, "count", 1));
                     if (!stack.isEmpty()) auxiliary.add(stack);
                 }
-                recipe = new BundledRecipe(result, new ResourceLocation(GsonHelper.getAsString(json, "material")),
+                recipe = new BundledRecipe(result, ResourceLocation.parse(GsonHelper.getAsString(json, "material")),
                         GsonHelper.getAsInt(json, "metal_units"), List.copyOf(auxiliary),
-                        new ResourceLocation(GsonHelper.getAsString(json, "anvil_pattern", ImmersiveSmithing.MOD_ID + ":generic_equipment")));
+                        ResourceLocation.parse(GsonHelper.getAsString(json, "anvil_pattern", ImmersiveSmithing.MOD_ID + ":generic_equipment")));
             } catch (RuntimeException e) {
                 ImmersiveSmithing.LOGGER.error("Bundled recipe {} could not be read", path, e);
             }
@@ -100,8 +100,9 @@ public final class BundledReference {
     }
 
     private static ItemStack stack(JsonObject json, int count) {
-        if (!json.has("item")) return ItemStack.EMPTY;
-        Item item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(GsonHelper.getAsString(json, "item")));
+        String key = json.has("id") ? GsonHelper.getAsString(json, "id") : (json.has("item") ? GsonHelper.getAsString(json, "item") : null);
+        if (key == null) return ItemStack.EMPTY;
+        Item item = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(key)).orElse(null);
         return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, Math.max(1, GsonHelper.getAsInt(json, "count", count)));
     }
 

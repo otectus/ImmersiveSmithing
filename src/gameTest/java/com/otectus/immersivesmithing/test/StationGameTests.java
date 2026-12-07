@@ -30,9 +30,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 
@@ -136,7 +136,8 @@ public final class StationGameTests {
 
         SmithsForgeBlockEntity other = forgeAt(h, new BlockPos(0, 1, 0));
         ItemStack sword = new ItemStack(Items.IRON_SWORD);
-        sword.enchant(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, 3);
+        sword.enchant(h.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 3);
         new QualityData(20, 20, true).apply(sword);
         h.assertTrue(other.insertMetal(sword, 1, false, err) == 1 && other.depositUnits() == 18, "Faulty enchanted sword is worth 18 units");
         WorkpieceData wp = TestSupport.workpiece(new ItemStack(Items.IRON_PICKAXE), 40, -1, false, WorkpieceState.FORGED);
@@ -189,12 +190,12 @@ public final class StationGameTests {
     public static void forgeJobReservationRefundAndDraw(GameTestHelper h) {
         SmithsForgeBlockEntity forge = forge(h);
         FakePlayer player = TestSupport.player(h);
-        forge.refundCast(54, new net.minecraft.resources.ResourceLocation("minecraft", "iron"));
+        forge.refundCast(54, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "iron"));
         SmithingRun.light(forge);
         ItemStack tongs = new ItemStack(ModItems.tongs(SmithingTier.STONE));
         player.setItemInHand(InteractionHand.MAIN_HAND, tongs);
         ItemStack namedSticks = new ItemStack(Items.STICK, 3);
-        namedSticks.setHoverName(net.minecraft.network.chat.Component.literal("Ash"));
+        namedSticks.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("Ash"));
         player.getInventory().setItem(5, namedSticks);
         SmithingRecipe pickaxe = SmithingData.current().recipesProducing(Items.IRON_PICKAXE).get(0);
 
@@ -240,7 +241,7 @@ public final class StationGameTests {
     public static void heatRulesBellowsScaleAndReheat(GameTestHelper h) {
         SmithsForgeBlockEntity forge = forge(h);
         FakePlayer player = TestSupport.player(h);
-        forge.refundCast(27, new net.minecraft.resources.ResourceLocation("minecraft", "iron"));
+        forge.refundCast(27, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "iron"));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.tongs(SmithingTier.IRON)));
         player.getInventory().setItem(5, new ItemStack(Items.STICK, 2));
         forge.setPlan(SmithingData.current().recipesProducing(Items.IRON_PICKAXE).get(0).getId());
@@ -423,19 +424,21 @@ public final class StationGameTests {
             h.assertTrue(e.getCompletedAt() == com.otectus.immersivesmithing.api.event.ItemSmithedEvent.Station.ANVIL
                     && e.getTroughPos().equals(h.absolutePos(SmithingRun.TROUGH)) && e.getCompletionPos().equals(h.absolutePos(SmithingRun.ANVIL)),
                     "Completed at the anvil, quenched at the trough");
-            e.getItem().getOrCreateTag().putBoolean("ListenerMark", true);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, e.getItem(),
+                    t -> t.putBoolean("ListenerMark", true));
         };
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(listener);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(listener);
         try {
             ItemStack sword = SmithingRun.smith(h, player, recipe, ItemStack.EMPTY);
             QualityData q = QualityData.get(sword).orElseThrow();
             h.assertTrue(q.forgeScore() == 100 && q.anvilScore() == 100 && !q.faulty(), "Careful work is Masterwork, got " + q.forgeScore() + "/" + q.anvilScore());
             h.assertTrue(events.get() == 1, "ItemSmithedEvent fired exactly once, got " + events.get());
-            h.assertTrue(sword.getTag() != null && sword.getTag().getBoolean("ListenerMark"), "A listener's change survives collection");
+            h.assertTrue(sword.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                    net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getBoolean("ListenerMark"), "A listener's change survives collection");
             h.assertTrue(player.getInventory().countItem(Items.STICK) == 0 && player.getInventory().countItem(Items.IRON_SWORD) == 1,
                     "One sword, its stick fitted, nothing duplicated");
         } finally {
-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(listener);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(listener);
         }
         h.succeed();
     }

@@ -133,7 +133,7 @@ public class ProcessBrowser extends GuideCard {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return 0;
         var manager = mc.level.getRecipeManager();
-        List<SmithingRecipe> recipes = manager.getAllRecipesFor(ModRecipeTypes.SMITHING.get());
+        List<SmithingRecipe> recipes = manager.getAllRecipesFor(ModRecipeTypes.SMITHING.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
         if (manager != cachedManager || cachedGeneration != KnowledgeView.generation() || cachedSize != recipes.size()) {
             java.util.Map<ResourceLocation, Integer> count = new java.util.HashMap<>();
             for (SmithingRecipe recipe : recipes) {

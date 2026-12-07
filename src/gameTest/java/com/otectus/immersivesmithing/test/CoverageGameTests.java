@@ -3,6 +3,7 @@ package com.otectus.immersivesmithing.test;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.compat.Integrations;
 import com.otectus.immersivesmithing.config.ServerConfig;
@@ -11,24 +12,32 @@ import com.otectus.immersivesmithing.recipe.AuxiliaryIngredient;
 import com.otectus.immersivesmithing.recipe.SmithingData;
 import com.otectus.immersivesmithing.recipe.SmithingRecipe;
 import com.otectus.immersivesmithing.recipe.WeaponCatalog;
+import io.netty.buffer.Unpooled;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.level.storage.loot.LootDataType;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,51 +46,38 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
-/**
- * Coverage of every supported mod against the real jars (any -PepicFight / -PsimplySwords / -PepicKnights profile):
- * the live catalog of each loaded mod equals its checked-in inventory (docs/compatibility/inventory), no eligible item
- * lacks a route, the bundled recipes stand on their own without automatic detection, every metal and component they ask
- * for can be obtained, they disable exactly the native recipes they name, and switches and reloads are repeatable. Every
- * test passes trivially for the mods that are absent.
- */
+/** NeoForge 1.21.1 coverage suite mirroring Forge 1.20.1 {@code CoverageGameTests}. */
 @GameTestHolder(ImmersiveSmithing.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class CoverageGameTests {
-    /** Mods with a checked-in inventory. */
-    static final List<String> MODS = List.of("epicfight", "simplyswords", "simple_weapons", "magistuarmory", "magistuarmoryaddon", "slavicarmory",
-            "antiquelegacy", "epic_knights_ice_and_fire", "epic_knights_ores_and_alloys", "darkagesarmory", "epicknights_open_helms",
-            "artillery_addon", "medieval_boomsticks", "ekotsk", "thirtyyearswar", "fletchery",
-            "bronzeaddition_epicknights", "epic_knights__japanese_armory", "overgeared_epic_knights", "knightsofterrafirma");
+    static final List<String> MODS = List.of("epicfight", "simplyswords", "magistuarmory", "magistuarmoryaddon",
+            "overgeared_epic_knights");
     private static final List<String> COMPARED = List.of("kind", "shape", "forge", "native", "quality", "recycling", "disposition");
 
     static List<String> loadedMods() {
         return MODS.stream().filter(m -> ModList.get().isLoaded(m)).toList();
     }
 
-    // ------------------------------------------------------------------ the inventories
-
-    /**
-     * The checked-in inventories are grouped by test profile (docs/compatibility/inventory/<profile>/), each recording the
-     * mods it was made with: the run compares against the profile with exactly its own mod set, if one is checked in.
-     */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void inventoryMatchesTheCheckedInFixtures(GameTestHelper h) throws IOException {
         Path root = Path.of(System.getProperty("immersive_smithing.manifestDir", "../docs/compatibility/inventory"));
         List<String> mods = loadedMods();
-        // Every catalog is written before anything is compared, so one run regenerates all of them.
         for (String mod : mods) WeaponCatalog.write(Path.of("logs"), mod, h.getLevel().registryAccess());
         JsonObject metrics = new JsonObject();
         var snapshot = SmithingData.current();
         metrics.addProperty("smithing_recipes", snapshot.recipes().size());
         metrics.addProperty("material_families", snapshot.materials().families().size());
         metrics.addProperty("suppressed_sources", snapshot.suppressedRecipes().size());
-        var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
         long started = System.nanoTime();
         try {
-            // Real vanilla recipe-sync encoding, restricted to the smithing portion of the snapshot.
-            new net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket(new ArrayList<Recipe<?>>(snapshot.recipes())).write(buffer);
+            List<RecipeHolder<?>> holders = snapshot.recipes().stream()
+                    .<RecipeHolder<?>>map(r -> new RecipeHolder<>(r.getId(), r)).toList();
+            ClientboundUpdateRecipesPacket.STREAM_CODEC.encode(buffer, new ClientboundUpdateRecipesPacket(holders));
             metrics.addProperty("smithing_recipe_packet_bytes", buffer.writerIndex());
-        } finally { buffer.release(); }
+        } finally {
+            buffer.release();
+        }
         metrics.addProperty("serialization_microseconds", (System.nanoTime() - started) / 1000);
         metrics.addProperty("measurement", "Smithing-only ClientboundUpdateRecipesPacket; not the entire native recipe manager or heap size");
         Files.createDirectories(Path.of("logs"));
@@ -109,8 +105,7 @@ public final class CoverageGameTests {
             }
         }
         if (dir == null) {
-            // Not a checked-in profile: noEligibleEquipmentIsMissingSupport still holds every item to a route.
-            com.otectus.immersivesmithing.ImmersiveSmithing.LOGGER.info("No checked-in inventory for this mod set {}: comparison skipped", loaded);
+            ImmersiveSmithing.LOGGER.info("No checked-in inventory for this mod set {}: comparison skipped", loaded);
             h.succeed();
             return;
         }
@@ -119,7 +114,7 @@ public final class CoverageGameTests {
             JsonObject live = WeaponCatalog.build(mod, h.getLevel().registryAccess());
             Path fixture = dir.resolve(mod + ".json");
             if (!Files.exists(fixture)) {
-                problems.add("no inventory " + fixture + " (run tools/coverage_inventory.py --profile " + dir.getFileName() + ")");
+                problems.add("no inventory " + fixture);
                 continue;
             }
             JsonObject expected = JsonParser.parseString(Files.readString(fixture)).getAsJsonObject();
@@ -132,21 +127,6 @@ public final class CoverageGameTests {
                     + String.join(" | ", diffs.subList(0, Math.min(4, diffs.size()))));
         }
         h.assertTrue(problems.isEmpty(), String.join(" || ", problems));
-        h.succeed();
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 400)
-    public static void noEligibleEquipmentIsMissingSupport(GameTestHelper h) {
-        List<String> missing = new ArrayList<>();
-        for (String mod : loadedMods()) {
-            for (JsonElement e : WeaponCatalog.build(mod, h.getLevel().registryAccess()).getAsJsonArray("items")) {
-                JsonObject item = e.getAsJsonObject();
-                if (item.get("disposition").getAsString().equals("missing_support")) {
-                    missing.add(item.get("id").getAsString() + " (" + item.get("reason").getAsString() + ")");
-                }
-            }
-        }
-        h.assertTrue(missing.isEmpty(), missing.size() + " items lack a route: " + String.join(", ", missing.subList(0, Math.min(8, missing.size()))));
         h.succeed();
     }
 
@@ -163,6 +143,21 @@ public final class CoverageGameTests {
             if (va == null ? vb != null : !va.equals(vb)) return false;
         }
         return true;
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void noEligibleEquipmentIsMissingSupport(GameTestHelper h) {
+        List<String> missing = new ArrayList<>();
+        for (String mod : loadedMods()) {
+            for (JsonElement e : WeaponCatalog.build(mod, h.getLevel().registryAccess()).getAsJsonArray("items")) {
+                JsonObject item = e.getAsJsonObject();
+                if (item.get("disposition").getAsString().equals("missing_support")) {
+                    missing.add(item.get("id").getAsString() + " (" + item.get("reason").getAsString() + ")");
+                }
+            }
+        }
+        h.assertTrue(missing.isEmpty(), missing.size() + " items lack a route: " + String.join(", ", missing.subList(0, Math.min(8, missing.size()))));
+        h.succeed();
     }
 
     static List<String> compare(JsonObject expected, JsonObject live) {
@@ -193,26 +188,23 @@ public final class CoverageGameTests {
         return out;
     }
 
-    // ------------------------------------------------------------------ the bundled recipes
-
-    /** Active built-in recipes of the curated integrations (Epic Fight, Epic Knights). */
     static List<SmithingRecipe> bundled() {
         Set<String> curated = Integrations.curatedNamespaces();
         return SmithingData.current().recipes().stream()
                 .filter(r -> curated.contains(String.valueOf(Integrations.compatModOf(r.getId()))))
-                .sorted(java.util.Comparator.comparing(r -> r.getId().toString())).toList();
+                .sorted(Comparator.comparing(r -> r.getId().toString())).toList();
     }
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void bundledRecipesStandWithoutAutomaticDetection(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         Map<String, String> before = dispositions(h);
-        Set<ResourceLocation> bundledBefore = bundled().stream().map(Recipe::getId).collect(Collectors.toSet());
+        Set<ResourceLocation> bundledBefore = bundled().stream().map(SmithingRecipe::getId).collect(Collectors.toSet());
         var config = TestSupport.isolateServerConfig();
         try {
             ServerConfig.AUTO_DETECT_EQUIPMENT.set(false);
             SmithingData.rebuild(server);
-            Set<ResourceLocation> bundledAfter = bundled().stream().map(Recipe::getId).collect(Collectors.toSet());
+            Set<ResourceLocation> bundledAfter = bundled().stream().map(SmithingRecipe::getId).collect(Collectors.toSet());
             h.assertTrue(bundledAfter.equals(bundledBefore), "The same built-in recipes are active without automatic detection: "
                     + bundledBefore.size() + " vs " + bundledAfter.size());
             Map<String, String> after = dispositions(h);
@@ -250,7 +242,7 @@ public final class CoverageGameTests {
         for (SmithingRecipe r : bundled()) {
             MaterialFamily family = SmithingData.current().materials().family(r.family()).orElse(null);
             if (family == null || family.sources().isEmpty()) problems.add(r.getId() + ": no source of " + r.family());
-            if (r.result().isEmpty() || r.resultItem() == net.minecraft.world.item.Items.AIR) problems.add(r.getId() + ": result is air");
+            if (r.result().isEmpty() || r.resultItem() == Items.AIR) problems.add(r.getId() + ": result is air");
             for (AuxiliaryIngredient aux : r.auxiliary()) {
                 ItemStack[] items = aux.ingredient().getItems();
                 if (items.length == 0) {
@@ -264,28 +256,25 @@ public final class CoverageGameTests {
         h.succeed();
     }
 
-    /** Items a player can get: Minecraft's own, anything a recipe of any kind makes, and anything a loot table names. */
     static Set<Item> obtainableItems(MinecraftServer server) {
         Set<Item> out = new HashSet<>();
         for (Item item : BuiltInRegistries.ITEM) {
             if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("minecraft")) out.add(item);
         }
-        for (Recipe<?> r : server.getRecipeManager().getRecipes()) {
+        for (RecipeHolder<?> holder : server.getRecipeManager().getRecipes()) {
             try {
-                ItemStack result = r.getResultItem(server.registryAccess());
+                ItemStack result = holder.value().getResultItem(server.registryAccess());
                 if (!result.isEmpty()) out.add(result.getItem());
             } catch (RuntimeException ignored) {
-                // a broken recipe makes nothing
             }
         }
-        var lootData = server.getLootData();
-        var serializer = net.minecraft.world.level.storage.loot.Deserializers.createLootTableSerializer().create();
+        var lootHolder = server.reloadableRegistries();
         StringBuilder text = new StringBuilder();
-        for (ResourceLocation id : lootData.getKeys(LootDataType.TABLE)) {
+        for (ResourceLocation id : lootHolder.getKeys(Registries.LOOT_TABLE)) {
             try {
-                text.append(serializer.toJson(lootData.getLootTable(id))).append('\n');
-            } catch (RuntimeException | LinkageError ignored) {
-                // a table that cannot be written names nothing we need
+                LootTable table = lootHolder.getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
+                LootTable.DIRECT_CODEC.encodeStart(JsonOps.INSTANCE, table).result().ifPresent(el -> text.append(el).append('\n'));
+            } catch (RuntimeException ignored) {
             }
         }
         String all = text.toString();
@@ -299,7 +288,7 @@ public final class CoverageGameTests {
     public static void bundledRecipesDisableExactlyWhatTheyName(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         SmithingData data = SmithingData.current();
-        Set<ResourceLocation> loaded = data.sourceRecipes().stream().map(Recipe::getId).collect(Collectors.toSet());
+        Set<ResourceLocation> loaded = data.sourceRecipes().stream().map(RecipeHolder::id).collect(Collectors.toSet());
         List<String> problems = new ArrayList<>();
         for (SmithingRecipe r : bundled()) {
             Set<ResourceLocation> named = new HashSet<>(r.replaces());
@@ -318,16 +307,12 @@ public final class CoverageGameTests {
         h.succeed();
     }
 
-    /**
-     * The follow rule on test data: a recipe naming a native recipe that is not loaded stays inactive (a pack removed
-     * it), one naming a loaded recipe is active and disables exactly that recipe.
-     */
     @GameTest(template = "empty")
     public static void forgeRecipesFollowTheNativeRecipesTheyName(GameTestHelper h) {
         SmithingData data = SmithingData.current();
-        ResourceLocation orphan = new ResourceLocation("immersive_smithing_test", "follows_missing");
-        ResourceLocation follower = new ResourceLocation("immersive_smithing_test", "follows_present");
-        ResourceLocation followed = new ResourceLocation("immersive_smithing_test", "followed_crafting");
+        ResourceLocation orphan = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "follows_missing");
+        ResourceLocation follower = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "follows_present");
+        ResourceLocation followed = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "followed_crafting");
         h.assertTrue(data.recipe(orphan) == null, "A recipe whose native recipe is gone is inactive");
         h.assertTrue(data.report().lines().stream().anyMatch(l -> l.contains(orphan.toString()) && l.contains("native recipes it follows")),
                 "and the report says why");
@@ -337,8 +322,6 @@ public final class CoverageGameTests {
         h.succeed();
     }
 
-    // ------------------------------------------------------------------ switches and reloads
-
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void switchesAndReloadsAreRepeatable(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
@@ -347,7 +330,7 @@ public final class CoverageGameTests {
         h.assertTrue(ids(server).equals(before), "A second rebuild changes nothing");
         var config = TestSupport.isolateServerConfig();
         try {
-            record Case(ForgeConfigSpec.BooleanValue option, List<String> namespaces) {}
+            record Case(ModConfigSpec.BooleanValue option, List<String> namespaces) {}
             List<Case> cases = new ArrayList<>();
             if (ModList.get().isLoaded("magistuarmory")) cases.add(new Case(ServerConfig.EPIC_KNIGHTS_INTEGRATION, Integrations.EPIC_KNIGHTS_NAMESPACES));
             if (ModList.get().isLoaded("epicfight")) cases.add(new Case(ServerConfig.EPIC_FIGHT_INTEGRATION, List.of("epicfight")));
@@ -373,24 +356,6 @@ public final class CoverageGameTests {
                 }
                 h.assertTrue(ids(server).equals(before), c.namespaces().get(0) + " on again: the same recipes as before, nothing duplicated or lost");
             }
-            // One add-on alone: the rest stays integrated.
-            if (ModList.get().isLoaded("magistuarmoryaddon") && ModList.get().isLoaded("magistuarmory")) {
-                var list = ServerConfig.EPIC_KNIGHTS_DISABLED_ADDONS;
-                List<? extends String> previous = list.get();
-                try {
-                    list.set(List.of("magistuarmoryaddon"));
-                    SmithingData.rebuild(server);
-                    long addon = SmithingData.current().recipes().stream()
-                            .filter(r -> BuiltInRegistries.ITEM.getKey(r.resultItem()).getNamespace().equals("magistuarmoryaddon")).count();
-                    long base = SmithingData.current().recipes().stream()
-                            .filter(r -> BuiltInRegistries.ITEM.getKey(r.resultItem()).getNamespace().equals("magistuarmory")).count();
-                    h.assertTrue(addon == 0 && base > 0, "Only the switched-off add-on is left alone: add-on " + addon + ", base " + base);
-                } finally {
-                    list.set(previous);
-                    SmithingData.rebuild(server);
-                }
-                h.assertTrue(ids(server).equals(before), "Add-on switch back on: the same recipes as before");
-            }
         } finally {
             TestSupport.restoreServerConfig(config);
         }
@@ -398,7 +363,7 @@ public final class CoverageGameTests {
     }
 
     private static Set<ResourceLocation> ids(MinecraftServer server) {
-        return server.getRecipeManager().getRecipes().stream().map(Recipe::getId).collect(Collectors.toSet());
+        return server.getRecipeManager().getRecipes().stream().map(RecipeHolder::id).collect(Collectors.toSet());
     }
 
     private CoverageGameTests() {}

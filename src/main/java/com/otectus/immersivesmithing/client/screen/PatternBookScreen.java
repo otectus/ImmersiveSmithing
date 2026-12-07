@@ -34,7 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -280,14 +280,20 @@ public class PatternBookScreen extends WorkshopScreen {
     }
 
     private static Category categoryOf(ItemStack stack) {
-        EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(stack);
-        if (slot.getType() == EquipmentSlot.Type.ARMOR) return Category.ARMOR;
+        EquipmentSlot slot = stack.getEquipmentSlot();
+        if (slot == null) {
+            net.minecraft.world.item.Equipable eq = net.minecraft.world.item.Equipable.get(stack);
+            slot = eq != null ? eq.getEquipmentSlot() : EquipmentSlot.MAINHAND;
+        }
+        if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) return Category.ARMOR;
         if (stack.getItem() instanceof SwordItem || stack.getItem() instanceof TridentItem || stack.getItem() instanceof BowItem
                 || stack.getItem() instanceof CrossbowItem) return Category.WEAPONS;
         if (stack.getItem() instanceof DiggerItem || stack.getItem() instanceof ShearsItem) return Category.TOOLS;
-        boolean damage = !stack.getAttributeModifiers(EquipmentSlot.MAINHAND)
-                .get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).isEmpty();
-        return damage ? Category.WEAPONS : Category.OTHER;
+        boolean[] damage = {false};
+        stack.forEachModifier(EquipmentSlot.MAINHAND, (attr, mod) -> {
+            if (attr.is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) damage[0] = true;
+        });
+        return damage[0] ? Category.WEAPONS : Category.OTHER;
     }
 
     /** Every word must appear in the item's name; a word starting with @ must match its mod instead, as in JEI. */
@@ -535,7 +541,6 @@ public class PatternBookScreen extends WorkshopScreen {
 
     @Override
     public void tick() {
-        if (search != null) search.tick();
     }
 
     @Override

@@ -1,7 +1,7 @@
 package com.otectus.immersivesmithing.advancement;
 
 import com.otectus.immersivesmithing.ImmersiveSmithing;
-import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -22,7 +22,7 @@ public final class ModAdvancements {
 
     public static void award(ServerPlayer player, String name) {
         if (player.getServer() == null) return;
-        Advancement advancement = player.getServer().getAdvancements().getAdvancement(ImmersiveSmithing.id(name));
+        AdvancementHolder advancement = player.getServer().getAdvancements().get(ImmersiveSmithing.id(name));
         if (advancement == null) return;
         AdvancementProgress progress = player.getAdvancements().getOrStartProgress(advancement);
         if (progress.isDone()) return;

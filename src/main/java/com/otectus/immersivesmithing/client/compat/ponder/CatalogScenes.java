@@ -291,7 +291,7 @@ final class CatalogScenes {
         k.idle(10);
         smith.hold(ItemStack.EMPTY);
         smith.act(SmithClip.TAKE_LOW);
-        k.nbt(k.forge, SmithsForgeBlockEntity.class, tag -> tag.put("Fuel", ItemStack.EMPTY.save(new net.minecraft.nbt.CompoundTag())));
+        k.nbt(k.forge, SmithsForgeBlockEntity.class, tag -> tag.put("Fuel", SceneKit.saveStack(ItemStack.EMPTY)));
         k.say(70, firebox(k), "Sneak-use with an empty hand to take back fuel that is not burning");
         smith.hold(new ItemStack(Items.LAVA_BUCKET));
         k.idle(10);
@@ -879,7 +879,7 @@ final class CatalogScenes {
             tag.putInt("Tint", 0x4A4042);
             net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
             net.minecraft.nbt.CompoundTag d = new net.minecraft.nbt.CompoundTag();
-            d.put("Stack", new ItemStack(Items.NETHERITE_INGOT, 2).save(new net.minecraft.nbt.CompoundTag()));
+            d.put("Stack", SceneKit.saveStack(new ItemStack(Items.NETHERITE_INGOT, 2)));
             d.putInt("Units", 9);
             list.add(d);
             tag.put("Deposits", list);

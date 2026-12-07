@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartan_weaponry_unofficial"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "longsword",
+        "platinum"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/platinum"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:platinum",
+  "metal_units": 36,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartan_weaponry_unofficial:handle"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartan_weaponry_unofficial:platinum_longsword"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:longsword",
+  "replaces": [
+    "spartan_weaponry_unofficial:platinum_longsword"
+  ]
+}

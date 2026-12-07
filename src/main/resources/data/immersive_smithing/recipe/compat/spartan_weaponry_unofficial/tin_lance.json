@@ -1,0 +1,47 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartan_weaponry_unofficial"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "lance",
+        "tin"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/tin"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:tin",
+  "metal_units": 27,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartan_weaponry_unofficial:pole"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "spartan_weaponry_unofficial:handle"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartan_weaponry_unofficial:tin_lance"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:lance",
+  "replaces": [
+    "spartan_weaponry_unofficial:tin_lance"
+  ]
+}

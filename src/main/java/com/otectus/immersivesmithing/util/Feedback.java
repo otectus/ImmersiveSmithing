@@ -7,8 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
  * Station messages. A real player receives them as notices that stay readable above the hotbar for the client's
@@ -41,7 +40,7 @@ public final class Feedback {
 
     private static void send(Player player, Component message, boolean failure) {
         if (player instanceof ServerPlayer sp && !(sp instanceof FakePlayer) && sp.connection != null) {
-            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> sp), new StationNoticePacket(message, failure));
+            ModNetwork.toPlayer(sp, new StationNoticePacket(message, failure));
         } else {
             player.displayClientMessage(message, true);
         }

@@ -1,6 +1,5 @@
 package com.otectus.immersivesmithing.network;
 
-import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.network.packet.CancelSessionPacket;
 import com.otectus.immersivesmithing.network.packet.CastIngotsPacket;
 import com.otectus.immersivesmithing.network.packet.CastResultPacket;
@@ -18,34 +17,62 @@ import com.otectus.immersivesmithing.network.packet.StationEffectPacket;
 import com.otectus.immersivesmithing.network.packet.StationNoticePacket;
 import com.otectus.immersivesmithing.network.packet.WorkActionPacket;
 import com.otectus.immersivesmithing.network.packet.WorkEventPacket;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 /**
- * Small, purpose-specific packets. Clients report intents only; the server owns every outcome. Protocol 6 (1.3.0's
- * hands-on stations) replaced the minigame packets with {@link WorkActionPacket} and {@link WorkEventPacket}; protocol 7
- * (1.3.1) moved the focused work view to Diegesis, whose own messages opened and closed it, so the focus packet and the
- * focus and release actions went; protocol 8 (1.3.1's library integration) gave every {@link WorkEventPacket} its
- * identity (dimension, station instance, server serial, actor UUID, hand, piece, game time) and added the presentation
- * state packets {@link SmithPosePacket} and {@link KnowledgePacket}; protocol 9 (1.3.2) draws the work view in Smithing
- * again, so the {@code FOCUS} and {@code RELEASE} actions and {@link FocusPacket} are back. Client and server must match
- * exactly, and a mismatched pair is refused at login.
+ * Small, purpose-specific payloads. Clients report intents only; the server owns every outcome. Protocol 9 (1.3.2).
  */
 public final class ModNetwork {
     public static final String VERSION = "9";
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(ImmersiveSmithing.id("main"),
-            () -> VERSION, VERSION::equals, VERSION::equals);
 
-    private static final java.util.concurrent.atomic.AtomicInteger CLIENT_SENT = new java.util.concurrent.atomic.AtomicInteger();
+    private static final AtomicInteger CLIENT_SENT = new AtomicInteger();
+    @Nullable
+    private static volatile ClientPayloadHandler clientHandler;
+
+    public static void registerClientHandler(ClientPayloadHandler handler) {
+        clientHandler = handler;
+    }
 
     /**
      * Every packet this mod sends from a client to the server goes through here, counted: the client pack test checks that
      * a tutorial (or reading the guide) sends nothing at all.
      */
-    public static void toServer(Object packet) {
+    public static void toServer(CustomPacketPayload packet) {
         CLIENT_SENT.incrementAndGet();
-        CHANNEL.sendToServer(packet);
+        PacketDistributor.sendToServer(packet);
+    }
+
+    public static void toPlayer(ServerPlayer player, CustomPacketPayload packet) {
+        if (!(player instanceof FakePlayer) && player.connection != null) {
+            PacketDistributor.sendToPlayer(player, packet);
+        }
+    }
+
+    public static void toTrackingChunk(ServerLevel level, BlockPos pos, CustomPacketPayload packet) {
+        PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(pos), packet);
+    }
+
+    public static void toTrackingEntityAndSelf(Entity entity, CustomPacketPayload packet) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, packet);
+    }
+
+    public static void toAllPlayers(CustomPacketPayload packet) {
+        PacketDistributor.sendToAllPlayers(packet);
     }
 
     /** Packets this client has sent to the server since the game started. */
@@ -53,66 +80,58 @@ public final class ModNetwork {
         return CLIENT_SENT.get();
     }
 
-    /** Whether a peer's protocol version is accepted (exactly this one); the GameTests check the refusal of 8. */
+    /** Whether a peer's protocol version is accepted (exactly this one). */
     public static boolean accepts(String version) {
         return VERSION.equals(version);
     }
 
-    public static void register() {
-        int id = 0;
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(VERSION);
         // Server -> client
-        CHANNEL.messageBuilder(OpenForgeScreenPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(OpenForgeScreenPacket::encode).decoder(OpenForgeScreenPacket::decode)
-                .consumerMainThread(OpenForgeScreenPacket::handle).add();
-        CHANNEL.messageBuilder(CloseSessionPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(CloseSessionPacket::encode).decoder(CloseSessionPacket::decode)
-                .consumerMainThread(CloseSessionPacket::handle).add();
-        CHANNEL.messageBuilder(StationEffectPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(StationEffectPacket::encode).decoder(StationEffectPacket::decode)
-                .consumerMainThread(StationEffectPacket::handle).add();
-        CHANNEL.messageBuilder(OpenMakersMarkPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(OpenMakersMarkPacket::encode).decoder(OpenMakersMarkPacket::decode)
-                .consumerMainThread(OpenMakersMarkPacket::handle).add();
-        CHANNEL.messageBuilder(StationNoticePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(StationNoticePacket::encode).decoder(StationNoticePacket::decode)
-                .consumerMainThread(StationNoticePacket::handle).add();
-        CHANNEL.messageBuilder(GrindstonePreviewPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(GrindstonePreviewPacket::encode).decoder(GrindstonePreviewPacket::decode)
-                .consumerMainThread(GrindstonePreviewPacket::handle).add();
-        CHANNEL.messageBuilder(ConfigSyncPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(ConfigSyncPacket::encode).decoder(ConfigSyncPacket::decode)
-                .consumerMainThread(ConfigSyncPacket::handle).add();
-        CHANNEL.messageBuilder(CastResultPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(CastResultPacket::encode).decoder(CastResultPacket::decode)
-                .consumerMainThread(CastResultPacket::handle).add();
-        CHANNEL.messageBuilder(WorkEventPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(WorkEventPacket::encode).decoder(WorkEventPacket::decode)
-                .consumerMainThread(WorkEventPacket::handle).add();
-        CHANNEL.messageBuilder(SmithPosePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(SmithPosePacket::encode).decoder(SmithPosePacket::decode)
-                .consumerMainThread(SmithPosePacket::handle).add();
-        CHANNEL.messageBuilder(KnowledgePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(KnowledgePacket::encode).decoder(KnowledgePacket::decode)
-                .consumerMainThread(KnowledgePacket::handle).add();
-        CHANNEL.messageBuilder(FocusPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-                .encoder(FocusPacket::encode).decoder(FocusPacket::decode)
-                .consumerMainThread(FocusPacket::handle).add();
+        registrar.playToClient(OpenForgeScreenPacket.TYPE, OpenForgeScreenPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.openForge(pkt)));
+        registrar.playToClient(CloseSessionPacket.TYPE, CloseSessionPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.closeSession(pkt)));
+        registrar.playToClient(StationEffectPacket.TYPE, StationEffectPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.stationEffect(pkt)));
+        registrar.playToClient(OpenMakersMarkPacket.TYPE, OpenMakersMarkPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.openMakersMark(pkt)));
+        registrar.playToClient(StationNoticePacket.TYPE, StationNoticePacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.stationNotice(pkt)));
+        registrar.playToClient(GrindstonePreviewPacket.TYPE, GrindstonePreviewPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.grindstonePreview(pkt)));
+        registrar.playToClient(ConfigSyncPacket.TYPE, ConfigSyncPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.configSync(pkt)));
+        registrar.playToClient(CastResultPacket.TYPE, CastResultPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.castResult(pkt)));
+        registrar.playToClient(WorkEventPacket.TYPE, WorkEventPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.workEvent(pkt)));
+        registrar.playToClient(SmithPosePacket.TYPE, SmithPosePacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.smithPose(pkt)));
+        registrar.playToClient(KnowledgePacket.TYPE, KnowledgePacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.knowledge(pkt)));
+        registrar.playToClient(FocusPacket.TYPE, FocusPacket.STREAM_CODEC,
+                (pkt, ctx) -> handleClient(ctx, h -> h.focus(pkt)));
+
         // Client -> server
-        CHANNEL.messageBuilder(SelectForgeRecipePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(SelectForgeRecipePacket::encode).decoder(SelectForgeRecipePacket::decode)
-                .consumerNetworkThread(SelectForgeRecipePacket::handle).add();
-        CHANNEL.messageBuilder(CancelSessionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(CancelSessionPacket::encode).decoder(CancelSessionPacket::decode)
-                .consumerNetworkThread(CancelSessionPacket::handle).add();
-        CHANNEL.messageBuilder(SignWorkPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(SignWorkPacket::encode).decoder(SignWorkPacket::decode)
-                .consumerNetworkThread(SignWorkPacket::handle).add();
-        CHANNEL.messageBuilder(CastIngotsPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(CastIngotsPacket::encode).decoder(CastIngotsPacket::decode)
-                .consumerNetworkThread(CastIngotsPacket::handle).add();
-        CHANNEL.messageBuilder(WorkActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-                .encoder(WorkActionPacket::encode).decoder(WorkActionPacket::decode)
-                .consumerNetworkThread(WorkActionPacket::handle).add();
+        registrar.playToServer(SelectForgeRecipePacket.TYPE, SelectForgeRecipePacket.STREAM_CODEC,
+                SelectForgeRecipePacket::handleServer);
+        registrar.playToServer(CancelSessionPacket.TYPE, CancelSessionPacket.STREAM_CODEC,
+                CancelSessionPacket::handleServer);
+        registrar.playToServer(SignWorkPacket.TYPE, SignWorkPacket.STREAM_CODEC,
+                SignWorkPacket::handleServer);
+        registrar.playToServer(CastIngotsPacket.TYPE, CastIngotsPacket.STREAM_CODEC,
+                CastIngotsPacket::handleServer);
+        registrar.playToServer(WorkActionPacket.TYPE, WorkActionPacket.STREAM_CODEC,
+                WorkActionPacket::handleServer);
+    }
+
+    private static void handleClient(IPayloadContext context, Consumer<ClientPayloadHandler> call) {
+        if (!FMLEnvironment.dist.isClient()) return;
+        context.enqueueWork(() -> {
+            ClientPayloadHandler handler = clientHandler;
+            if (handler != null) call.accept(handler);
+        });
     }
 
     private ModNetwork() {}

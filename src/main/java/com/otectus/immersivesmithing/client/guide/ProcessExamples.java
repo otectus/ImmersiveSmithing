@@ -83,7 +83,7 @@ public class ProcessExamples extends GuideCard {
     }
 
     private void refresh(RecipeManager manager, ResourceLocation id) {
-        List<SmithingRecipe> recipes = manager.getAllRecipesFor(ModRecipeTypes.SMITHING.get());
+        List<SmithingRecipe> recipes = manager.getAllRecipesFor(ModRecipeTypes.SMITHING.get()).stream().map(net.minecraft.world.item.crafting.RecipeHolder::value).toList();
         if (manager == cachedManager && KnowledgeView.generation() == cachedGeneration && recipes.size() == cachedSize) return;
         Set<net.minecraft.world.item.Item> seen = new LinkedHashSet<>();
         List<ItemStack> found = new ArrayList<>();

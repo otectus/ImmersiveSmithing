@@ -1,7 +1,9 @@
 .gradle/
 build/
 run/
+run-server/
 run-data/
+run-gametest/
 .idea/
 *.iml
 .classpath
@@ -11,4 +13,3 @@ logs/
 *.log
 __pycache__/
 src/generated/resources/.cache/
-run-gametest/

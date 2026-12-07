@@ -117,7 +117,7 @@ public final class SmithingPresentation {
         if (!LEDGER.accept(event)) return;
         Minecraft mc = Minecraft.getInstance();
         boolean mine = mc.player != null && event.actorId() == mc.player.getId();
-        if (mine && (event.type() == WorkEvents.STRIKE || event.type() == WorkEvents.REFUSED)) SceneTools.resolve(event.sequence());
+        if (mine && (event.eventType() == WorkEvents.STRIKE || event.eventType() == WorkEvents.REFUSED)) SceneTools.resolve(event.sequence());
         if (level.getGameTime() - event.gameTime() > STALE_TICKS) return;
         @Nullable BlockEntity be = level.getBlockEntity(event.pos());
         int contactDelay = ActorPoses.onEvent(event, level, be);

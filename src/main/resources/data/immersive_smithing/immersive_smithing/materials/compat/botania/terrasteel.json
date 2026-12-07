@@ -1,23 +1,23 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "botania"
     }
   ],
-  "family": "forge:terrasteel",
-  "display_name": "material.forge.terrasteel",
+  "family": "c:terrasteel",
+  "display_name": "material.c.terrasteel",
   "sources": [
     {
-      "tag": "forge:ingots/terrasteel",
+      "tag": "c:ingots/terrasteel",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/terrasteel",
+      "tag": "c:nuggets/terrasteel",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/terrasteel",
+      "tag": "c:storage_blocks/terrasteel",
       "units": 81
     }
   ],

@@ -1,19 +1,19 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "irons_spellbooks"
     }
   ],
-  "family": "forge:pyrium",
-  "display_name": "material.forge.pyrium",
+  "family": "c:pyrium",
+  "display_name": "material.c.pyrium",
   "sources": [
     {
-      "tag": "forge:ingots/pyrium",
+      "tag": "c:ingots/pyrium",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/pyrium",
+      "tag": "c:storage_blocks/pyrium",
       "units": 81
     }
   ],

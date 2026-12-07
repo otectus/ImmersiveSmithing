@@ -1,0 +1,53 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartan_weaponry_unofficial"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "longbow",
+        "nickel"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/nickel"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:nickel",
+  "metal_units": 18,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "c:rods/wooden"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "spartan_weaponry_unofficial:handle"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "tag": "c:strings"
+      },
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "spartan_weaponry_unofficial:longbow_nickel_strengthened"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:longbow",
+  "replaces": [
+    "spartan_weaponry_unofficial:longbow_nickel_strengthened"
+  ]
+}

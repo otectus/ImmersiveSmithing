@@ -3,23 +3,23 @@
   "display_name": "material.immersive_smithing.iron",
   "sources": [
     {
-      "tag": "forge:ingots/iron",
+      "tag": "c:ingots/iron",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/iron",
+      "tag": "c:nuggets/iron",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/iron",
+      "tag": "c:storage_blocks/iron",
       "units": 81
     },
     {
-      "tag": "forge:raw_materials/iron",
+      "tag": "c:raw_materials/iron",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/raw_iron",
+      "tag": "c:storage_blocks/raw_iron",
       "units": 81
     }
   ],

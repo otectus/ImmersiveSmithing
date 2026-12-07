@@ -118,8 +118,6 @@ public class MakersMarkScreen extends WorkshopScreen {
 
     @Override
     public void tick() {
-        titleBox.tick();
-        lineBoxes.forEach(EditBox::tick);
     }
 
     @Override

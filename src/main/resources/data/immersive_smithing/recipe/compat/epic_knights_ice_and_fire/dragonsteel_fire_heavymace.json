@@ -1,0 +1,28 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "epic_knights_ice_and_fire"
+    },
+    {
+      "type": "immersive_smithing:mod_version",
+      "modid": "epic_knights_ice_and_fire",
+      "versions": "[1.0]"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "epic_knights_ice_and_fire:dragonsteel_fire_heavymace"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:fire_dragonsteel",
+  "source_policy": "epic_knights",
+  "result": {
+    "id": "epic_knights_ice_and_fire:dragonsteel_fire_heavymace"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:flanged_mace",
+  "replaces": [
+    "epic_knights_ice_and_fire:dragonsteel_fire_heavymace"
+  ]
+}

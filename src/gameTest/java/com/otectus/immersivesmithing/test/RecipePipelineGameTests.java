@@ -41,9 +41,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.HashSet;
 import java.util.List;
@@ -60,7 +60,7 @@ import java.util.stream.Collectors;
 public final class RecipePipelineGameTests {
 
     private static Set<ResourceLocation> managerIds(MinecraftServer server) {
-        return server.getRecipeManager().getRecipes().stream().map(Recipe::getId).collect(Collectors.toSet());
+        return server.getRecipeManager().getRecipes().stream().map(net.minecraft.world.item.crafting.RecipeHolder::id).collect(Collectors.toSet());
     }
 
     @GameTest(template = "empty")
@@ -73,7 +73,7 @@ public final class RecipePipelineGameTests {
         SmithingData.rebuild(server);
         h.assertTrue(managerIds(server).equals(before), "Rebuilding twice changes nothing in the recipe manager");
         h.assertTrue(server.getRecipeManager().getRecipes().size() == before.size(), "No generated recipe is duplicated");
-        ResourceLocation ironSword = new ResourceLocation("minecraft", "iron_sword");
+        ResourceLocation ironSword = ResourceLocation.fromNamespaceAndPath("minecraft", "iron_sword");
         h.assertTrue(server.getRecipeManager().byKey(ironSword).isEmpty(), "The vanilla iron sword recipe is disabled");
         var config = TestSupport.isolateServerConfig();
         try {
@@ -107,9 +107,9 @@ public final class RecipePipelineGameTests {
     public static void onlyTheReplacedRecipeIsDisabled(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         SmithingData data = SmithingData.current();
-        h.assertTrue(server.getRecipeManager().byKey(new ResourceLocation("minecraft", "golden_sword")).isEmpty(),
+        h.assertTrue(server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("minecraft", "golden_sword")).isEmpty(),
                 "The gold recipe of the golden sword is replaced by its gold forge recipe");
-        ResourceLocation alt = new ResourceLocation("immersive_smithing_test", "alt_metal_golden_sword");
+        ResourceLocation alt = ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "alt_metal_golden_sword");
         h.assertTrue(server.getRecipeManager().byKey(alt).isPresent(), "A golden sword made from iron has no forge equivalent and stays");
         h.assertTrue(data.retainedRecipes().containsKey(alt) && data.retainedRecipes().get(alt).contains("not one of the native recipes"),
                 "The kept recipe is reported with its reason: " + data.retainedRecipes().get(alt));
@@ -119,45 +119,56 @@ public final class RecipePipelineGameTests {
     @GameTest(template = "empty")
     public static void customUpgradeClassesAreNeverConverted(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
-        var vanilla = new SmithingTransformRecipe(ImmersiveSmithing.id("test_vanilla_upgrade"), Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+        var vanilla = new SmithingTransformRecipe(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                 Ingredient.of(Items.DIAMOND_SWORD), Ingredient.of(Items.NETHERITE_INGOT), new ItemStack(Items.NETHERITE_SWORD));
         // A subclass with its own assembly (like a reroll that clears a rolled power).
-        var custom = new SmithingTransformRecipe(ImmersiveSmithing.id("test_custom_upgrade"), Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+        var custom = new SmithingTransformRecipe(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                 Ingredient.of(Items.DIAMOND_AXE), Ingredient.of(Items.NETHERITE_INGOT), new ItemStack(Items.NETHERITE_AXE)) {
             @Override
-            public ItemStack assemble(net.minecraft.world.Container container, net.minecraft.core.RegistryAccess access) {
+            public ItemStack assemble(net.minecraft.world.item.crafting.SmithingRecipeInput container, net.minecraft.core.HolderLookup.Provider access) {
                 return new ItemStack(Items.NETHERITE_AXE);
             }
         };
         h.assertTrue(SourceRecipes.kind(vanilla) == SourceRecipes.Kind.SMITHING_UPGRADE, "Vanilla upgrade is adaptable");
         h.assertTrue(SourceRecipes.kind(custom) == SourceRecipes.Kind.CUSTOM, "A subclass is custom");
         CompatibilityReport report = new CompatibilityReport();
-        var context = new AutoRecipeDetector.UpgradeContext(List.<Recipe<?>>of(vanilla, custom), server.registryAccess(),
+        ResourceLocation vanillaId = ImmersiveSmithing.id("test_vanilla_upgrade");
+        ResourceLocation customId = ImmersiveSmithing.id("test_custom_upgrade");
+        var source = List.<net.minecraft.world.item.crafting.RecipeHolder<?>>of(
+                new net.minecraft.world.item.crafting.RecipeHolder<>(vanillaId, vanilla),
+                new net.minecraft.world.item.crafting.RecipeHolder<>(customId, custom));
+        var context = new AutoRecipeDetector.UpgradeContext(source, server.registryAccess(),
                 SmithingData.current().materials(), new java.util.HashMap<>());
-        var generated = AutoRecipeDetector.generateUpgrades(List.<Recipe<?>>of(vanilla, custom), context,
+        var generated = AutoRecipeDetector.generateUpgrades(source, context,
                 new AutoRecipeDetector.Scope(Set.of(), Set.of()), report);
         h.assertTrue(generated.size() == 1 && generated.get(0).resultItem() == Items.NETHERITE_SWORD, "Only the vanilla upgrade is converted");
-        h.assertTrue(report.retainedById().containsKey(custom.getId()), "The custom upgrade is reported as kept");
+        h.assertTrue(report.retainedById().containsKey(customId), "The custom upgrade is reported as kept");
         h.succeed();
     }
 
     @GameTest(template = "empty")
     public static void clothBasesAreReworkedNotPricedAsMetal(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
-        Recipe<?> leatherBoots = server.getRecipeManager().byKey(new ResourceLocation("minecraft", "leather_boots")).orElseThrow();
-        Recipe<?> diamondSword = server.getRecipeManager().byKey(new ResourceLocation("minecraft", "diamond_sword")).orElseThrow();
+        var leatherBoots = server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("minecraft", "leather_boots")).orElseThrow();
+        var diamondSword = server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("minecraft", "diamond_sword")).orElseThrow();
         // A cloth piece made from a leather piece (Iron's Spells' wandering magician boots are leather boots and arcane
         // essence) has no metal shape: its upgrade reworks it for the addition alone, the native recipe's own price.
-        var cloth = new ShapelessRecipe(ImmersiveSmithing.id("test_cloth_chestplate"), "", CraftingBookCategory.EQUIPMENT,
+        var cloth = new ShapelessRecipe("", CraftingBookCategory.EQUIPMENT,
                 new ItemStack(Items.LEATHER_CHESTPLATE), NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.LEATHER_BOOTS), Ingredient.of(Items.RABBIT_HIDE)));
-        var clothUpgrade = new SmithingTransformRecipe(ImmersiveSmithing.id("test_cloth_upgrade"), Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+        var clothUpgrade = new SmithingTransformRecipe(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                 Ingredient.of(Items.LEATHER_CHESTPLATE), Ingredient.of(Items.NETHERITE_INGOT), new ItemStack(Items.CHAINMAIL_CHESTPLATE));
         // A diamond piece nested the same way keeps its shape (Epic Fight's diamond longsword is a diamond sword and two diamonds).
-        var gem = new ShapelessRecipe(ImmersiveSmithing.id("test_gem_axe"), "", CraftingBookCategory.EQUIPMENT, new ItemStack(Items.DIAMOND_AXE),
+        var gem = new ShapelessRecipe("", CraftingBookCategory.EQUIPMENT, new ItemStack(Items.DIAMOND_AXE),
                 NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.DIAMOND_SWORD), Ingredient.of(Items.DIAMOND), Ingredient.of(Items.DIAMOND)));
-        var gemUpgrade = new SmithingTransformRecipe(ImmersiveSmithing.id("test_gem_upgrade"), Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+        var gemUpgrade = new SmithingTransformRecipe(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                 Ingredient.of(Items.DIAMOND_AXE), Ingredient.of(Items.NETHERITE_INGOT), new ItemStack(Items.NETHERITE_AXE));
-        List<Recipe<?>> source = List.of(leatherBoots, diamondSword, cloth, clothUpgrade, gem, gemUpgrade);
+        List<net.minecraft.world.item.crafting.RecipeHolder<?>> source = List.of(
+                leatherBoots,
+                diamondSword,
+                new net.minecraft.world.item.crafting.RecipeHolder<>(ImmersiveSmithing.id("test_cloth_chestplate"), cloth),
+                new net.minecraft.world.item.crafting.RecipeHolder<>(ImmersiveSmithing.id("test_cloth_upgrade"), clothUpgrade),
+                new net.minecraft.world.item.crafting.RecipeHolder<>(ImmersiveSmithing.id("test_gem_axe"), gem),
+                new net.minecraft.world.item.crafting.RecipeHolder<>(ImmersiveSmithing.id("test_gem_upgrade"), gemUpgrade));
         var context = new AutoRecipeDetector.UpgradeContext(source, server.registryAccess(), SmithingData.current().materials(), new java.util.HashMap<>());
         var generated = AutoRecipeDetector.generateUpgrades(source, context, new AutoRecipeDetector.Scope(Set.of(), Set.of()), new CompatibilityReport());
         SmithingRecipe chainmail = generated.stream().filter(r -> r.resultItem() == Items.CHAINMAIL_CHESTPLATE).findFirst().orElseThrow();
@@ -173,16 +184,18 @@ public final class RecipePipelineGameTests {
     public static void reworkedPieceKeepsWhatItsNativeRecipeKeeps(GameTestHelper h) {
         FakePlayer smith = TestSupport.player(h);
         // A smithing-table upgrade hands the base piece's data to the result: so does the forge.
+        var protection = h.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.PROTECTION);
         SmithingRecipe turtle = SmithingData.current().recipesProducing(Items.TURTLE_HELMET).get(0);
         h.assertTrue(turtle.keepsBaseData() && turtle.auxiliary().stream().anyMatch(a -> a.consumesEquipment()), "The upgrade reworks its base");
         ItemStack base = new ItemStack(Items.CHAINMAIL_HELMET);
-        base.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 3);
-        base.setHoverName(Component.literal("Old Faithful"));
+        base.enchant(protection, 3);
+        base.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal("Old Faithful"));
         base.setDamageValue(base.getMaxDamage() - 2);
         new QualityData(5, 5, true).apply(base);
         MakersMark.stamp(base, TestSupport.player(h));
         ItemStack helmet = SmithingRun.smith(h, smith, turtle, base);
-        h.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(Enchantments.ALL_DAMAGE_PROTECTION, helmet) == 3, "Enchantment kept");
+        h.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(protection, helmet) == 3, "Enchantment kept");
         h.assertTrue(helmet.getHoverName().getString().equals("Old Faithful"), "Name kept");
         h.assertTrue(helmet.getDamageValue() > 0 && helmet.getDamageValue() < helmet.getMaxDamage(), "Damage carried over, never past breaking");
         QualityData quality = QualityData.get(helmet).orElseThrow();
@@ -194,9 +207,9 @@ public final class RecipePipelineGameTests {
         SmithingRecipe chain = SmithingData.current().recipesProducing(Items.CHAINMAIL_CHESTPLATE).get(0);
         h.assertTrue(!chain.keepsBaseData(), "A plain crafting rework starts fresh");
         ItemStack chest = new ItemStack(Items.IRON_CHESTPLATE);
-        chest.enchant(Enchantments.ALL_DAMAGE_PROTECTION, 2);
+        chest.enchant(protection, 2);
         ItemStack made = SmithingRun.smith(h, TestSupport.player(h), chain, chest);
-        h.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(Enchantments.ALL_DAMAGE_PROTECTION, made) == 0 && made.getDamageValue() == 0,
+        h.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(protection, made) == 0 && made.getDamageValue() == 0,
                 "Fresh piece, as the crafting recipe would make it");
         h.succeed();
     }
@@ -263,8 +276,8 @@ public final class RecipePipelineGameTests {
     @GameTest(template = "empty")
     public static void lootIsGradedByEligibilityOnce(GameTestHelper h) {
         ForgedLootModifier modifier = new ForgedLootModifier(new LootItemCondition[0]);
-        LootContext context = new LootContext.Builder(new LootParams.Builder(h.getLevel()).create(LootContextParamSets.EMPTY)).create(null);
-        context.setQueriedLootTableId(new ResourceLocation("minecraft", "chests/simple_dungeon"));
+        LootContext context = new LootContext.Builder(new LootParams.Builder(h.getLevel()).create(LootContextParamSets.EMPTY)).create(java.util.Optional.empty());
+        context.setQueriedLootTableId(ResourceLocation.fromNamespaceAndPath("minecraft", "chests/simple_dungeon"));
         ItemStack forged = new ItemStack(Items.IRON_SWORD);
         ItemStack diamond = new ItemStack(Items.DIAMOND_SWORD);
         ItemStack graded = new ItemStack(Items.IRON_AXE);
@@ -298,7 +311,7 @@ public final class RecipePipelineGameTests {
                 "Automatic detection gives way to it");
         h.assertTrue(iron.stream().anyMatch(d -> d.outcome() == RecipeDecisions.Outcome.DISABLED && "minecraft:iron_sword".equals(String.valueOf(d.recipe()))
                 && "immersive_smithing:smithing/iron_sword".equals(String.valueOf(d.smithing()))), "And the native recipe is disabled by it");
-        h.assertTrue("minecraft:crafting_shaped".equals(data.report().decisions().type(new ResourceLocation("minecraft", "iron_sword"))),
+        h.assertTrue("minecraft:crafting_shaped".equals(data.report().decisions().type(ResourceLocation.fromNamespaceAndPath("minecraft", "iron_sword"))),
                 "A decision names its recipe's serializer");
         // Chainmail leggings come from automatic detection (the test datapack's lapisine chain).
         List<RecipeDecisions.Decision> leggings = data.decisionsFor(Items.CHAINMAIL_LEGGINGS);
@@ -328,14 +341,17 @@ public final class RecipePipelineGameTests {
     @GameTest(template = "empty")
     public static void upgradesWithoutAMetalAdditionAreReported(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
-        var gem = new SmithingTransformRecipe(ImmersiveSmithing.id("test_gem_addition_upgrade"), Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+        var gem = new SmithingTransformRecipe(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                 Ingredient.of(Items.DIAMOND_HOE), Ingredient.of(Items.AMETHYST_SHARD), new ItemStack(Items.GOLDEN_HOE));
+        ResourceLocation gemId = ImmersiveSmithing.id("test_gem_addition_upgrade");
+        var source = List.<net.minecraft.world.item.crafting.RecipeHolder<?>>of(
+                new net.minecraft.world.item.crafting.RecipeHolder<>(gemId, gem));
         CompatibilityReport report = new CompatibilityReport();
-        var context = new AutoRecipeDetector.UpgradeContext(List.<Recipe<?>>of(gem), server.registryAccess(), SmithingData.current().materials(),
+        var context = new AutoRecipeDetector.UpgradeContext(source, server.registryAccess(), SmithingData.current().materials(),
                 new java.util.HashMap<>());
-        var generated = AutoRecipeDetector.generateUpgrades(List.<Recipe<?>>of(gem), context, new AutoRecipeDetector.Scope(Set.of(), Set.of()), report);
+        var generated = AutoRecipeDetector.generateUpgrades(source, context, new AutoRecipeDetector.Scope(Set.of(), Set.of()), report);
         h.assertTrue(generated.isEmpty(), "An amethyst addition is no metal: nothing is generated");
-        h.assertTrue(report.skippedEquipment().stream().anyMatch(l -> l.startsWith("minecraft:golden_hoe (" + gem.getId() + ")")
+        h.assertTrue(report.skippedEquipment().stream().anyMatch(l -> l.startsWith("minecraft:golden_hoe (" + gemId + ")")
                 && l.contains("no known metal")), "And the report says so instead of staying silent: " + report.skippedEquipment());
         h.succeed();
     }
@@ -355,7 +371,7 @@ public final class RecipePipelineGameTests {
             h.assertTrue(leggings.stream().anyMatch(d -> d.outcome() == RecipeDecisions.Outcome.KEPT && selector.equals(d.selector())),
                     "And the one that kept it from being disabled");
             h.assertTrue(data.recipesProducing(Items.CHAINMAIL_LEGGINGS).isEmpty()
-                    && server.getRecipeManager().byKey(new ResourceLocation("immersive_smithing_test", "chain_shape")).isPresent(),
+                    && server.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("immersive_smithing_test", "chain_shape")).isPresent(),
                     "Nothing is generated from the blacklisted recipe, and it stays");
             h.assertTrue(data.report().lines().stream().anyMatch(l -> l.trim().equals(selector + ": 2 matches")),
                     "The report counts what the selector matched");

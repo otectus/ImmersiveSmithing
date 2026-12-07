@@ -15,6 +15,7 @@ import com.otectus.immersivesmithing.workpiece.WorkpieceCodec;
 import com.otectus.immersivesmithing.workpiece.WorkpieceData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
@@ -30,12 +31,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.FluidType;
-import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,15 +60,10 @@ public class SmithsTroughBlockEntity extends BlockEntity {
     private int instanceId = new java.util.Random().nextInt();
     private int clientCapacity;
 
-    private final LazyOptional<IFluidHandler> fluidInput = LazyOptional.of(WaterInput::new);
+    private final IFluidHandler fluidInput = new WaterInput();
 
     public SmithsTroughBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SMITHS_TROUGH.get(), pos, state);
-    }
-
-    @Override
-    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
-        return new net.minecraft.world.phys.AABB(worldPosition).inflate(0.2, 0, 0.2).expandTowards(0, 0.8, 0);
     }
 
     public int water() {
@@ -290,15 +283,15 @@ public class SmithsTroughBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        writeState(tag, true);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        writeState(tag, registries, true);
     }
 
-    private void writeState(CompoundTag tag, boolean full) {
+    private void writeState(CompoundTag tag, HolderLookup.Provider registries, boolean full) {
         tag.putInt("Water", water);
         tag.putInt("Reserved", reservedWater);
-        if (quench != null) tag.put("Quench", WorkpieceCodec.save(quench));
+        if (quench != null) tag.put("Quench", WorkpieceCodec.save(quench, registries));
         else if (quenchRaw != null && full) tag.put("Quench", quenchRaw);
         tag.putInt("Lower", lowerTicks);
         tag.putBoolean("Immersed", immersed);
@@ -308,14 +301,14 @@ public class SmithsTroughBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         water = Math.max(0, tag.getInt("Water"));
         reservedWater = Math.max(0, Math.min(water, tag.getInt("Reserved")));
         quench = null;
         quenchRaw = null;
         if (tag.contains("Quench", Tag.TAG_COMPOUND)) {
-            WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Quench"));
+            WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Quench"), registries);
             if (read.ok()) quench = read.data();
             else quenchRaw = tag.getCompound("Quench").copy();
         }
@@ -328,16 +321,16 @@ public class SmithsTroughBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag tag = super.getUpdateTag();
-        writeState(tag, false);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        writeState(tag, registries, false);
         tag.putInt("Capacity", capacity());
         return tag;
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        load(tag);
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        loadAdditional(tag, registries);
         clientCapacity = tag.getInt("Capacity");
     }
 
@@ -353,9 +346,9 @@ public class SmithsTroughBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt) {
+    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
         CompoundTag tag = pkt.getTag();
-        if (tag != null) handleUpdateTag(tag);
+        if (tag != null) handleUpdateTag(tag, registries);
     }
 
     public void sync() {
@@ -365,19 +358,12 @@ public class SmithsTroughBlockEntity extends BlockEntity {
         }
     }
 
-    @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.FLUID_HANDLER && ServerConfig.get(ServerConfig.ENABLE_AUTOMATION)
-                && ServerConfig.get(ServerConfig.TROUGH_FLUID_INPUT)) {
-            return fluidInput.cast();
+    @Nullable
+    public IFluidHandler fluidHandlerForSide(@Nullable Direction side) {
+        if (ServerConfig.get(ServerConfig.ENABLE_AUTOMATION) && ServerConfig.get(ServerConfig.TROUGH_FLUID_INPUT)) {
+            return fluidInput;
         }
-        return super.getCapability(cap, side);
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        fluidInput.invalidate();
+        return null;
     }
 
     private final class WaterInput implements IFluidHandler {

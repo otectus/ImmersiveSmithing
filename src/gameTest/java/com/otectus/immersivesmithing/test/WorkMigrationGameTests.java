@@ -38,9 +38,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 
@@ -133,7 +133,7 @@ public final class WorkMigrationGameTests {
         saved.put("Workpiece", oldPayload(2, "SHAPED", 73, 88, "minecraft:iron_sword"));
         var pos = h.absolutePos(STATION);
         h.getLevel().removeBlockEntity(pos);
-        BlockEntity loaded = BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), saved);
+        BlockEntity loaded = BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), saved, h.getLevel().registryAccess());
         h.getLevel().setBlockEntity(loaded);
         SmithsAnvilBlockEntity anvil = (SmithsAnvilBlockEntity) h.getLevel().getBlockEntity(pos);
         h.assertTrue(anvil.workpiece() != null && anvil.workpiece().stage() == WorkStage.SHAPED && anvil.workpiece().anvilScore() == 88,
@@ -165,10 +165,11 @@ public final class WorkMigrationGameTests {
             saved.putString("id", "immersive_smithing:smiths_anvil");
             saved.put("Workpiece", raw.copy());
             h.getLevel().removeBlockEntity(pos);
-            h.getLevel().setBlockEntity(BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), saved));
+            var reg = h.getLevel().registryAccess();
+            h.getLevel().setBlockEntity(BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), saved, reg));
             SmithsAnvilBlockEntity anvil = (SmithsAnvilBlockEntity) h.getLevel().getBlockEntity(pos);
             h.assertTrue(anvil.hasUnreadablePiece() && anvil.workpiece() == null && anvil.isOccupied(), "Held as raw data, not usable");
-            CompoundTag resaved = anvil.saveWithoutMetadata();
+            CompoundTag resaved = anvil.saveWithoutMetadata(reg);
             h.assertTrue(resaved.getCompound("Workpiece").equals(raw), "Saved back byte for byte");
             h.setBlock(STATION, Blocks.AIR);
             var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2));
@@ -191,16 +192,17 @@ public final class WorkMigrationGameTests {
         saved.putString("Family", "minecraft:iron");
         saved.putInt("Molten", 27);
         ListTag escrow = new ListTag();
-        escrow.add(new ItemStack(Items.STICK, 2).save(new CompoundTag()));
+        var reg = h.getLevel().registryAccess();
+        escrow.add(new ItemStack(Items.STICK, 2).save(reg));
         saved.put("Escrow", escrow);
         h.getLevel().removeBlockEntity(pos);
-        h.getLevel().setBlockEntity(BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), saved));
+        h.getLevel().setBlockEntity(BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), saved, reg));
         SmithsForgeBlockEntity forge = (SmithsForgeBlockEntity) h.getLevel().getBlockEntity(pos);
         h.assertTrue(forge.job() == null && forge.moltenUnits() == 27, "Old escrow is never mistaken for a committed billet");
         SmithingRun.tick(h, forge, 3);
-        CompoundTag after = forge.saveWithFullMetadata();
+        CompoundTag after = forge.saveWithFullMetadata(reg);
         h.getLevel().removeBlockEntity(pos);
-        h.getLevel().setBlockEntity(BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), after));
+        h.getLevel().setBlockEntity(BlockEntity.loadStatic(pos, h.getLevel().getBlockState(pos), after, reg));
         SmithingRun.tick(h, (SmithsForgeBlockEntity) h.getLevel().getBlockEntity(pos), 3);
         int sticks = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2)).stream()
                 .filter(e -> e.getItem().is(Items.STICK)).mapToInt(e -> e.getItem().getCount()).sum();
@@ -243,7 +245,7 @@ public final class WorkMigrationGameTests {
         }
         // The same coverage as a file, like /immersivesmithing process: logs/immersive_smithing_process_report.txt.
         try {
-            com.otectus.immersivesmithing.work.ProcessReport.write(h.getLevel().getServer().getServerDirectory().toPath().resolve("logs"));
+            com.otectus.immersivesmithing.work.ProcessReport.write(h.getLevel().getServer().getServerDirectory().resolve("logs"));
         } catch (java.io.IOException e) {
             h.fail("The process report could not be written: " + e.getMessage());
         }

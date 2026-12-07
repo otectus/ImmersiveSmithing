@@ -6,20 +6,20 @@ import com.otectus.immersivesmithing.client.screen.PatternBookScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.event.RenderHandEvent;
-import net.minecraftforge.client.event.RenderHighlightEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.RenderLivingEvent;
-import net.minecraftforge.client.event.RenderPlayerEvent;
-import net.minecraftforge.client.event.ViewportEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
 
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
@@ -44,15 +44,15 @@ public final class WorkViewClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(WorkViewClient::onReloadListeners);
-        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onClientTick);
-        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onComputeFov);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, WorkViewClient::onRenderHand);
-        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onHighlight);
-        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onOverlay);
-        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onRenderPlayer);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, WorkViewClient::onRenderLiving);
-        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onLevelStage);
-        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(WorkViewClient::onClientTick);
+        NeoForge.EVENT_BUS.addListener(WorkViewClient::onComputeFov);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, WorkViewClient::onRenderHand);
+        NeoForge.EVENT_BUS.addListener(WorkViewClient::onHighlight);
+        NeoForge.EVENT_BUS.addListener(WorkViewClient::onOverlay);
+        NeoForge.EVENT_BUS.addListener(WorkViewClient::onRenderPlayer);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, WorkViewClient::onRenderLiving);
+        NeoForge.EVENT_BUS.addListener(WorkViewClient::onLevelStage);
+        NeoForge.EVENT_BUS.addListener(WorkViewClient::onLoggingOut);
     }
 
     /** Another screen that opens over a work view and returns to it (a recipe viewer's page). */
@@ -77,8 +77,8 @@ public final class WorkViewClient {
         event.registerReloadListener(WorkViewScenes.INSTANCE);
     }
 
-    private static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) WorkView.tick();
+    private static void onClientTick(ClientTickEvent.Post event) {
+        WorkView.tick();
     }
 
     private static void onComputeFov(ViewportEvent.ComputeFov event) {
@@ -94,8 +94,8 @@ public final class WorkViewClient {
     }
 
     /** The HUD steps aside while the view owns the camera, all but the hotbar the view works with. */
-    private static void onOverlay(RenderGuiOverlayEvent.Pre event) {
-        if (WorkView.overridesView() && !event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id())) event.setCanceled(true);
+    private static void onOverlay(RenderGuiLayerEvent.Pre event) {
+        if (WorkView.overridesView() && !event.getName().equals(VanillaGuiLayers.HOTBAR)) event.setCanceled(true);
     }
 
     /** The smith's own body is not drawn in the view (in third person it would stand in the shot): one hammer on screen. */

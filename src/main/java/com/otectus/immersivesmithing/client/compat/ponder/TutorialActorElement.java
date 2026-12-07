@@ -40,7 +40,7 @@ import org.jetbrains.annotations.Nullable;
  * state before Ponder replays a scene, so every replay is the same.</p>
  */
 final class TutorialActorElement extends AnimatedSceneElementBase {
-    private static final ResourceLocation SKIN = DefaultPlayerSkin.getDefaultSkin();
+    private static final ResourceLocation SKIN = DefaultPlayerSkin.getDefaultTexture();
     @Nullable
     private static PlayerModel<AbstractClientPlayer> model;
 
@@ -145,7 +145,7 @@ final class TutorialActorElement extends AnimatedSceneElementBase {
         pose.translate(0F, -1.501F, 0F);
         posture(m, now);
         int light = lightCoordsFromFade(fade);
-        m.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(SKIN)), light, OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
+        m.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(SKIN)), light, OverlayTexture.NO_OVERLAY);
         held(m, pose, buffer, HumanoidArm.RIGHT, main, light, world);
         held(m, pose, buffer, HumanoidArm.LEFT, off, light, world);
         pose.popPose();

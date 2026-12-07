@@ -4,7 +4,7 @@ import com.otectus.immersivesmithing.recipe.CompatibilityReport;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.common.Tags;
+import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -59,12 +59,14 @@ public record CastOutputs(List<Output> ingots, List<Output> nuggets) {
 
     private static List<Output> candidates(ResourceLocation family, List<MaterialFamily.Source> sources, int units, Kind kind,
                                            @Nullable ResourceLocation override, List<String> preferred, CompatibilityReport report) {
-        String prefix = kind == Kind.INGOT ? "#forge:ingots/" : "#forge:nuggets/";
+        String prefix = kind == Kind.INGOT ? "#c:ingots/" : "#c:nuggets/";
+        String legacyPrefix = kind == Kind.INGOT ? "#forge:ingots/" : "#forge:nuggets/";
         Set<Item> found = new LinkedHashSet<>();
         Item chosen = null;
         for (MaterialFamily.Source source : sources) {
             if (source.units() != units) continue;
-            boolean tagged = source.rule().startsWith(prefix) || source.item().builtInRegistryHolder()
+            boolean tagged = source.rule().startsWith(prefix) || source.rule().startsWith(legacyPrefix)
+                    || source.item().builtInRegistryHolder()
                     .is(kind == Kind.INGOT ? Tags.Items.INGOTS : Tags.Items.NUGGETS);
             if (override != null && override.equals(BuiltInRegistries.ITEM.getKey(source.item()))) chosen = source.item();
             else if (tagged) found.add(source.item());

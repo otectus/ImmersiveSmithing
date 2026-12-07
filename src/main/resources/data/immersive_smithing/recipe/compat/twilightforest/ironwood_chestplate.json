@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "twilightforest"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "twilightforest:ironwood",
+  "metal_units": 72,
+  "result": {
+    "id": "twilightforest:ironwood_chestplate",
+    "components": {
+      "minecraft:enchantments": {
+        "levels": {
+          "minecraft:protection": 1
+        }
+      }
+    }
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:chestplate",
+  "replaces": [
+    "twilightforest:equipment/ironwood_chestplate"
+  ]
+}

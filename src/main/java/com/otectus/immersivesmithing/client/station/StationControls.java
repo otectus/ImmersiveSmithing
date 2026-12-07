@@ -115,7 +115,7 @@ final class StationControls {
         if (be instanceof SmithsAnvilBlockEntity anvil) return anvil.output();
         if (be instanceof SmithsGrindstoneBlockEntity stone) return stone.contact() == null ? stone.piece() : ItemStack.EMPTY;
         if (be instanceof SmithsForgeBlockEntity forge && forge.plan() != null) {
-            return level.getRecipeManager().byKey(forge.plan()).map(recipe -> recipe.getResultItem(level.registryAccess())).orElse(ItemStack.EMPTY);
+            return level.getRecipeManager().byKey(forge.plan()).map(recipe -> recipe.value().getResultItem(level.registryAccess())).orElse(ItemStack.EMPTY);
         }
         return ItemStack.EMPTY;
     }

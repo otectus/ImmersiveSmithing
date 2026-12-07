@@ -18,8 +18,8 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Draws a workpiece from its {@link WorkpieceShape}: one closed segment with four joined facets across, so plates show
@@ -30,7 +30,7 @@ import org.joml.Matrix4f;
  */
 public final class WorkpieceRenderer {
     private static final ResourceLocation METAL = ImmersiveSmithing.id("block/billet");
-    private static final ResourceLocation CHALK = new ResourceLocation("block/white_concrete");
+    private static final ResourceLocation CHALK = ResourceLocation.parse("block/white_concrete");
 
     /**
      * @param heat     per-zone heat (0..10000)
@@ -42,8 +42,8 @@ public final class WorkpieceRenderer {
                               @Nullable ProcessState state, int hoverOp, boolean guides) {
         TextureAtlasSprite sprite = RenderUtil.sprite(METAL);
         VertexConsumer solid = buffers.getBuffer(RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS));
-        Matrix4f m = pose.last().pose();
-        Matrix3f n = pose.last().normal();
+        PoseStack.Pose last = pose.last();
+        Matrix4f m = last.pose();
         int segments = WorkpieceVisual.SEGMENTS;
         for (int s = 0; s < segments; s++) {
             float u = (s + 0.5F) / segments;
@@ -58,8 +58,8 @@ public final class WorkpieceRenderer {
             float y1 = y0 + shape.thickness[s];
             float z0 = zc - w / 2F, z1 = zc + w / 2F;
             // Sides. Bottom and end caps follow the same dished cross-section as the top.
-            quad(solid, m, n, sprite, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0, 0, 0, -1, color, light);
-            quad(solid, m, n, sprite, x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, y0, z1, 0, 0, 1, color, light);
+            quad(solid, last, m, sprite, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0, 0, 0, -1, color, light);
+            quad(solid, last, m, sprite, x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, y0, z1, 0, 0, 1, color, light);
             boolean capLeft = s == 0 || different(shape, s, s - 1);
             boolean capRight = s == segments - 1 || different(shape, s, s + 1);
             // Joined facets follow the same dish as picking and chalk. A lowered, disconnected centre strip left
@@ -71,13 +71,13 @@ public final class WorkpieceRenderer {
                 float ya = y1 - shape.dishAt(va), yb = y1 - shape.dishAt(vb);
                 float slope = (ya - yb) / Math.max(0.001F, zb - za);
                 float normalY = 1F / (float) Math.sqrt(1F + slope * slope);
-                quad(solid, m, n, sprite, x0, ya, za, x0, yb, zb, x1, yb, zb, x1, ya, za,
+                quad(solid, last, m, sprite, x0, ya, za, x0, yb, zb, x1, yb, zb, x1, ya, za,
                         0, normalY, slope * normalY, top, light);
                 float ba = ya - shape.thickness[s], bb = yb - shape.thickness[s];
-                quad(solid, m, n, sprite, x0, ba, za, x1, ba, za, x1, bb, zb, x0, bb, zb,
+                quad(solid, last, m, sprite, x0, ba, za, x1, ba, za, x1, bb, zb, x0, bb, zb,
                         0, -normalY, -slope * normalY, darker(color), light);
-                if (capLeft) quad(solid, m, n, sprite, x0, bb, zb, x0, yb, zb, x0, ya, za, x0, ba, za, -1, 0, 0, color, light);
-                if (capRight) quad(solid, m, n, sprite, x1, ba, za, x1, ya, za, x1, yb, zb, x1, bb, zb, 1, 0, 0, color, light);
+                if (capLeft) quad(solid, last, m, sprite, x0, bb, zb, x0, yb, zb, x0, ya, za, x0, ba, za, -1, 0, 0, color, light);
+                if (capRight) quad(solid, last, m, sprite, x1, ba, za, x1, ya, za, x1, yb, zb, x1, bb, zb, 1, 0, 0, color, light);
             }
         }
         if (state == null) return;
@@ -90,7 +90,7 @@ public final class WorkpieceRenderer {
         int flakes = Math.min(12, state.scale / 80);
         for (int i = 0; i < flakes; i++) {
             float fu = hash(state.id.hashCode(), i, 1), fv = hash(state.id.hashCode(), i, 2) - 0.5F;
-            speck(marks, m, n, chalk, shape, fu, fv * 0.8F, 0.022F, 0xB0201A18, full);
+            speck(marks, last, m, chalk, shape, fu, fv * 0.8F, 0.022F, 0xB0201A18, full);
         }
         var ops = state.profile.operations();
         for (int op = 0; op < ops.size(); op++) {
@@ -99,7 +99,7 @@ public final class WorkpieceRenderer {
             for (int i = 0; i < count; i++) {
                 float mu = o.u0() + (o.u1() - o.u0()) * hash(op, i, 3);
                 float mv = o.v0() + (o.v1() - o.v0()) * hash(op, i, 4);
-                speck(marks, m, n, chalk, shape, mu, state.flipped ? -mv : mv, 0.03F, 0xC0302018, full);
+                speck(marks, last, m, chalk, shape, mu, state.flipped ? -mv : mv, 0.03F, 0xC0302018, full);
             }
         }
         if (!guides) return;
@@ -113,7 +113,7 @@ public final class WorkpieceRenderer {
             int alpha = hovered ? 0xF0 : op == next ? 0xC0 : 0x70;
             int rgb = hovered ? (highContrast ? 0xFFFF40 : 0xFFF0A0) : highContrast ? 0xFFFFFF : 0xE8E8E0;
             float thickness = (large ? 0.018F : 0.011F) * (hovered ? 1.6F : 1F);
-            outline(marks, m, n, chalk, shape, o.u0(), o.u1(), o.v0(), o.v1(), state.flipped, thickness, (alpha << 24) | rgb, full);
+            outline(marks, last, m, chalk, shape, o.u0(), o.u1(), o.v0(), o.v1(), state.flipped, thickness, (alpha << 24) | rgb, full);
         }
     }
 
@@ -125,60 +125,60 @@ public final class WorkpieceRenderer {
     }
 
     /** The guide outline of an area, following the piece's curve. */
-    private static void outline(VertexConsumer vc, Matrix4f m, Matrix3f n, TextureAtlasSprite sprite, WorkpieceShape shape,
+    private static void outline(VertexConsumer vc, PoseStack.Pose last, Matrix4f m, TextureAtlasSprite sprite, WorkpieceShape shape,
                                 float u0, float u1, float v0, float v1, boolean flipped, float t, int argb, int light) {
         float a0 = flipped ? -v1 : v0, a1 = flipped ? -v0 : v1;
         int steps = 6;
         for (int i = 0; i < steps; i++) {
             float ua = u0 + (u1 - u0) * i / steps, ub = u0 + (u1 - u0) * (i + 1) / steps;
-            line(vc, m, n, sprite, shape.point(ua, a0 + 0.04F), shape.point(ub, a0 + 0.04F), t, argb, light);
-            line(vc, m, n, sprite, shape.point(ua, a1 - 0.04F), shape.point(ub, a1 - 0.04F), t, argb, light);
+            line(vc, last, m, sprite, shape.point(ua, a0 + 0.04F), shape.point(ub, a0 + 0.04F), t, argb, light);
+            line(vc, last, m, sprite, shape.point(ua, a1 - 0.04F), shape.point(ub, a1 - 0.04F), t, argb, light);
         }
-        line(vc, m, n, sprite, shape.point(u0 + 0.01F, a0), shape.point(u0 + 0.01F, a1), t, argb, light);
-        line(vc, m, n, sprite, shape.point(u1 - 0.01F, a0), shape.point(u1 - 0.01F, a1), t, argb, light);
+        line(vc, last, m, sprite, shape.point(u0 + 0.01F, a0), shape.point(u0 + 0.01F, a1), t, argb, light);
+        line(vc, last, m, sprite, shape.point(u1 - 0.01F, a0), shape.point(u1 - 0.01F, a1), t, argb, light);
     }
 
     /** A thin quad on the surface from a to b. */
-    private static void line(VertexConsumer vc, Matrix4f m, Matrix3f n, TextureAtlasSprite sprite, Vec3 a, Vec3 b, float t, int argb, int light) {
+    private static void line(VertexConsumer vc, PoseStack.Pose last, Matrix4f m, TextureAtlasSprite sprite, Vec3 a, Vec3 b, float t, int argb, int light) {
         double dx = b.x - a.x, dz = b.z - a.z;
         double len = Math.sqrt(dx * dx + dz * dz);
         if (len < 1e-4) return;
         float px = (float) (-dz / len * t / 2), pz = (float) (dx / len * t / 2);
         float ay = (float) a.y + 0.003F, by = (float) b.y + 0.003F;
-        quad(vc, m, n, sprite, (float) a.x - px, ay, (float) a.z - pz, (float) a.x + px, ay, (float) a.z + pz,
+        quad(vc, last, m, sprite, (float) a.x - px, ay, (float) a.z - pz, (float) a.x + px, ay, (float) a.z + pz,
                 (float) b.x + px, by, (float) b.z + pz, (float) b.x - px, by, (float) b.z - pz, 0, 1, 0, argb, light);
     }
 
-    private static void speck(VertexConsumer vc, Matrix4f m, Matrix3f n, TextureAtlasSprite sprite, WorkpieceShape shape,
+    private static void speck(VertexConsumer vc, PoseStack.Pose last, Matrix4f m, TextureAtlasSprite sprite, WorkpieceShape shape,
                               float u, float v, float size, int argb, int light) {
         Vec3 c = shape.point(Math.max(0F, Math.min(1F, u)), Math.max(-0.45F, Math.min(0.45F, v)));
         float s = size / 2F, y = (float) c.y + 0.003F;
         float x = (float) c.x, z = (float) c.z;
-        quad(vc, m, n, sprite, x - s, y, z - s, x - s, y, z + s, x + s, y, z + s, x + s, y, z - s, 0, 1, 0, argb, light);
+        quad(vc, last, m, sprite, x - s, y, z - s, x - s, y, z + s, x + s, y, z + s, x + s, y, z - s, 0, 1, 0, argb, light);
     }
 
     /** One quad, corners in counter-clockwise order seen from outside; colour may carry alpha (else opaque). */
-    static void quad(VertexConsumer vc, Matrix4f m, Matrix3f n, TextureAtlasSprite sprite,
+    static void quad(VertexConsumer vc, PoseStack.Pose last, Matrix4f m, TextureAtlasSprite sprite,
                      float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz,
                      float nx, float ny, float nz, int color, int light) {
         int a = (color >>> 24) == 0 ? 255 : color >>> 24;
         int r = (color >> 16) & 255, g = (color >> 8) & 255, bl = color & 255;
-        vertex(vc, m, n, sprite, ax, ay, az, nx, ny, nz, r, g, bl, a, light);
-        vertex(vc, m, n, sprite, bx, by, bz, nx, ny, nz, r, g, bl, a, light);
-        vertex(vc, m, n, sprite, cx, cy, cz, nx, ny, nz, r, g, bl, a, light);
-        vertex(vc, m, n, sprite, dx, dy, dz, nx, ny, nz, r, g, bl, a, light);
+        vertex(vc, last, m, sprite, ax, ay, az, nx, ny, nz, r, g, bl, a, light);
+        vertex(vc, last, m, sprite, bx, by, bz, nx, ny, nz, r, g, bl, a, light);
+        vertex(vc, last, m, sprite, cx, cy, cz, nx, ny, nz, r, g, bl, a, light);
+        vertex(vc, last, m, sprite, dx, dy, dz, nx, ny, nz, r, g, bl, a, light);
     }
 
     /** Object-space UVs keep the grain continuous at the station's 16 texels/block. Clamp oversized resource-pack
      * profiles to this sprite, never to neighbouring sprites in the atlas. */
-    private static void vertex(VertexConsumer vc, Matrix4f m, Matrix3f n, TextureAtlasSprite sprite,
+    private static void vertex(VertexConsumer vc, PoseStack.Pose last, Matrix4f m, TextureAtlasSprite sprite,
                                float x, float y, float z, float nx, float ny, float nz, int r, int g, int b, int a, int light) {
         boolean top = ny != 0;
-        float u = 8F + 16F * (nx != 0 ? z : x);
-        float v = top ? 8F + 16F * z : 8F - 16F * y;
-        vc.vertex(m, x, y, z).color(r, g, b, a)
-                .uv(sprite.getU(net.minecraft.util.Mth.clamp(u, 0F, 16F)), sprite.getV(net.minecraft.util.Mth.clamp(v, 0F, 16F)))
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(n, nx, ny, nz).endVertex();
+        float u = 0.5F + (nx != 0 ? z : x);
+        float v = top ? 0.5F + z : 0.5F - y;
+        vc.addVertex(m, x, y, z).setColor(r, g, b, a)
+                .setUv(sprite.getU(net.minecraft.util.Mth.clamp(u, 0F, 1F)), sprite.getV(net.minecraft.util.Mth.clamp(v, 0F, 1F)))
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(last, nx, ny, nz);
     }
 
     private static int darker(int color) {

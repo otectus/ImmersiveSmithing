@@ -1,20 +1,37 @@
 package com.otectus.immersivesmithing.quality;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.otectus.immersivesmithing.registry.ModDataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
 
 /**
- * Per-stack smithing quality, stored in the namespaced {@code immersive_smithing} compound so other mods' NBT is
- * left alone. Stacks without it behave exactly like ordinary items (Standard baseline).
+ * Per-stack smithing quality, stored in {@link ModDataComponents#QUALITY} so other mods' data is left alone.
+ * Stacks without it behave exactly like ordinary items (Standard baseline).
  */
 public record QualityData(int forgeScore, int anvilScore, boolean faulty) {
     public static final String ROOT = "immersive_smithing";
     public static final int VERSION = 1;
     public static final String CARRY = "DurabilityCarry";
+
+    public static final Codec<QualityData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
+            Codec.INT.fieldOf("forge_score").forGetter(QualityData::forgeScore),
+            Codec.INT.fieldOf("anvil_score").forGetter(QualityData::anvilScore),
+            Codec.BOOL.optionalFieldOf("faulty", false).forGetter(QualityData::faulty)
+    ).apply(inst, QualityData::new));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, QualityData> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, QualityData::forgeScore,
+            ByteBufCodecs.VAR_INT, QualityData::anvilScore,
+            ByteBufCodecs.BOOL, QualityData::faulty,
+            QualityData::new
+    );
 
     public QualityData {
         forgeScore = Mth.clamp(forgeScore, 0, 100);
@@ -46,29 +63,23 @@ public record QualityData(int forgeScore, int anvilScore, boolean faulty) {
     }
 
     public static boolean has(ItemStack stack) {
-        CompoundTag tag = stack.getTag();
-        return tag != null && tag.contains(ROOT, Tag.TAG_COMPOUND) && tag.getCompound(ROOT).getBoolean("Forged");
+        return stack.has(ModDataComponents.QUALITY.get());
     }
 
     public static Optional<QualityData> get(ItemStack stack) {
-        if (!has(stack)) return Optional.empty();
-        CompoundTag root = stack.getTag().getCompound(ROOT);
-        return Optional.of(new QualityData(root.getInt("ForgeScore"), root.getInt("AnvilScore"), root.getBoolean("Faulty")));
+        return Optional.ofNullable(stack.get(ModDataComponents.QUALITY.get()));
     }
 
     /** Writes this quality onto the stack, keeping any durability carry already accumulated. */
     public void apply(ItemStack stack) {
-        CompoundTag root = stack.getOrCreateTagElement(ROOT);
-        root.putInt("Version", VERSION);
-        root.putBoolean("Forged", true);
-        root.putInt("ForgeScore", forgeScore);
-        root.putInt("AnvilScore", anvilScore);
-        root.putBoolean("Faulty", faulty);
-        root.putString("Quality", quality().id());
+        stack.set(ModDataComponents.QUALITY.get(), this);
     }
 
-    /** Removes quality (used when equipment is melted down). */
+    /** Removes quality and smithing provenance (used when equipment is melted down). */
     public static void clear(ItemStack stack) {
-        stack.removeTagKey(ROOT);
+        stack.remove(ModDataComponents.QUALITY.get());
+        stack.remove(ModDataComponents.DURABILITY_CARRY.get());
+        stack.remove(ModDataComponents.MAKERS_MARK.get());
+        stack.remove(ModDataComponents.RECYCLING.get());
     }
 }

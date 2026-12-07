@@ -21,9 +21,9 @@ public final class HeldWorkpieces {
 
     public static void tick(ItemStack holder, Level level) {
         if (level.isClientSide || (level.getGameTime() % INTERVAL) != 0 || !WorkpieceCodec.isHolding(holder)) return;
-        WorkpieceData piece = WorkpieceCodec.getHeld(holder).orElse(null);
+        WorkpieceData piece = WorkpieceCodec.getHeld(holder, level.registryAccess()).orElse(null);
         if (piece == null) return; // unreadable: the raw payload stays exactly as it is
-        boolean upgrade = WorkpieceCodec.needsUpgrade(holder);
+        boolean upgrade = WorkpieceCodec.needsUpgrade(holder, level.registryAccess());
         ProcessState p = piece.process();
         boolean warm = false;
         for (int h : p.heat) warm |= h > 0;

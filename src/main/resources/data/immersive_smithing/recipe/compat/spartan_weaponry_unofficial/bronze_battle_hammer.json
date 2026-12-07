@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartan_weaponry_unofficial"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "battle_hammer",
+        "bronze"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/bronze"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:bronze",
+  "metal_units": 54,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "spartan_weaponry_unofficial:handle"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartan_weaponry_unofficial:bronze_battle_hammer"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:battle_hammer",
+  "replaces": [
+    "spartan_weaponry_unofficial:bronze_battle_hammer"
+  ]
+}

@@ -1,17 +1,18 @@
 package com.otectus.immersivesmithing.network.packet;
 
-import com.otectus.immersivesmithing.client.ClientPacketHandler;
+import com.otectus.immersivesmithing.ImmersiveSmithing;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * Opens the forge's pattern book: every recipe of the forge's metal, each flagged with what keeps it from being made now
@@ -19,11 +20,21 @@ import java.util.function.Supplier;
  * are the free ones (a committed job's reservation excluded). Protocol 6.
  */
 public record OpenForgeScreenPacket(int sessionId, BlockPos pos, Component familyName, int moltenUnits,
-                                    @org.jetbrains.annotations.Nullable ResourceLocation plan, List<Entry> entries, List<CastOption> castOptions) {
+                                    @Nullable ResourceLocation plan, List<Entry> entries, List<CastOption> castOptions)
+        implements CustomPacketPayload {
 
     public static final int AFFORDABLE = 1;
     public static final int HAS_COMPONENTS = 2;
     public static final int ALLOWED = 4;
+
+    public static final Type<OpenForgeScreenPacket> TYPE = new Type<>(ImmersiveSmithing.id("open_forge_screen"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenForgeScreenPacket> STREAM_CODEC =
+            StreamCodec.ofMember(OpenForgeScreenPacket::encode, OpenForgeScreenPacket::decode);
+
+    @Override
+    public Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
 
     /** One offered recipe. Choosable when every flag is set; otherwise {@code reason} says why not. */
     public record Entry(ResourceLocation recipeId, ItemStack result, int metalUnits, List<ItemStack> auxiliary, int flags,
@@ -47,6 +58,7 @@ public record OpenForgeScreenPacket(int sessionId, BlockPos pos, Component famil
             }
             return name;
         }
+
         public boolean selectable() {
             return flags == (AFFORDABLE | HAS_COMPONENTS | ALLOWED);
         }
@@ -59,10 +71,10 @@ public record OpenForgeScreenPacket(int sessionId, BlockPos pos, Component famil
     /** A cast output: the item, the units one costs, and how many the smith can cast right now (metal and inventory room). */
     public record CastOption(ItemStack item, int unitsEach, int max) {}
 
-    public void encode(FriendlyByteBuf buf) {
+    public void encode(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(sessionId);
         buf.writeBlockPos(pos);
-        buf.writeComponent(familyName);
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, familyName);
         buf.writeVarInt(moltenUnits);
         buf.writeBoolean(plan != null);
         if (plan != null) buf.writeResourceLocation(plan);
@@ -70,10 +82,10 @@ public record OpenForgeScreenPacket(int sessionId, BlockPos pos, Component famil
         writeCastOptions(buf, castOptions);
     }
 
-    public static OpenForgeScreenPacket decode(FriendlyByteBuf buf) {
+    public static OpenForgeScreenPacket decode(RegistryFriendlyByteBuf buf) {
         int id = buf.readVarInt();
         BlockPos pos = buf.readBlockPos();
-        Component name = buf.readComponent();
+        Component name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
         int molten = buf.readVarInt();
         ResourceLocation plan = buf.readBoolean() ? buf.readResourceLocation() : null;
         List<Entry> entries = readEntries(buf);
@@ -81,38 +93,76 @@ public record OpenForgeScreenPacket(int sessionId, BlockPos pos, Component famil
         return new OpenForgeScreenPacket(id, pos, name, molten, plan, entries, casts);
     }
 
-    static void writeEntries(FriendlyByteBuf buf, List<Entry> entries) {
-        buf.writeCollection(entries, (b, e) -> {
-            b.writeResourceLocation(e.recipeId());
-            b.writeItem(e.result());
-            b.writeVarInt(e.metalUnits());
-            b.writeCollection(e.auxiliary(), FriendlyByteBuf::writeItem);
-            b.writeByte(e.flags());
-            b.writeVarInt(e.shortfall());
-            b.writeComponent(e.reason());
-            b.writeCollection(e.alternatives(), (out, choices) -> out.writeCollection(choices, FriendlyByteBuf::writeItem));
-            b.writeBoolean(e.upgrade());
-        });
+    static void writeEntries(RegistryFriendlyByteBuf buf, List<Entry> entries) {
+        buf.writeVarInt(entries.size());
+        for (Entry e : entries) {
+            buf.writeResourceLocation(e.recipeId());
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, e.result());
+            buf.writeVarInt(e.metalUnits());
+            buf.writeVarInt(e.auxiliary().size());
+            for (ItemStack aux : e.auxiliary()) {
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, aux);
+            }
+            buf.writeByte(e.flags());
+            buf.writeVarInt(e.shortfall());
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, e.reason());
+            buf.writeVarInt(e.alternatives().size());
+            for (List<ItemStack> choices : e.alternatives()) {
+                buf.writeVarInt(choices.size());
+                for (ItemStack choice : choices) {
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, choice);
+                }
+            }
+            buf.writeBoolean(e.upgrade());
+        }
     }
 
-    static List<Entry> readEntries(FriendlyByteBuf buf) {
-        return buf.readList(b -> new Entry(b.readResourceLocation(), b.readItem(), b.readVarInt(), b.readList(FriendlyByteBuf::readItem),
-                b.readByte(), b.readVarInt(), b.readComponent(), b.readList(in -> in.readList(FriendlyByteBuf::readItem)), b.readBoolean()));
+    static List<Entry> readEntries(RegistryFriendlyByteBuf buf) {
+        int count = buf.readVarInt();
+        List<Entry> entries = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            ResourceLocation recipeId = buf.readResourceLocation();
+            ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+            int metalUnits = buf.readVarInt();
+            int auxCount = buf.readVarInt();
+            List<ItemStack> aux = new ArrayList<>(auxCount);
+            for (int j = 0; j < auxCount; j++) {
+                aux.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+            }
+            int flags = buf.readByte();
+            int shortfall = buf.readVarInt();
+            Component reason = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf);
+            int altCount = buf.readVarInt();
+            List<List<ItemStack>> alternatives = new ArrayList<>(altCount);
+            for (int j = 0; j < altCount; j++) {
+                int choiceCount = buf.readVarInt();
+                List<ItemStack> choices = new ArrayList<>(choiceCount);
+                for (int k = 0; k < choiceCount; k++) {
+                    choices.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+                }
+                alternatives.add(List.copyOf(choices));
+            }
+            boolean upgrade = buf.readBoolean();
+            entries.add(new Entry(recipeId, result, metalUnits, List.copyOf(aux), flags, shortfall, reason, List.copyOf(alternatives), upgrade));
+        }
+        return List.copyOf(entries);
     }
 
-    static void writeCastOptions(FriendlyByteBuf buf, List<CastOption> options) {
-        buf.writeCollection(options, (b, o) -> {
-            b.writeItem(o.item());
-            b.writeVarInt(o.unitsEach());
-            b.writeVarInt(o.max());
-        });
+    static void writeCastOptions(RegistryFriendlyByteBuf buf, List<CastOption> options) {
+        buf.writeVarInt(options.size());
+        for (CastOption o : options) {
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, o.item());
+            buf.writeVarInt(o.unitsEach());
+            buf.writeVarInt(o.max());
+        }
     }
 
-    static List<CastOption> readCastOptions(FriendlyByteBuf buf) {
-        return buf.readList(b -> new CastOption(b.readItem(), b.readVarInt(), b.readVarInt()));
-    }
-
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketHandler.openForge(this));
+    static List<CastOption> readCastOptions(RegistryFriendlyByteBuf buf) {
+        int count = buf.readVarInt();
+        List<CastOption> options = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            options.add(new CastOption(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf), buf.readVarInt(), buf.readVarInt()));
+        }
+        return List.copyOf(options);
     }
 }

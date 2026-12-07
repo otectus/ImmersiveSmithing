@@ -4,8 +4,8 @@ import com.otectus.immersivesmithing.ImmersiveSmithing;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.animatable.GeoAnimatable;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 /**
@@ -55,7 +55,7 @@ public class StationRigModel<T extends GeoAnimatable> extends GeoModel<T> {
 
     /** The poser runs on every render (GeckoLib's controller pass, with its model-wide clock, is not used for rigs). */
     @Override
-    public void handleAnimations(T animatable, long instanceId, AnimationState<T> animationState) {
+    public void handleAnimations(T animatable, long instanceId, AnimationState<T> animationState, float partialTick) {
         setCustomAnimations(animatable, instanceId, animationState);
     }
 

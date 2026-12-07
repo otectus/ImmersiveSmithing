@@ -2,7 +2,7 @@ package com.otectus.immersivesmithing.client.station;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -25,7 +25,7 @@ public final class ViewRay {
      * matrices points nowhere near the pointer.
      */
     static void capture(RenderLevelStageEvent event) {
-        FORWARD.set(event.getProjectionMatrix()).mul(event.getPoseStack().last().pose());
+        FORWARD.set(event.getProjectionMatrix()).mul(event.getModelViewMatrix());
         valid = Math.abs(FORWARD.determinant()) > 1e-12;
         if (valid) INVERSE.set(FORWARD).invert();
         origin = event.getCamera().getPosition();

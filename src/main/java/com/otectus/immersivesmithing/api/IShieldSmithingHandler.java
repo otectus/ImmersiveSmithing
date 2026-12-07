@@ -2,7 +2,7 @@ package com.otectus.immersivesmithing.api;
 
 import com.otectus.immersivesmithing.quality.QualityData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.ItemAttributeModifierEvent;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 
 /**
  * Shields are efficacy-neutral by default: quality only changes their durability. Shield mods that expose a

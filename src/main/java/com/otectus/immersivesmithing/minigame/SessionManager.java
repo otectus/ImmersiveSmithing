@@ -37,8 +37,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -340,7 +340,7 @@ public final class SessionManager {
 
     private static void cancel(SmithingSession session, @Nullable ServerPlayer player, @Nullable Component reason) {
         unregister(session);
-        MinecraftServer server = player != null ? player.getServer() : net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        MinecraftServer server = player != null ? player.getServer() : net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
         ServerLevel level = server != null ? server.getLevel(session.dimension) : null;
         if (level != null && level.isLoaded(session.pos) && level.getBlockEntity(session.pos) instanceof SmithsForgeBlockEntity forge) {
             forge.endSession();
@@ -394,9 +394,9 @@ public final class SessionManager {
         return Component.translatable("message.immersive_smithing." + key);
     }
 
-    private static void send(ServerPlayer player, Object packet) {
-        if (player instanceof net.minecraftforge.common.util.FakePlayer || player.connection == null) return;
-        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    private static void send(ServerPlayer player, CustomPacketPayload packet) {
+        if (player instanceof net.neoforged.neoforge.common.util.FakePlayer || player.connection == null) return;
+        ModNetwork.toPlayer(player, packet);
     }
 
     private SessionManager() {}

@@ -17,7 +17,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayer;
 
 import java.util.UUID;
 
@@ -58,8 +58,13 @@ final class TestSupport {
     static InteractionResult use(GameTestHelper h, FakePlayer player, double heightInBlock) {
         BlockPos pos = h.absolutePos(STATION);
         Vec3 hit = new Vec3(pos.getX() + 0.5, pos.getY() + heightInBlock, pos.getZ() + 0.99);
-        return h.getLevel().getBlockState(pos).use(h.getLevel(), player, InteractionHand.MAIN_HAND,
-                new BlockHitResult(hit, Direction.SOUTH, pos, false));
+        var state = h.getLevel().getBlockState(pos);
+        var hitResult = new BlockHitResult(hit, Direction.SOUTH, pos, false);
+        var itemResult = state.useItemOn(player.getItemInHand(InteractionHand.MAIN_HAND), h.getLevel(), player, InteractionHand.MAIN_HAND, hitResult);
+        if (itemResult == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            return state.useWithoutItem(h.getLevel(), player, hitResult);
+        }
+        return itemResult.result();
     }
 
     /** A fake player whose next swing is fully charged, as after waiting between swings. */
@@ -85,11 +90,6 @@ final class TestSupport {
         TestPlayer player = new TestPlayer(h.getLevel());
         BlockPos pos = h.absolutePos(STATION);
         player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 1.5);
-        var critAttr = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE
-                .get(new ResourceLocation("random_crits", "critchance"));
-        if (critAttr != null && player.getAttribute(critAttr) != null) {
-            player.getAttribute(critAttr).setBaseValue(0.0);
-        }
         return player;
     }
 
@@ -99,12 +99,24 @@ final class TestSupport {
      */
     static void hold(net.minecraft.world.entity.player.Player player, ItemStack main, ItemStack off) {
         var attributes = player.getAttributes();
-        attributes.removeAttributeModifiers(player.getMainHandItem().getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND));
-        attributes.removeAttributeModifiers(player.getOffhandItem().getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
+        player.getMainHandItem().forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attr, mod) -> {
+            var inst = attributes.getInstance(attr);
+            if (inst != null) inst.removeModifier(mod.id());
+        });
+        player.getOffhandItem().forEachModifier(net.minecraft.world.entity.EquipmentSlot.OFFHAND, (attr, mod) -> {
+            var inst = attributes.getInstance(attr);
+            if (inst != null) inst.removeModifier(mod.id());
+        });
         player.setItemInHand(InteractionHand.MAIN_HAND, main);
         player.setItemInHand(InteractionHand.OFF_HAND, off);
-        attributes.addTransientAttributeModifiers(main.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND));
-        attributes.addTransientAttributeModifiers(off.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.OFFHAND));
+        main.forEachModifier(net.minecraft.world.entity.EquipmentSlot.MAINHAND, (attr, mod) -> {
+            var inst = attributes.getInstance(attr);
+            if (inst != null) inst.addTransientModifier(mod);
+        });
+        off.forEachModifier(net.minecraft.world.entity.EquipmentSlot.OFFHAND, (attr, mod) -> {
+            var inst = attributes.getInstance(attr);
+            if (inst != null) inst.addTransientModifier(mod);
+        });
     }
 
     /** A training target with no armour and plenty of health, so every hit is measured in full. */
@@ -128,7 +140,7 @@ final class TestSupport {
     }
 
     static WorkpieceData workpiece(ItemStack target, int forge, int anvil, boolean faulty, WorkpieceState state) {
-        return new WorkpieceData(target, new ResourceLocation("immersive_smithing", "test"), new ResourceLocation("minecraft", "iron"),
+        return new WorkpieceData(target, ResourceLocation.fromNamespaceAndPath("immersive_smithing", "test"), ResourceLocation.fromNamespaceAndPath("minecraft", "iron"),
                 target.getItem() == net.minecraft.world.item.Items.IRON_PICKAXE ? 27 : 18,
                 forge, anvil, faulty, state, EquipmentClassifier.classify(target));
     }

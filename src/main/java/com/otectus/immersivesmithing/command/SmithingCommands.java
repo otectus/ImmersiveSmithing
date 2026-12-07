@@ -53,7 +53,7 @@ public final class SmithingCommands {
                 .then(Commands.literal("process").executes(SmithingCommands::process))
                 .then(Commands.literal("catalog").then(Commands.argument("modid", com.mojang.brigadier.arguments.StringArgumentType.word())
                         .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(
-                                net.minecraftforge.fml.ModList.get().getMods().stream().map(m -> m.getModId()), builder))
+                                net.neoforged.fml.ModList.get().getMods().stream().map(m -> m.getModId()), builder))
                         .executes(SmithingCommands::catalog)))
                 .then(Commands.literal("session").executes(SmithingCommands::sessions)));
     }
@@ -178,7 +178,7 @@ public final class SmithingCommands {
 
     private static int report(CommandContext<CommandSourceStack> c) {
         CompatibilityReport report = SmithingData.current().report();
-        Path dir = c.getSource().getServer().getServerDirectory().toPath().resolve("logs");
+        Path dir = c.getSource().getServer().getServerDirectory().resolve("logs");
         try {
             Path file = report.write(dir);
             report.lines().forEach(ImmersiveSmithing.LOGGER::info);
@@ -192,7 +192,7 @@ public final class SmithingCommands {
 
     /** Recipe-to-process coverage of the running server. */
     private static int process(CommandContext<CommandSourceStack> c) {
-        Path dir = c.getSource().getServer().getServerDirectory().toPath().resolve("logs");
+        Path dir = c.getSource().getServer().getServerDirectory().resolve("logs");
         try {
             Path file = com.otectus.immersivesmithing.work.ProcessReport.write(dir);
             send(c, Component.translatable("command.immersive_smithing.process.written", file.toString(),
@@ -206,7 +206,7 @@ public final class SmithingCommands {
 
     private static int catalog(CommandContext<CommandSourceStack> c) {
         String modId = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "modid");
-        Path dir = c.getSource().getServer().getServerDirectory().toPath().resolve("logs");
+        Path dir = c.getSource().getServer().getServerDirectory().resolve("logs");
         try {
             var catalog = com.otectus.immersivesmithing.recipe.WeaponCatalog.build(modId, c.getSource().getServer().registryAccess());
             Path file = com.otectus.immersivesmithing.recipe.WeaponCatalog.write(dir, modId, c.getSource().getServer().registryAccess());

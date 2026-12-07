@@ -1,30 +1,30 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "silentgear"
     },
     {
-      "type": "forge:not",
+      "type": "neoforge:not",
       "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:ingots/azure_silver"
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/azure_silver"
       }
     }
   ],
-  "family": "forge:azure_silver",
-  "display_name": "material.forge.azure_silver",
+  "family": "c:azure_silver",
+  "display_name": "material.c.azure_silver",
   "sources": [
     {
-      "tag": "forge:ingots/azure_silver",
+      "tag": "c:ingots/azure_silver",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/azure_silver",
+      "tag": "c:nuggets/azure_silver",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/azure_silver",
+      "tag": "c:storage_blocks/azure_silver",
       "units": 81
     }
   ],

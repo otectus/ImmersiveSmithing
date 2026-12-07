@@ -3,6 +3,7 @@ package com.otectus.immersivesmithing.compat.epicknights;
 import com.otectus.immersivesmithing.quality.ProjectileEfficacy;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 
 /** Scope of the pinned item's native use call. No inventory search, client-supplied value, or new ammo ownership. */
@@ -19,11 +20,12 @@ public final class ArtilleryThrow {
     public static void snapshot(Entity projectile) {
         Use use = CURRENT.get();
         if (use == null || projectile.level().isClientSide()) return;
-        projectile.getPersistentData().put(STACK, use.stack().copyWithCount(1).save(new net.minecraft.nbt.CompoundTag()));
+        Tag saved = use.stack().copyWithCount(1).saveOptional(projectile.registryAccess());
+        projectile.getPersistentData().put(STACK, saved);
         ProjectileEfficacy.epicSnapshot(projectile, use.stack());
     }
     public static ItemStack stored(Entity projectile) {
-        return ItemStack.of(projectile.getPersistentData().getCompound(STACK));
+        return ItemStack.parseOptional(projectile.registryAccess(), projectile.getPersistentData().getCompound(STACK));
     }
     private ArtilleryThrow() {}
 }

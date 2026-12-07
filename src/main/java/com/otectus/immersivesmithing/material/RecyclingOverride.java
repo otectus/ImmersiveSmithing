@@ -18,14 +18,14 @@ public record RecyclingOverride(@Nullable ResourceLocation item, @Nullable TagKe
                                 @Nullable ResourceLocation family, int units) {
 
     public static RecyclingOverride fromJson(JsonObject json) {
-        ResourceLocation item = json.has("item") ? new ResourceLocation(GsonHelper.getAsString(json, "item")) : null;
-        TagKey<Item> tag = json.has("tag") ? ItemTags.create(new ResourceLocation(GsonHelper.getAsString(json, "tag"))) : null;
+        ResourceLocation item = json.has("item") ? ResourceLocation.parse(GsonHelper.getAsString(json, "item")) : null;
+        TagKey<Item> tag = json.has("tag") ? ItemTags.create(ResourceLocation.parse(GsonHelper.getAsString(json, "tag"))) : null;
         if (item == null && tag == null) throw new JsonParseException("Recycling override needs an 'item' or a 'tag'");
         boolean recyclable = GsonHelper.getAsBoolean(json, "recyclable", true);
         ResourceLocation family = null;
         int units = 0;
         if (recyclable) {
-            family = new ResourceLocation(GsonHelper.getAsString(json, "family"));
+            family = ResourceLocation.parse(GsonHelper.getAsString(json, "family"));
             units = GsonHelper.getAsInt(json, "units");
             if (units <= 0) throw new JsonParseException("Recycling units must be positive");
         }

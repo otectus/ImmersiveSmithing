@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "bronzeaddition_epicknights"
+    },
+    {
+      "type": "immersive_smithing:mod_version",
+      "modid": "bronzeaddition_epicknights",
+      "versions": "[1.0.61.20.1]"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "bronzeaddition_epicknights:bronze_armor_boots"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "source_policy": "epic_knights",
+  "material": "c:bronze",
+  "result": {
+    "id": "bronzeaddition_epicknights:bronze_armor_boots"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:boots"
+}

@@ -1,10 +1,11 @@
 package com.otectus.immersivesmithing.mixin;
 
 import com.otectus.immersivesmithing.compat.Integrations;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,14 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets = {"com.magistuarmory.item.crafting.HeraldryRecipe",
         "com.magistuarmory.item.crafting.ArmorDecorationRecipe"}, remap = false)
 public abstract class EpicHeraldryNameMixin {
-    @Inject(method = "assemble(Lnet/minecraft/world/inventory/CraftingContainer;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
-    private void immersiveSmithing$personalName(CraftingContainer input, RegistryAccess access, CallbackInfoReturnable<ItemStack> cir) {
+    @Inject(method = "assemble(Lnet/minecraft/world/item/crafting/CraftingInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
+    private void immersiveSmithing$personalName(CraftingInput input, HolderLookup.Provider access, CallbackInfoReturnable<ItemStack> cir) {
         ItemStack result = cir.getReturnValue();
         if (result.isEmpty() || !Integrations.enabled(BuiltInRegistries.ITEM.getKey(result.getItem()).getNamespace())) return;
-        for (int slot = 0; slot < input.getContainerSize(); slot++) {
+        for (int slot = 0; slot < input.size(); slot++) {
             ItemStack base = input.getItem(slot);
-            if (base.is(result.getItem()) && base.hasCustomHoverName()) {
-                result.setHoverName(base.getHoverName().copy());
+            if (base.is(result.getItem()) && base.has(DataComponents.CUSTOM_NAME)) {
+                result.set(DataComponents.CUSTOM_NAME, base.getHoverName().copy());
                 return;
             }
         }

@@ -1,0 +1,31 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "epicfight"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "epicfight:netherite_spear"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:netherite",
+  "metal_units": 18,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "item": "minecraft:stick"
+      },
+      "count": 3
+    }
+  ],
+  "result": {
+    "id": "epicfight:netherite_spear"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:spear",
+  "replaces": [
+    "epicfight:netherite_spear"
+  ]
+}

@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,8 +41,8 @@ public final class SigningService {
         if (!canSign(stack, player)) return;
         if (anvil != null) STAMPS.put(player.getUUID(), net.minecraft.core.GlobalPos.of(player.level().dimension(), anvil.immutable()));
         else STAMPS.remove(player.getUUID());
-        if (player instanceof net.minecraftforge.common.util.FakePlayer || player.connection == null) return;
-        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenMakersMarkPacket(slot, stack.copy()));
+        if (player instanceof net.neoforged.neoforge.common.util.FakePlayer || player.connection == null) return;
+        ModNetwork.toPlayer(player, new OpenMakersMarkPacket(slot, stack.copy()));
     }
 
     /** Signs exactly the piece the screen was opened for; anything else now in that slot is refused. */

@@ -19,6 +19,7 @@ import com.otectus.immersivesmithing.workpiece.WorkpieceCodec;
 import com.otectus.immersivesmithing.workpiece.WorkpieceData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -37,11 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -120,17 +117,11 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
     @Nullable
     private UUID sessionOwner;
 
-    private final LazyOptional<IItemHandler> metalInput = LazyOptional.of(() -> new InputHandler(true));
-    private final LazyOptional<IItemHandler> fuelInput = LazyOptional.of(() -> new InputHandler(false));
+    private final IItemHandler metalInput = new InputHandler(true);
+    private final IItemHandler fuelInput = new InputHandler(false);
 
     public SmithsForgeBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.SMITHS_FORGE.get(), pos, state);
-    }
-
-    /** The book, drawing and supply bundle rise above the rim; retain normal frustum culling. */
-    @Override
-    public net.minecraft.world.phys.AABB getRenderBoundingBox() {
-        return new net.minecraft.world.phys.AABB(worldPosition).expandTowards(0, 0.5, 0);
     }
 
     // ---------------------------------------------------------------- queries
@@ -288,7 +279,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
             int existingUnits = depositUnits();
             ItemStack added = stack.copyWithCount(fit);
             Deposit last = deposits.isEmpty() ? null : deposits.get(deposits.size() - 1);
-            if (last != null && last.unitsEach() == r.unitsEach() && ItemStack.isSameItemSameTags(last.stack(), added)
+            if (last != null && last.unitsEach() == r.unitsEach() && ItemStack.isSameItemSameComponents(last.stack(), added)
                     && last.stack().getCount() + fit <= last.stack().getMaxStackSize()) {
                 last.stack().grow(fit);
             } else {
@@ -351,7 +342,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         if (stack.isEmpty()) return false;
         if (stack.is(Items.LAVA_BUCKET)) return true;
         if (stack.hasCraftingRemainingItem()) return false;
-        if (ForgeHooks.getBurnTime(stack, RecipeType.SMELTING) <= 0) return false;
+        if (stack.getBurnTime(RecipeType.SMELTING) <= 0) return false;
         if (!com.otectus.immersivesmithing.compat.mazusfurnaces.MazusFurnacesCompat.isForgeFuelAllowed(stack)) return false;
         return stack.is(ModTags.FORGE_FUELS) || ServerConfig.get(ServerConfig.ACCEPT_ANY_FURNACE_FUEL);
     }
@@ -360,7 +351,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         if (isLocked()) return fail(error, Result.LOCKED);
         if (!isFuel(stack) || stack.is(Items.LAVA_BUCKET)) return fail(error, Result.NOT_FUEL);
         if (lavaTicks > 0) return fail(error, Result.LAVA_PRESENT);
-        if (!fuel.isEmpty() && !ItemStack.isSameItemSameTags(fuel, stack)) return fail(error, Result.DIFFERENT_FUEL);
+        if (!fuel.isEmpty() && !ItemStack.isSameItemSameComponents(fuel, stack)) return fail(error, Result.DIFFERENT_FUEL);
         int fit = Math.min(Math.min(max, stack.getCount()), stack.getMaxStackSize() - fuel.getCount());
         if (fit <= 0) return fail(error, Result.FULL);
         if (!simulate) {
@@ -574,7 +565,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         if (burnTicks <= 0) {
             if (!fuel.isEmpty() && fuelAllowed(required, fuel)) {
                 double multiplier = ServerConfig.get(ServerConfig.FUEL_CONSUMPTION_MULTIPLIER);
-                int ticks = (int) Math.max(1, ForgeHooks.getBurnTime(fuel, RecipeType.SMELTING) / multiplier);
+                int ticks = (int) Math.max(1, fuel.getBurnTime(RecipeType.SMELTING) / multiplier);
                 burningFuel = fuel.copyWithCount(1);
                 fuel.shrink(1);
                 if (fuel.isEmpty()) fuel = ItemStack.EMPTY;
@@ -773,28 +764,28 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
     // ---------------------------------------------------------------- persistence
 
     @Override
-    protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
-        writeState(tag, true);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        writeState(tag, registries, true);
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         family = tag.contains("Family") ? ResourceLocation.tryParse(tag.getString("Family")) : null;
         familyTint = tag.contains("Tint") ? tag.getInt("Tint") : MaterialFamily.DEFAULT_TINT;
         deposits.clear();
         ListTag list = tag.getList("Deposits", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag d = list.getCompound(i);
-            ItemStack stack = ItemStack.of(d.getCompound("Stack"));
+            ItemStack stack = parseCompatStack(d.getCompound("Stack"), registries);
             int units = d.getInt("Units");
             if (!stack.isEmpty() && units > 0) deposits.add(new Deposit(stack, units));
         }
         moltenUnits = Math.max(0, tag.getInt("Molten"));
         meltTicks = tag.getInt("MeltTicks");
-        fuel = ItemStack.of(tag.getCompound("Fuel"));
-        burningFuel = ItemStack.of(tag.getCompound("Burning"));
+        fuel = tag.contains("Fuel", Tag.TAG_COMPOUND) ? parseCompatStack(tag.getCompound("Fuel"), registries) : ItemStack.EMPTY;
+        burningFuel = tag.contains("Burning", Tag.TAG_COMPOUND) ? parseCompatStack(tag.getCompound("Burning"), registries) : ItemStack.EMPTY;
         burnTicks = tag.getInt("BurnTicks");
         burnTicksTotal = tag.getInt("BurnTotal");
         lavaTicks = tag.getInt("Lava");
@@ -809,41 +800,51 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         job = null;
         jobRaw = null;
         if (tag.contains("Job", Tag.TAG_COMPOUND)) {
-            job = ForgeJob.load(tag.getCompound("Job"), full);
+            job = ForgeJob.load(tag.getCompound("Job"), registries, full);
             if (job == null && full) jobRaw = tag.getCompound("Job").copy();
         }
         rest = null;
         restRaw = null;
         if (tag.contains("Rest", Tag.TAG_COMPOUND)) {
-            WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Rest"));
+            WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Rest"), registries);
             if (read.ok()) rest = read.data();
             else restRaw = tag.getCompound("Rest").copy();
         }
         legacyEscrow.clear();
-        // Saves from before jobs: escrow without a job belonged to a minigame session that cannot survive a reload, so it is
-        // refunded at the forge exactly once, as it always was. It is never mistaken for a committed billet.
         ListTag esc = tag.getList("Escrow", Tag.TAG_COMPOUND);
         for (int i = 0; i < esc.size(); i++) {
-            ItemStack stack = ItemStack.of(esc.getCompound(i));
+            ItemStack stack = parseCompatStack(esc.getCompound(i), registries);
             if (!stack.isEmpty()) legacyEscrow.add(stack);
         }
     }
 
-    private void writeState(CompoundTag tag, boolean full) {
+    private static ItemStack parseCompatStack(CompoundTag raw, HolderLookup.Provider registries) {
+        if (raw.isEmpty()) return ItemStack.EMPTY;
+        if (!raw.contains("count") && raw.contains("Count", Tag.TAG_ANY_NUMERIC)) {
+            CompoundTag normalized = raw.copy();
+            normalized.putInt("count", Math.max(1, normalized.getInt("Count")));
+            normalized.remove("Count");
+            return ItemStack.parseOptional(registries, normalized);
+        }
+        return ItemStack.parseOptional(registries, raw);
+    }
+
+    private void writeState(CompoundTag tag, HolderLookup.Provider registries, boolean full) {
         if (family != null) tag.putString("Family", family.toString());
         tag.putInt("Tint", familyTint);
         ListTag list = new ListTag();
         for (Deposit d : deposits) {
+            if (d.stack().isEmpty()) continue;
             CompoundTag c = new CompoundTag();
-            c.put("Stack", d.stack().save(new CompoundTag()));
+            c.put("Stack", d.stack().save(registries));
             c.putInt("Units", d.unitsEach());
             list.add(c);
         }
         tag.put("Deposits", list);
         tag.putInt("Molten", moltenUnits);
         tag.putInt("MeltTicks", meltTicks);
-        tag.put("Fuel", fuel.save(new CompoundTag()));
-        tag.put("Burning", burningFuel.save(new CompoundTag()));
+        tag.put("Fuel", fuel.saveOptional(registries));
+        tag.put("Burning", burningFuel.saveOptional(registries));
         tag.putInt("BurnTicks", burnTicks);
         tag.putInt("BurnTotal", burnTicksTotal);
         tag.putInt("Lava", lavaTicks);
@@ -854,22 +855,24 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         tag.putInt("Air", air);
         tag.putLong("LastPump", lastPump);
         if (plan != null) tag.putString("Plan", plan.toString());
-        if (job != null) tag.put("Job", job.save(full));
+        if (job != null) tag.put("Job", job.save(registries, full));
         else if (jobRaw != null && full) tag.put("Job", jobRaw);
-        if (rest != null) tag.put("Rest", WorkpieceCodec.save(rest));
+        if (rest != null) tag.put("Rest", WorkpieceCodec.save(rest, registries));
         else if (restRaw != null && full) tag.put("Rest", restRaw);
         if (full && !legacyEscrow.isEmpty()) {
             ListTag esc = new ListTag();
-            for (ItemStack stack : legacyEscrow) esc.add(stack.save(new CompoundTag()));
+            for (ItemStack stack : legacyEscrow) {
+                if (!stack.isEmpty()) esc.add(stack.save(registries));
+            }
             tag.put("Escrow", esc);
         }
         if (!full) tag.putBoolean("Partial", true);
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
-        CompoundTag tag = super.getUpdateTag();
-        writeState(tag, false);
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        writeState(tag, registries, false);
         return tag;
     }
 
@@ -880,9 +883,9 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
 
     /** Every update replaces the client copy, so a cancelled job or a taken piece never lingers on screen. */
     @Override
-    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket packet) {
+    public void onDataPacket(net.minecraft.network.Connection net, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
         CompoundTag tag = packet.getTag();
-        if (tag != null) load(tag);
+        if (tag != null) loadAdditional(tag, registries);
     }
 
     private void changed(boolean sync) {
@@ -904,14 +907,13 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
 
     // ---------------------------------------------------------------- automation
 
-    @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER && side != null && ServerConfig.get(ServerConfig.ENABLE_AUTOMATION)) {
-            String face = relativeFace(side);
-            if (ServerConfig.list(ServerConfig.FORGE_METAL_FACES).contains(face)) return metalInput.cast();
-            if (ServerConfig.list(ServerConfig.FORGE_FUEL_FACES).contains(face)) return fuelInput.cast();
-        }
-        return super.getCapability(cap, side);
+    @Nullable
+    public IItemHandler itemHandlerForSide(@Nullable Direction side) {
+        if (side == null || !ServerConfig.get(ServerConfig.ENABLE_AUTOMATION)) return null;
+        String face = relativeFace(side);
+        if (ServerConfig.list(ServerConfig.FORGE_METAL_FACES).contains(face)) return metalInput;
+        if (ServerConfig.list(ServerConfig.FORGE_FUEL_FACES).contains(face)) return fuelInput;
+        return null;
     }
 
     /** The face name as seen on a north-facing forge, so config is independent of placement. */
@@ -920,13 +922,6 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         Direction facing = getBlockState().hasProperty(SmithsForgeBlock.FACING) ? getBlockState().getValue(SmithsForgeBlock.FACING) : Direction.NORTH;
         int turns = (side.get2DDataValue() - facing.get2DDataValue() + 4) % 4;
         return Direction.from2DDataValue(Direction.NORTH.get2DDataValue() + turns).getName();
-    }
-
-    @Override
-    public void invalidateCaps() {
-        super.invalidateCaps();
-        metalInput.invalidate();
-        fuelInput.invalidate();
     }
 
     /** Insert-only handler. Automation can load metal or fuel but never extract, plan, commit or work a billet. */
@@ -980,7 +975,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
 
     // ---------------------------------------------------------------- GeckoLib (presentation only)
 
-    private final software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache geoCache =
+    private final software.bernie.geckolib.animatable.instance.AnimatableInstanceCache geoCache =
             software.bernie.geckolib.util.GeckoLibUtil.createInstanceCache(this);
 
     /**
@@ -988,13 +983,13 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
      * block entity's synchronised state ({@code GeoClip}), so nothing here is ever triggered and nothing is saved.
      */
     @Override
-    public void registerControllers(software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new software.bernie.geckolib.core.animation.AnimationController<>(this, "presentation", 0,
-                state -> software.bernie.geckolib.core.object.PlayState.STOP));
+    public void registerControllers(software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new software.bernie.geckolib.animation.AnimationController<>(this, "presentation", 0,
+                state -> software.bernie.geckolib.animation.PlayState.STOP));
     }
 
     @Override
-    public software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
+    public software.bernie.geckolib.animatable.instance.AnimatableInstanceCache getAnimatableInstanceCache() {
         return geoCache;
     }
 

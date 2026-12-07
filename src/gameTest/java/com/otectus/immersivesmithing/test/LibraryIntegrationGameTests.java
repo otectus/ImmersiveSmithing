@@ -23,10 +23,10 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.InputStream;
 import java.io.Reader;
@@ -51,14 +51,14 @@ import java.util.UUID;
 public final class LibraryIntegrationGameTests {
 
     private static WorkEventPacket event(long serial, int type, int piece) {
-        return new WorkEventPacket(new ResourceLocation("minecraft", "overworld"), new BlockPos(4, 64, -2), 7, serial, type, 42,
+        return new WorkEventPacket(ResourceLocation.fromNamespaceAndPath("minecraft", "overworld"), new BlockPos(4, 64, -2), 7, serial, type, 42,
                 UUID.nameUUIDFromBytes(new byte[]{1}), WorkEvents.HAND_OFF, 3, 0.5F, 1.0F, 0.25F, 0.8F, WorkEvents.HEAVY_BIT | 2, piece, 1234L);
     }
 
     @GameTest(template = "empty")
     public static void workEventsRoundTripAndRefuseOutOfRange(GameTestHelper h) {
         WorkEventPacket sent = event(99L, WorkEvents.STRIKE, 17);
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
         sent.encode(buf);
         WorkEventPacket read = WorkEventPacket.decode(buf);
         if (!sent.equals(read) || !read.valid()) h.fail("a work event did not survive encoding: " + read);
@@ -76,9 +76,9 @@ public final class LibraryIntegrationGameTests {
 
     @GameTest(template = "empty")
     public static void smithPosesRoundTrip(GameTestHelper h) {
-        SmithPosePacket sent = new SmithPosePacket(5, UUID.randomUUID(), new ResourceLocation("minecraft", "the_nether"), new BlockPos(-3, 70, 9), 2,
+        SmithPosePacket sent = new SmithPosePacket(5, UUID.randomUUID(), ResourceLocation.fromNamespaceAndPath("minecraft", "the_nether"), new BlockPos(-3, 70, 9), 2,
                 1, 4000L);
-        FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
         sent.encode(buf);
         SmithPosePacket read = SmithPosePacket.decode(buf);
         if (!sent.equals(read) || !read.valid()) h.fail("a smith pose did not survive encoding: " + read);
@@ -131,7 +131,7 @@ public final class LibraryIntegrationGameTests {
             if (!serials.add(e.serial()) || e.serial() <= last) h.fail("serials not unique and rising at " + e);
             last = e.serial();
             if (!player.getUUID().equals(e.actor()) || e.actorId() != player.getId()) h.fail("event without its smith: " + e);
-            switch (e.type()) {
+            switch (e.eventType()) {
                 case WorkEvents.STRIKE -> {
                     strikes++;
                     if (e.hand() != WorkEvents.HAND_MAIN) h.fail("a blow with the hammer in the main hand reported hand " + e.hand());
@@ -142,8 +142,8 @@ public final class LibraryIntegrationGameTests {
                 default -> {
                 }
             }
-            if (drawn && e.type() != WorkEvents.PUMP && e.type() != WorkEvents.TURN && e.piece() != 0) pieceKeys.add(e.piece());
-            if (e.type() != WorkEvents.PUMP && e.hand() == WorkEvents.HAND_NONE && e.type() != WorkEvents.COMPLETE && e.type() != WorkEvents.SHAPED) {
+            if (drawn && e.eventType() != WorkEvents.PUMP && e.eventType() != WorkEvents.TURN && e.piece() != 0) pieceKeys.add(e.piece());
+            if (e.eventType() != WorkEvents.PUMP && e.hand() == WorkEvents.HAND_NONE && e.eventType() != WorkEvents.COMPLETE && e.eventType() != WorkEvents.SHAPED) {
                 h.fail("a hand action without a hand: " + e);
             }
         }
@@ -268,7 +268,7 @@ public final class LibraryIntegrationGameTests {
             if (!Files.exists(file)) h.fail("no tutorial bench " + bench);
             CompoundTag tag;
             try (InputStream in = Files.newInputStream(file)) {
-                tag = NbtIo.readCompressed(in);
+                tag = NbtIo.readCompressed(in, net.minecraft.nbt.NbtAccounter.unlimitedHeap());
             }
             if (tag.getList("size", 3).size() != 3 || tag.getList("blocks", 10).isEmpty()) h.fail(bench + " is not a structure template");
             boolean station = false;

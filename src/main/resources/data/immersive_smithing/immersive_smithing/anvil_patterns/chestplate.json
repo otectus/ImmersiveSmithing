@@ -49,6 +49,6 @@
   "jitter": 0.03,
   "time_multiplier": 1.0,
   "categories": [
-    "forge:armors/chestplates"
+    "minecraft:chest_armor"
   ]
 }

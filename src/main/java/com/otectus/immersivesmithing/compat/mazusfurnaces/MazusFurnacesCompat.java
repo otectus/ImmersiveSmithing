@@ -8,7 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 /**
  * Runtime rules for Mazu's Furnaces: raw-ore smelting veto, minimum bloomery fuel temperature (900 C), and bridge
@@ -19,8 +19,8 @@ public final class MazusFurnacesCompat {
     public static final String OVERGEARED_COMPAT_MOD_ID = "mazusfurnaces_overgeared_compat";
     public static final int MIN_FORGE_FUEL_TEMP = 900;
 
-    private static final TagKey<Item> FORGE_ORES = TagKey.create(Registries.ITEM, new ResourceLocation("forge", "ores"));
-    private static final TagKey<Item> FORGE_RAW_MATERIALS = TagKey.create(Registries.ITEM, new ResourceLocation("forge", "raw_materials"));
+    private static final TagKey<Item> C_ORES = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+    private static final TagKey<Item> C_RAW_MATERIALS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "raw_materials"));
 
     public static boolean isLoaded() {
         return ModList.get() != null && ModList.get().isLoaded(MOD_ID);
@@ -37,7 +37,7 @@ public final class MazusFurnacesCompat {
     /** Prevents raw ore / ore blocks from bypassing bloomery smelting directly into the Smith's Forge reservoir. */
     public static boolean isRawOreBlocked(ItemStack stack) {
         if (!isActive() || stack.isEmpty()) return false;
-        if (stack.is(FORGE_ORES) || stack.is(FORGE_RAW_MATERIALS)) return true;
+        if (stack.is(C_ORES) || stack.is(C_RAW_MATERIALS)) return true;
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         return path.startsWith("raw_") || path.endsWith("_ore");
     }

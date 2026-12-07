@@ -31,29 +31,29 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.AdvancementEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.AdvancementEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Gameplay events (Forge bus). */
-@Mod.EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID)
 public final class CommonEvents {
     private static final String GUIDE_GRANTED = "immersive_smithing_guide_granted";
 
@@ -95,13 +95,13 @@ public final class CommonEvents {
         byte[] toml = ServerConfigSource.effectiveToml();
         if (toml == null) return;
         for (ServerPlayer player : joining != null ? java.util.List.of(joining) : event.getPlayerList().getPlayers()) {
-            if (isRemote(player)) ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ConfigSyncPacket(toml));
+            if (isRemote(player)) ModNetwork.toPlayer(player, new ConfigSyncPacket(toml));
         }
     }
 
     /** A connection that does not share this server's JVM (a dedicated server's players, LAN guests). */
     private static boolean isRemote(ServerPlayer player) {
-        return !(player instanceof FakePlayer) && player.connection != null && !player.connection.connection.isMemoryConnection();
+        return !(player instanceof FakePlayer) && player.connection != null && !player.connection.getConnection().isMemoryConnection();
     }
 
     /** A shared config that could not be read: the host of an integrated server is told, in red, which file and why. */
@@ -137,20 +137,19 @@ public final class CommonEvents {
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    public static void onServerTick(ServerTickEvent.Post event) {
         SessionManager.tick(event.getServer());
         com.otectus.immersivesmithing.work.WorkLeases.tick(event.getServer());
     }
 
     /** Jade 11 cannot request data for a block without a block entity. Send the looked-at grindstone's quote ourselves. */
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
                 || player instanceof FakePlayer || player.tickCount % 10 != 0) return;
         if (player.pick(ServerConfig.get(ServerConfig.MAX_STATION_DISTANCE), 1F, false) instanceof BlockHitResult hit) {
             GrindstonePreview.forPlayer(player, hit.getBlockPos()).ifPresent(preview ->
-                    ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GrindstonePreviewPacket(preview)));
+                    ModNetwork.toPlayer(player, new GrindstonePreviewPacket(preview)));
         }
     }
 
@@ -190,7 +189,7 @@ public final class CommonEvents {
         if (!(block instanceof SmithsForgeBlock || block instanceof SmithsAnvilBlock || block instanceof SmithsTroughBlock
                 || block instanceof SmithsGrindstoneBlock)) return;
         ItemStack held = event.getItemStack();
-        if (!held.isEmpty() && !(held.getItem() instanceof BlockItem)) event.setUseBlock(Event.Result.ALLOW);
+        if (!held.isEmpty() && !(held.getItem() instanceof BlockItem)) event.setUseBlock(TriState.TRUE);
     }
 
     /**
@@ -224,7 +223,7 @@ public final class CommonEvents {
     /** The first smithing advancement hands out the Smithing Guide, once per player. */
     @SubscribeEvent
     public static void onAdvancement(AdvancementEvent.AdvancementEarnEvent event) {
-        if (!event.getAdvancement().getId().equals(ImmersiveSmithing.id("the_trade"))) return;
+        if (!event.getAdvancement().id().equals(ImmersiveSmithing.id("the_trade"))) return;
         if (!(event.getEntity() instanceof ServerPlayer player) || !ServerConfig.get(ServerConfig.GRANT_GUIDE_BOOK_AUTOMATICALLY)) return;
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         if (persisted.getBoolean(GUIDE_GRANTED)) return;

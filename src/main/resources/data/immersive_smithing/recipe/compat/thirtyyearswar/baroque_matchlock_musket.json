@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thirtyyearswar"
+    },
+    {
+      "type": "immersive_smithing:mod_version",
+      "modid": "thirtyyearswar",
+      "versions": "[1.3]"
+    },
+    {
+      "type": "neoforge:item_exists",
+      "item": "thirtyyearswar:baroque_matchlock_musket"
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "source_policy": "epic_knights",
+  "material": "c:steel",
+  "result": {
+    "id": "thirtyyearswar:baroque_matchlock_musket"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:heavy_crossbow"
+}

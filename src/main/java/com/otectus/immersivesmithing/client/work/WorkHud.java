@@ -189,7 +189,7 @@ public final class WorkHud {
                     if (job.drawable()) out.add(Line.text(Component.translatable("hud.immersive_smithing.ready_to_draw"), GOOD));
                     if (ThermalRules.coolest(job.heat) > job.thermal.workableMax()) out.add(Line.text(Component.translatable("hud.immersive_smithing.too_hot"), WARN));
                 } else {
-                    var recipe = forge.plan() == null ? null : level.getRecipeManager().byKey(forge.plan()).map(r -> (Recipe<?>) r).orElse(null);
+                    var recipe = forge.plan() == null ? null : level.getRecipeManager().byKey(forge.plan()).map(r -> (Recipe<?>) r.value()).orElse(null);
                     out.add(Line.text(recipe != null ? Component.translatable("hud.immersive_smithing.plan", recipe.getResultItem(level.registryAccess()).getHoverName())
                             : Component.translatable("hud.immersive_smithing.no_plan"), TEXT));
                     out.add(Line.text(Component.translatable("hud.immersive_smithing.molten", MaterialUnits.describe(forge.moltenUnits())), DIM));

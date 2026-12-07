@@ -7,8 +7,8 @@ import com.otectus.immersivesmithing.quality.QualityData;
 import com.otectus.immersivesmithing.quality.RandomQuality;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.fml.ModList;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.otectus.immersivesmithing.registry.ModItems;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.npc.VillagerProfession;
@@ -16,10 +16,11 @@ import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraftforge.event.village.VillagerTradesEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.neoforge.event.village.VillagerTradesEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -29,7 +30,7 @@ import java.util.function.Supplier;
  * a random quality centred on Standard/Fine; Masterwork is uncommon and Faulty is never sold unless enabled.
  * Every listing checks the config when the offer is generated, so disabling trades needs no restart.
  */
-@Mod.EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID)
+@EventBusSubscriber(modid = ImmersiveSmithing.MOD_ID)
 public final class SmithingVillagerTrades {
 
     @SubscribeEvent
@@ -66,15 +67,15 @@ public final class SmithingVillagerTrades {
     private static VillagerTrades.ItemListing sell(Supplier<? extends Item> item, int emeralds, int maxUses, int xp) {
         return (trader, random) -> {
             if (!ServerConfig.get(ServerConfig.ENABLE_VILLAGER_TRADES)) return null;
-            return new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), new ItemStack(item.get()), maxUses, xp, 0.05F);
+            return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), new ItemStack(item.get()), maxUses, xp, 0.05F);
         };
     }
 
     /** A forged offer for another mod's item, added only when that mod (the item's namespace) is loaded. */
     private static void modded(Int2ObjectMap<List<VillagerTrades.ItemListing>> trades, int level, String itemId, int emeralds, int xp) {
-        ResourceLocation id = new ResourceLocation(itemId);
-        if (!ModList.get().isLoaded(id.getNamespace()) || !ForgeRegistries.ITEMS.containsKey(id)) return;
-        Item item = ForgeRegistries.ITEMS.getValue(id);
+        ResourceLocation id = ResourceLocation.parse(itemId);
+        if (!ModList.get().isLoaded(id.getNamespace()) || !BuiltInRegistries.ITEM.containsKey(id)) return;
+        Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
         if (item == null || item == Items.AIR) return;
         trades.get(level).add(forged(() -> item, emeralds, xp));
     }
@@ -84,7 +85,7 @@ public final class SmithingVillagerTrades {
             if (!ServerConfig.get(ServerConfig.ENABLE_VILLAGER_TRADES)) return null;
             ItemStack stack = new ItemStack(item.get());
             randomQuality(random).apply(stack);
-            return new MerchantOffer(new ItemStack(Items.EMERALD, emeralds), stack, 3, xp, 0.2F);
+            return new MerchantOffer(new ItemCost(Items.EMERALD, emeralds), stack, 3, xp, 0.2F);
         };
     }
 

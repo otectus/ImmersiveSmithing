@@ -135,7 +135,7 @@ public record ProcessProfile(ResourceLocation id, ResourceLocation visual, @Null
     public static ProcessProfile fromJson(ResourceLocation id, JsonObject json) {
         int schema = GsonHelper.getAsInt(json, "schema_version", SCHEMA_VERSION);
         if (schema != SCHEMA_VERSION) throw new JsonParseException("schema_version " + schema + " is not supported (expected " + SCHEMA_VERSION + ")");
-        ResourceLocation visual = json.has("workpiece_profile") ? new ResourceLocation(GsonHelper.getAsString(json, "workpiece_profile")) : id;
+        ResourceLocation visual = json.has("workpiece_profile") ? ResourceLocation.parse(GsonHelper.getAsString(json, "workpiece_profile")) : id;
         ThermalProfile heat = json.has("heat") ? ThermalProfile.fromJson(GsonHelper.getAsJsonObject(json, "heat"), ThermalProfile.DEFAULT) : null;
 
         JsonArray ops = GsonHelper.getAsJsonArray(json, "operations");
@@ -200,7 +200,7 @@ public record ProcessProfile(ResourceLocation id, ResourceLocation visual, @Null
         }
 
         List<ResourceLocation> patterns = new ArrayList<>();
-        if (json.has("patterns")) for (JsonElement e : GsonHelper.getAsJsonArray(json, "patterns")) patterns.add(new ResourceLocation(e.getAsString()));
+        if (json.has("patterns")) for (JsonElement e : GsonHelper.getAsJsonArray(json, "patterns")) patterns.add(ResourceLocation.parse(e.getAsString()));
         return new ProcessProfile(id, visual, heat, List.copyOf(operations), quenchTicks, immersion, List.copyOf(sockets), List.copyOf(patterns));
     }
 

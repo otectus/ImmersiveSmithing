@@ -45,6 +45,7 @@
   "jitter": 0.03,
   "time_multiplier": 1.0,
   "categories": [
-    "spartanweaponry:quarterstaves"
+    "spartanweaponry:quarterstaves",
+    "spartan_weaponry_unofficial:quarterstaff"
   ]
 }

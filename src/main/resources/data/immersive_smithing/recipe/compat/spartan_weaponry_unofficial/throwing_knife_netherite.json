@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartan_weaponry_unofficial"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "throwing_knife"
+      ]
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "minecraft:netherite",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "spartan_weaponry_unofficial:handles"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartan_weaponry_unofficial:throwing_knife_netherite"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:throwing_knife",
+  "replaces": [
+    "spartan_weaponry_unofficial:throwing_knife_netherite_smithing"
+  ]
+}

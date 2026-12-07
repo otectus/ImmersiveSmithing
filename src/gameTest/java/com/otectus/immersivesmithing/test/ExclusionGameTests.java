@@ -22,8 +22,8 @@ import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -45,7 +45,7 @@ import java.util.stream.Collectors;
 public final class ExclusionGameTests {
 
     private static ResourceLocation rl(String id) {
-        return new ResourceLocation(id);
+        return ResourceLocation.parse(id);
     }
 
     private static boolean loaded(MinecraftServer server, String id) {
@@ -53,7 +53,7 @@ public final class ExclusionGameTests {
     }
 
     private static Set<ResourceLocation> managerIds(MinecraftServer server) {
-        return server.getRecipeManager().getRecipes().stream().map(Recipe::getId).collect(Collectors.toSet());
+        return server.getRecipeManager().getRecipes().stream().map(net.minecraft.world.item.crafting.RecipeHolder::id).collect(Collectors.toSet());
     }
 
     private static boolean decidedBy(Item item, RecipeDecisions.Outcome outcome, String recipe, String selector) {
@@ -145,17 +145,20 @@ public final class ExclusionGameTests {
     @GameTest(template = "empty")
     public static void oneOfTwoSourcesBlacklisted(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
-        ShapelessRecipe first = new ShapelessRecipe(ImmersiveSmithing.id("test_a_boots"), "", CraftingBookCategory.EQUIPMENT, new ItemStack(Items.CHAINMAIL_BOOTS),
+        ResourceLocation firstId = ImmersiveSmithing.id("test_a_boots");
+        ResourceLocation secondId = ImmersiveSmithing.id("test_b_boots");
+        ShapelessRecipe first = new ShapelessRecipe("", CraftingBookCategory.EQUIPMENT, new ItemStack(Items.CHAINMAIL_BOOTS),
                 NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.IRON_INGOT), Ingredient.of(Items.IRON_INGOT), Ingredient.of(Items.IRON_INGOT), Ingredient.of(Items.IRON_INGOT)));
-        ShapelessRecipe second = new ShapelessRecipe(ImmersiveSmithing.id("test_b_boots"), "", CraftingBookCategory.EQUIPMENT, new ItemStack(Items.CHAINMAIL_BOOTS),
+        ShapelessRecipe second = new ShapelessRecipe("", CraftingBookCategory.EQUIPMENT, new ItemStack(Items.CHAINMAIL_BOOTS),
                 NonNullList.of(Ingredient.EMPTY, Ingredient.of(Items.IRON_INGOT), Ingredient.of(Items.IRON_INGOT), Ingredient.of(Items.IRON_INGOT), Ingredient.of(Items.STRING)));
         CompatibilityReport report = new CompatibilityReport();
-        var analyses = AutoRecipeDetector.analyzeCrafting(List.<Recipe<?>>of(first, second), server.registryAccess(), SmithingData.current().materials(), Set.of(), report);
+        var analyses = AutoRecipeDetector.analyzeCrafting(List.of(new net.minecraft.world.item.crafting.RecipeHolder<>(firstId, first),
+                new net.minecraft.world.item.crafting.RecipeHolder<>(secondId, second)), server.registryAccess(), SmithingData.current().materials(), Set.of(), report);
         List<SmithingRecipe> open = AutoRecipeDetector.generate(analyses.values(), Set.of(), new AutoRecipeDetector.Scope(Set.of(), Set.of()), report);
-        h.assertTrue(open.size() == 1 && first.getId().equals(open.get(0).sourceRecipe()), "Unrestricted, the first source by id wins");
+        h.assertTrue(open.size() == 1 && firstId.equals(open.get(0).sourceRecipe()), "Unrestricted, the first source by id wins");
         List<SmithingRecipe> one = AutoRecipeDetector.generate(analyses.values(), Set.of(),
-                new AutoRecipeDetector.Scope(Set.of(first.getId().toString()), Set.of()), report);
-        h.assertTrue(one.size() == 1 && second.getId().equals(one.get(0).sourceRecipe()) && one.get(0).metalUnits() == 27,
+                new AutoRecipeDetector.Scope(Set.of(firstId.toString()), Set.of()), report);
+        h.assertTrue(one.size() == 1 && secondId.equals(one.get(0).sourceRecipe()) && one.get(0).metalUnits() == 27,
                 "With the first blacklisted, the other allowed source still generates: " + one);
         h.succeed();
     }

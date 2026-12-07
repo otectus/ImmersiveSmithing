@@ -123,8 +123,10 @@ public final class PlayerAnimatorPoseDriver implements SmithPoseDriver {
     /** The clip's asset (the reduced variant when asked, the full clip if a pack removed the reduced one). */
     @Nullable
     static KeyframeAnimation clip(SmithClip clip, boolean reduced) {
-        KeyframeAnimation animation = PlayerAnimationRegistry.getAnimation(clip.id(reduced));
-        if (animation == null && reduced) animation = PlayerAnimationRegistry.getAnimation(clip.id(false));
+        KeyframeAnimation animation = PlayerAnimationRegistry.getAnimation(clip.id(reduced)) instanceof KeyframeAnimation kf ? kf : null;
+        if (animation == null && reduced) {
+            animation = PlayerAnimationRegistry.getAnimation(clip.id(false)) instanceof KeyframeAnimation kf ? kf : null;
+        }
         if (animation == null && MISSING.add(clip.id(false))) {
             ImmersiveSmithing.LOGGER.error("Smith body clip {} is missing (assets/immersive_smithing/player_animation/{}.json)",
                     clip.id(false), clip.assetName());

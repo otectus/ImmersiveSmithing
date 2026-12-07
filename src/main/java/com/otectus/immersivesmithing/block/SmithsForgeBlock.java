@@ -1,5 +1,6 @@
 package com.otectus.immersivesmithing.block;
 
+import com.mojang.serialization.MapCodec;
 import com.otectus.immersivesmithing.advancement.ModAdvancements;
 import com.otectus.immersivesmithing.api.ImmersiveSmithingAPI;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
@@ -33,7 +34,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -61,7 +63,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -73,6 +75,7 @@ import java.util.Optional;
  * {@link ForgeActions}, the same code the focused scene uses.
  */
 public class SmithsForgeBlock extends BaseEntityBlock {
+    public static final MapCodec<SmithsForgeBlock> CODEC = simpleCodec(SmithsForgeBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty READY = BooleanProperty.create("ready");
@@ -99,6 +102,11 @@ public class SmithsForgeBlock extends BaseEntityBlock {
     public SmithsForgeBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(READY, false));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     public static int lightLevel(BlockState state) {
@@ -175,18 +183,19 @@ public class SmithsForgeBlock extends BaseEntityBlock {
     // ------------------------------------------------------------------ interaction
 
     @Override
-    @SuppressWarnings("deprecation")
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        ItemStack held = player.getItemInHand(hand);
-        if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) return InteractionResult.PASS;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof SmithsForgeBlockEntity forge) || !(player instanceof ServerPlayer sp)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         net.minecraft.world.phys.Vec3 local = StationLayout.toLocal(pos, state.getValue(FACING), hit.getLocation());
         interact(sp, forge, held, hand, local);
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     private void interact(ServerPlayer player, SmithsForgeBlockEntity forge, ItemStack held, InteractionHand hand, net.minecraft.world.phys.Vec3 local) {
@@ -322,7 +331,7 @@ public class SmithsForgeBlock extends BaseEntityBlock {
             return;
         }
         if (held.isDamageableItem()) {
-            held.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
+            held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         } else if (!player.getAbilities().instabuild) {
             held.shrink(1);
         }

@@ -5,13 +5,13 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
+import com.otectus.immersivesmithing.util.ConditionUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraftforge.common.crafting.CraftingHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -112,7 +112,7 @@ public final class ProcessProfiles {
             for (Map.Entry<ResourceLocation, JsonElement> entry : new TreeMap<>(files).entrySet()) {
                 try {
                     JsonObject json = GsonHelper.convertToJsonObject(entry.getValue(), "process profile");
-                    if (!CraftingHelper.processConditions(json, "conditions", context)) continue;
+                    if (!ConditionUtil.shouldLoad(json, context)) continue;
                     loaded.put(entry.getKey(), ProcessProfile.fromJson(entry.getKey(), json));
                 } catch (RuntimeException e) {
                     errors.add(entry.getKey() + ": " + e.getMessage());

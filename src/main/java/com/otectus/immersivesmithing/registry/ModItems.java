@@ -7,29 +7,29 @@ import com.otectus.immersivesmithing.item.SmithingHammerItem;
 import com.otectus.immersivesmithing.item.SmithingTier;
 import com.otectus.immersivesmithing.item.SmithingTongsItem;
 import com.otectus.immersivesmithing.item.StationBlockItem;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.EnumMap;
 import java.util.Map;
 
 public final class ModItems {
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, ImmersiveSmithing.MOD_ID);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, ImmersiveSmithing.MOD_ID);
 
-    public static final RegistryObject<Item> SMITHS_FORGE = ITEMS.register("smiths_forge",
+    public static final DeferredHolder<Item, Item> SMITHS_FORGE = ITEMS.register("smiths_forge",
             () -> new StationBlockItem(ModBlocks.SMITHS_FORGE.get(), new Item.Properties(), 2));
-    public static final RegistryObject<Item> SMITHS_ANVIL = ITEMS.register("smiths_anvil",
+    public static final DeferredHolder<Item, Item> SMITHS_ANVIL = ITEMS.register("smiths_anvil",
             () -> new StationBlockItem(ModBlocks.SMITHS_ANVIL.get(), new Item.Properties(), 7));
-    public static final RegistryObject<Item> SMITHS_TROUGH = ITEMS.register("smiths_trough",
+    public static final DeferredHolder<Item, Item> SMITHS_TROUGH = ITEMS.register("smiths_trough",
             () -> new StationBlockItem(ModBlocks.SMITHS_TROUGH.get(), new Item.Properties(), 9));
-    public static final RegistryObject<Item> SMITHS_GRINDSTONE = ITEMS.register("smiths_grindstone",
+    public static final DeferredHolder<Item, Item> SMITHS_GRINDSTONE = ITEMS.register("smiths_grindstone",
             () -> new StationBlockItem(ModBlocks.SMITHS_GRINDSTONE.get(), new Item.Properties(), 13));
 
-    public static final Map<SmithingTier, RegistryObject<SmithingTongsItem>> TONGS = new EnumMap<>(SmithingTier.class);
-    public static final Map<SmithingTier, RegistryObject<SmithingHammerItem>> HAMMERS = new EnumMap<>(SmithingTier.class);
+    public static final Map<SmithingTier, DeferredHolder<Item, SmithingTongsItem>> TONGS = new EnumMap<>(SmithingTier.class);
+    public static final Map<SmithingTier, DeferredHolder<Item, SmithingHammerItem>> HAMMERS = new EnumMap<>(SmithingTier.class);
 
     static {
         for (SmithingTier tier : SmithingTier.values()) {
@@ -40,9 +40,9 @@ public final class ModItems {
         }
     }
 
-    public static final RegistryObject<SmithingGuideItem> SMITHING_GUIDE = ITEMS.register("smithing_guide",
+    public static final DeferredHolder<Item, SmithingGuideItem> SMITHING_GUIDE = ITEMS.register("smithing_guide",
             () -> new SmithingGuideItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<HotWorkpieceItem> HOT_WORKPIECE = ITEMS.register("hot_workpiece",
+    public static final DeferredHolder<Item, HotWorkpieceItem> HOT_WORKPIECE = ITEMS.register("hot_workpiece",
             () -> new HotWorkpieceItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.UNCOMMON)));
 
     public static SmithingTongsItem tongs(SmithingTier tier) {

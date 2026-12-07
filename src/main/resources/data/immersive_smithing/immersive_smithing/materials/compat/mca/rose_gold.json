@@ -1,26 +1,26 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:not",
+      "type": "neoforge:not",
       "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:ingots/rose_gold"
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/rose_gold"
       }
     }
   ],
-  "family": "forge:rose_gold",
-  "display_name": "material.forge.rose_gold",
+  "family": "c:rose_gold",
+  "display_name": "material.c.rose_gold",
   "sources": [
     {
-      "tag": "forge:ingots/rose_gold",
+      "tag": "c:ingots/rose_gold",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/rose_gold",
+      "tag": "c:nuggets/rose_gold",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/rose_gold",
+      "tag": "c:storage_blocks/rose_gold",
       "units": 81
     }
   ],

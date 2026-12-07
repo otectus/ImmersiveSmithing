@@ -18,9 +18,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.gametest.GameTestHolder;
-import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.List;
 
@@ -54,19 +54,20 @@ public final class AnvilVisualGameTests {
         SmithsAnvilBlockEntity anvil = placeAnvil(h);
         anvil.setOutput(new ItemStack(Items.IRON_SWORD), CUSTOM_VISUAL, true);
 
-        CompoundTag saved = anvil.saveWithFullMetadata();
+        var reg = h.getLevel().registryAccess();
+        CompoundTag saved = anvil.saveWithFullMetadata(reg);
         SmithsAnvilBlockEntity loaded = (SmithsAnvilBlockEntity) BlockEntity.loadStatic(
-                anvil.getBlockPos(), anvil.getBlockState(), saved);
+                anvil.getBlockPos(), anvil.getBlockState(), saved, reg);
         h.assertTrue(loaded != null && loaded.output().is(Items.IRON_SWORD)
                         && CUSTOM_VISUAL.equals(loaded.outputVisual()) && loaded.outputFlipped(),
                 "Disk NBT restores the output stack, visual id and flipped face");
 
-        CompoundTag update = anvil.getUpdateTag();
+        CompoundTag update = anvil.getUpdateTag(reg);
         h.assertTrue(CUSTOM_VISUAL.toString().equals(update.getString("OutputVisual")) && update.getBoolean("OutputFlipped"),
                 "The update tag carries both presentation fields");
         SmithsAnvilBlockEntity client = new SmithsAnvilBlockEntity(anvil.getBlockPos(), anvil.getBlockState());
         ClientboundBlockEntityDataPacket packet = (ClientboundBlockEntityDataPacket) anvil.getUpdatePacket();
-        client.onDataPacket(null, packet);
+        client.onDataPacket(null, packet, reg);
         h.assertTrue(client.output().is(Items.IRON_SWORD) && CUSTOM_VISUAL.equals(client.outputVisual()) && client.outputFlipped(),
                 "The actual block-entity update packet restores the same presentation on a detached client copy");
         h.succeed();
@@ -77,10 +78,11 @@ public final class AnvilVisualGameTests {
         SmithsAnvilBlockEntity anvil = placeAnvil(h);
         CompoundTag legacy = new CompoundTag();
         legacy.putString("id", "immersive_smithing:smiths_anvil");
-        legacy.put("Output", new ItemStack(Items.IRON_SWORD).save(new CompoundTag()));
+        var reg = h.getLevel().registryAccess();
+        legacy.put("Output", new ItemStack(Items.IRON_SWORD).save(reg));
 
         SmithsAnvilBlockEntity loaded = (SmithsAnvilBlockEntity) BlockEntity.loadStatic(
-                anvil.getBlockPos(), anvil.getBlockState(), legacy);
+                anvil.getBlockPos(), anvil.getBlockState(), legacy, reg);
         h.assertTrue(loaded != null && loaded.output().is(Items.IRON_SWORD),
                 "An output saved before presentation metadata remains collectible");
         h.assertTrue(loaded.outputVisual() == null && !loaded.outputFlipped(),
@@ -124,7 +126,7 @@ public final class AnvilVisualGameTests {
         process.stage = WorkStage.COOLED;
         process.flipped = true;
         return new WorkpieceData(new ItemStack(Items.IRON_SWORD), ImmersiveSmithing.id("test_visual_recipe"),
-                new ResourceLocation("minecraft", "iron"), 18, 80, 80, false, ImmersiveSmithing.id("sword"), 18, process);
+                ResourceLocation.fromNamespaceAndPath("minecraft", "iron"), 18, 80, 80, false, ImmersiveSmithing.id("sword"), 18, process);
     }
 
     private AnvilVisualGameTests() {}

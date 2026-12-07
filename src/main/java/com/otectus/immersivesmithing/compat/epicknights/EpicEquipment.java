@@ -1,6 +1,6 @@
 package com.otectus.immersivesmithing.compat.epicknights;
 
-import net.minecraft.world.item.HorseArmorItem;
+import net.minecraft.world.item.AnimalArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 /** Semantic roles without linking any optional mod class. A blocking weapon remains a weapon. */
@@ -18,7 +18,7 @@ public final class EpicEquipment {
                          "net.mcreator.epicfletchery.item.GoatfootCrossbowItem",
                          "net.mcreator.epicfletchery.item.LatchetCrossbowItem": return Role.RANGED;
                     case "com.magistuarmory.item.ArmorDecorationItem", "com.magistuarmory.item.armor.WearableArmorDecorationItem": return Role.DECORATION;
-                    case "net.minecraft.world.item.HorseArmorItem": return Role.HORSE_ARMOR;
+                    case "net.minecraft.world.item.AnimalArmorItem": return Role.HORSE_ARMOR;
                 }
             }
             return Role.OTHER;
@@ -26,7 +26,9 @@ public final class EpicEquipment {
     };
 
     public static Role role(ItemStack stack) {
-        if (stack.getItem() instanceof HorseArmorItem) return Role.HORSE_ARMOR;
+        if (stack.getItem() instanceof AnimalArmorItem armor) {
+            return armor.getBodyType() == AnimalArmorItem.BodyType.EQUESTRIAN ? Role.HORSE_ARMOR : Role.OTHER;
+        }
         if (stack.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem) return Role.RANGED;
         return ROLES.get(stack.getItem().getClass());
     }

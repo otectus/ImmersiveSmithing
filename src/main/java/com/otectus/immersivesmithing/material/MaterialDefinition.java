@@ -4,7 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -56,7 +58,7 @@ public record MaterialDefinition(
     }
 
     public static MaterialDefinition fromJson(JsonObject json) {
-        ResourceLocation family = new ResourceLocation(GsonHelper.getAsString(json, "family"));
+        ResourceLocation family = ResourceLocation.parse(GsonHelper.getAsString(json, "family"));
         Component name = null;
         if (json.has("display_name")) {
             JsonElement el = json.get("display_name");
@@ -64,7 +66,7 @@ public record MaterialDefinition(
                 String s = el.getAsString();
                 name = Component.translatableWithFallback(s, s);
             } else {
-                name = Component.Serializer.fromJson(el);
+                name = ComponentSerialization.CODEC.parse(JsonOps.INSTANCE, el).getOrThrow(JsonParseException::new);
             }
         }
         List<SourceDefinition> sources = new ArrayList<>();
@@ -74,9 +76,9 @@ public record MaterialDefinition(
             int units = GsonHelper.getAsInt(o, "units");
             if (units <= 0) throw new JsonParseException("Source units must be positive");
             if (o.has("tag")) {
-                sources.add(new SourceDefinition(ItemTags.create(new ResourceLocation(GsonHelper.getAsString(o, "tag"))), null, units));
+                sources.add(new SourceDefinition(ItemTags.create(ResourceLocation.parse(GsonHelper.getAsString(o, "tag"))), null, units));
             } else if (o.has("item")) {
-                sources.add(new SourceDefinition(null, new ResourceLocation(GsonHelper.getAsString(o, "item")), units));
+                sources.add(new SourceDefinition(null, ResourceLocation.parse(GsonHelper.getAsString(o, "item")), units));
             } else {
                 throw new JsonParseException("Source needs a 'tag' or an 'item'");
             }
@@ -85,7 +87,7 @@ public record MaterialDefinition(
         if (melt <= 0) throw new JsonParseException("melt_time_multiplier must be positive");
         boolean ignition = GsonHelper.getAsBoolean(json, "requires_ignition", true);
         TagKey<Item> fuelTag = json.has("required_fuel_tag")
-                ? ItemTags.create(new ResourceLocation(GsonHelper.getAsString(json, "required_fuel_tag"))) : null;
+                ? ItemTags.create(ResourceLocation.parse(GsonHelper.getAsString(json, "required_fuel_tag"))) : null;
         int tint = MaterialFamily.DEFAULT_TINT;
         if (json.has("tint")) {
             JsonElement t = json.get("tint");
@@ -108,8 +110,8 @@ public record MaterialDefinition(
         JsonElement el = json.get("casting");
         if (el.isJsonPrimitive() && el.getAsJsonPrimitive().isBoolean()) return new Casting(el.getAsBoolean(), null, null);
         JsonObject o = GsonHelper.convertToJsonObject(el, "casting");
-        ResourceLocation ingot = o.has("ingot") ? new ResourceLocation(GsonHelper.getAsString(o, "ingot")) : null;
-        ResourceLocation nugget = o.has("nugget") ? new ResourceLocation(GsonHelper.getAsString(o, "nugget")) : null;
+        ResourceLocation ingot = o.has("ingot") ? ResourceLocation.parse(GsonHelper.getAsString(o, "ingot")) : null;
+        ResourceLocation nugget = o.has("nugget") ? ResourceLocation.parse(GsonHelper.getAsString(o, "nugget")) : null;
         return new Casting(GsonHelper.getAsBoolean(o, "enabled", true), ingot, nugget);
     }
 

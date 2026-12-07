@@ -42,8 +42,12 @@ public abstract class WorkshopScreen extends Screen {
     protected abstract void initPanel();
 
     @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    }
+
+    @Override
     public final void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g);
+        renderTransparentBackground(g);
         pendingItemTooltip = ItemStack.EMPTY;
         pendingTooltip = null;
         g.pose().pushPose();
@@ -90,8 +94,8 @@ public abstract class WorkshopScreen extends Screen {
     protected boolean panelReleased(double x, double y, int button) { return super.mouseReleased(x, y, button); }
     @Override public final boolean mouseDragged(double x, double y, int button, double dx, double dy) { return panelDragged(localX(x), localY(y), button, dx / uiScale, dy / uiScale); }
     protected boolean panelDragged(double x, double y, int button, double dx, double dy) { return super.mouseDragged(x, y, button, dx, dy); }
-    @Override public final boolean mouseScrolled(double x, double y, double delta) { return panelScrolled(localX(x), localY(y), delta); }
-    protected boolean panelScrolled(double x, double y, double delta) { return super.mouseScrolled(x, y, delta); }
+    @Override public final boolean mouseScrolled(double x, double y, double scrollX, double delta) { return panelScrolled(localX(x), localY(y), delta); }
+    protected boolean panelScrolled(double x, double y, double delta) { return super.mouseScrolled(x, y, 0, delta); }
     @Override public void mouseMoved(double x, double y) { super.mouseMoved(localX(x), localY(y)); }
     @Override public boolean isPauseScreen() { return false; }
 }

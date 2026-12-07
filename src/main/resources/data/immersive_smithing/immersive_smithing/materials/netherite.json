@@ -3,11 +3,11 @@
   "display_name": "material.immersive_smithing.netherite",
   "sources": [
     {
-      "tag": "forge:ingots/netherite",
+      "tag": "c:ingots/netherite",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/netherite",
+      "tag": "c:storage_blocks/netherite",
       "units": 81
     }
   ],

@@ -61,7 +61,7 @@ public final class WorkScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     }
 
     @Override
@@ -316,9 +316,9 @@ public final class WorkScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double delta) {
+    public boolean mouseScrolled(double x, double y, double scrollX, double delta) {
         StationControls controls = WorkView.controls();
-        if (controls == null) return super.mouseScrolled(x, y, delta);
+        if (controls == null) return super.mouseScrolled(x, y, scrollX, delta);
         controls.cycle(delta < 0 ? 1 : -1);
         return true;
     }

@@ -48,7 +48,7 @@ public record AnvilPattern(ResourceLocation id, List<float[]> points, int strike
         List<TagKey<Item>> categories = new ArrayList<>();
         if (json.has("categories")) {
             for (JsonElement e : GsonHelper.getAsJsonArray(json, "categories")) {
-                categories.add(ItemTags.create(new ResourceLocation(e.getAsString())));
+                categories.add(ItemTags.create(ResourceLocation.parse(e.getAsString())));
             }
         }
         return new AnvilPattern(id, List.copyOf(points),

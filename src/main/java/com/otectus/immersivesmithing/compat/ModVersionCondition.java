@@ -1,12 +1,11 @@
 package com.otectus.immersivesmithing.compat;
 
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
-import net.minecraftforge.common.crafting.conditions.ICondition;
-import net.minecraftforge.common.crafting.conditions.IConditionSerializer;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import org.apache.maven.artifact.versioning.InvalidVersionSpecificationException;
 import org.apache.maven.artifact.versioning.VersionRange;
 
@@ -16,11 +15,14 @@ import org.apache.maven.artifact.versioning.VersionRange;
  * recipe id with different ingredients) uses it, so an untested version keeps its own recipes instead of getting ours.
  */
 public record ModVersionCondition(String modid, String versions) implements ICondition {
-    private static final ResourceLocation NAME = ImmersiveSmithing.id("mod_version");
+    public static final MapCodec<ModVersionCondition> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
+            Codec.STRING.fieldOf("modid").forGetter(ModVersionCondition::modid),
+            Codec.STRING.fieldOf("versions").forGetter(ModVersionCondition::versions)
+    ).apply(inst, ModVersionCondition::new));
 
     @Override
-    public ResourceLocation getID() {
-        return NAME;
+    public MapCodec<? extends ICondition> codec() {
+        return CODEC;
     }
 
     @Override
@@ -38,25 +40,5 @@ public record ModVersionCondition(String modid, String versions) implements ICon
     @Override
     public String toString() {
         return "mod_version(\"" + modid + "\" " + versions + ")";
-    }
-
-    public static final class Serializer implements IConditionSerializer<ModVersionCondition> {
-        public static final Serializer INSTANCE = new Serializer();
-
-        @Override
-        public void write(JsonObject json, ModVersionCondition value) {
-            json.addProperty("modid", value.modid());
-            json.addProperty("versions", value.versions());
-        }
-
-        @Override
-        public ModVersionCondition read(JsonObject json) {
-            return new ModVersionCondition(GsonHelper.getAsString(json, "modid"), GsonHelper.getAsString(json, "versions"));
-        }
-
-        @Override
-        public ResourceLocation getID() {
-            return NAME;
-        }
     }
 }

@@ -1,66 +1,66 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:or",
+      "type": "neoforge:or",
       "values": [
         {
-          "type": "forge:not",
+          "type": "neoforge:not",
           "value": {
-            "type": "forge:tag_empty",
-            "tag": "forge:ingots/aluminum"
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/aluminum"
           }
         },
         {
-          "type": "forge:not",
+          "type": "neoforge:not",
           "value": {
-            "type": "forge:tag_empty",
-            "tag": "forge:ingots/aluminium"
+            "type": "neoforge:tag_empty",
+            "tag": "c:ingots/aluminium"
           }
         }
       ]
     }
   ],
-  "family": "forge:aluminum",
-  "display_name": "material.forge.aluminum",
+  "family": "c:aluminum",
+  "display_name": "material.c.aluminum",
   "sources": [
     {
-      "tag": "forge:ingots/aluminum",
+      "tag": "c:ingots/aluminum",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/aluminum",
+      "tag": "c:nuggets/aluminum",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/aluminum",
+      "tag": "c:storage_blocks/aluminum",
       "units": 81
     },
     {
-      "tag": "forge:raw_materials/aluminum",
+      "tag": "c:raw_materials/aluminum",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/raw_aluminum",
+      "tag": "c:storage_blocks/raw_aluminum",
       "units": 81
     },
     {
-      "tag": "forge:ingots/aluminium",
+      "tag": "c:ingots/aluminium",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/aluminium",
+      "tag": "c:nuggets/aluminium",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/aluminium",
+      "tag": "c:storage_blocks/aluminium",
       "units": 81
     },
     {
-      "tag": "forge:raw_materials/aluminium",
+      "tag": "c:raw_materials/aluminium",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/raw_aluminium",
+      "tag": "c:storage_blocks/raw_aluminium",
       "units": 81
     },
     {

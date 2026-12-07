@@ -1,41 +1,18 @@
 package com.otectus.immersivesmithing.block;
 
-import com.otectus.immersivesmithing.advancement.ModAdvancements;
-import com.otectus.immersivesmithing.api.event.ItemSmithedEvent;
-import com.otectus.immersivesmithing.config.ServerConfig;
-import com.otectus.immersivesmithing.quality.MakersMark;
-import com.otectus.immersivesmithing.quality.SigningService;
-import net.minecraft.world.SimpleContainer;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.ForgeEventFactory;
+import com.mojang.serialization.MapCodec;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
-import com.otectus.immersivesmithing.item.SmithingTongsItem;
-import com.otectus.immersivesmithing.quality.QualityData;
-import com.otectus.immersivesmithing.quality.SmithingQuality;
-import com.otectus.immersivesmithing.material.RecyclingData;
-import com.otectus.immersivesmithing.registry.ModItems;
-import com.otectus.immersivesmithing.registry.ModSounds;
+import com.otectus.immersivesmithing.registry.ModBlockEntities;
 import com.otectus.immersivesmithing.util.Feedback;
 import com.otectus.immersivesmithing.work.TroughActions;
-import com.otectus.immersivesmithing.registry.ModBlockEntities;
-import net.minecraft.world.level.block.entity.BlockEntityTicker;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import com.otectus.immersivesmithing.util.StationEffects;
-import com.otectus.immersivesmithing.workpiece.WorkpieceCodec;
-import com.otectus.immersivesmithing.workpiece.WorkpieceData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -46,22 +23,23 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Optional;
 
 /**
  * The Smith's Trough: water for quenching. A shaped piece is lowered in, held while the hiss subsides and lifted out; the
  * trough holds it in between ({@link TroughActions}).
  */
 public class SmithsTroughBlock extends BaseEntityBlock {
+    public static final MapCodec<SmithsTroughBlock> CODEC = simpleCodec(SmithsTroughBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     /** Floor on its feet, staves and ends round an open basin (1.2 geometry; the straps are painted). */
     private static final StationShape SHAPE = new StationShape(Shapes.or(
@@ -72,6 +50,11 @@ public class SmithsTroughBlock extends BaseEntityBlock {
     public SmithsTroughBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected MapCodec<? extends BaseEntityBlock> codec() {
+        return CODEC;
     }
 
     @Override
@@ -122,17 +105,18 @@ public class SmithsTroughBlock extends BaseEntityBlock {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        ItemStack held = player.getItemInHand(hand);
-        if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) return InteractionResult.PASS;
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+    protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof SmithsTroughBlockEntity trough) || !(player instanceof ServerPlayer sp)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         interact(sp, trough, held, hand);
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     private void interact(ServerPlayer player, SmithsTroughBlockEntity trough, ItemStack held, InteractionHand hand) {

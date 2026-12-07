@@ -4,7 +4,7 @@ import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.item.SmithingTier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import vazkii.patchouli.api.IComponentRenderContext;
 import vazkii.patchouli.api.IVariable;
 
@@ -109,7 +109,7 @@ public class LiveFacts extends GuideCard {
         return Component.translatable("book.immersive_smithing.fact." + key, args);
     }
 
-    private static List<? extends String> list(ForgeConfigSpec.ConfigValue<List<? extends String>> value) {
+    private static List<? extends String> list(ModConfigSpec.ConfigValue<List<? extends String>> value) {
         return ServerConfig.SPEC.isLoaded() ? value.get() : value.getDefault();
     }
 

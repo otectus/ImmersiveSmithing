@@ -1,30 +1,30 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "ekotsk"
     },
     {
-      "type": "forge:not",
+      "type": "neoforge:not",
       "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:ingots/gilded_steel"
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/gilded_steel"
       }
     }
   ],
-  "family": "forge:gilded_steel",
-  "display_name": "material.forge.gilded_steel",
+  "family": "c:gilded_steel",
+  "display_name": "material.c.gilded_steel",
   "sources": [
     {
-      "tag": "forge:ingots/gilded_steel",
+      "tag": "c:ingots/gilded_steel",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/gilded_steel",
+      "tag": "c:nuggets/gilded_steel",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/gilded_steel",
+      "tag": "c:storage_blocks/gilded_steel",
       "units": 81
     }
   ],

@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "spartanweaponry"
+    },
+    {
+      "type": "immersive_smithing:spartan_type_enabled",
+      "disabled": [
+        "throwing_knife",
+        "aluminum"
+      ]
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "spartanweaponry:ingots/aluminum"
+      }
+    }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:aluminum",
+  "metal_units": 9,
+  "auxiliary": [
+    {
+      "ingredient": {
+        "tag": "spartanweaponry:handles"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "spartanweaponry:aluminum_throwing_knife"
+  },
+  "forge_pattern": "immersive_smithing:standard",
+  "anvil_pattern": "immersive_smithing:throwing_knife",
+  "replaces": [
+    "spartanweaponry:aluminum_throwing_knife"
+  ]
+}

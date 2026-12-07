@@ -1,47 +1,108 @@
 package com.otectus.immersivesmithing.recipe;
 
-import com.otectus.immersivesmithing.quality.QualityData;
+import com.otectus.immersivesmithing.registry.ModDataComponents;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 
-import java.util.HashMap;
-import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
-/** Structural upgrades transfer reviewed personal/equipment fields; target defaults and capabilities stay authoritative. */
+/** Structural upgrades transfer reviewed personal/equipment components; target defaults stay authoritative. */
 public final class UpgradeStackData {
     public static void transfer(ItemStack base, ItemStack target) {
-        CompoundTag source = base.getTag();
-        if (source == null) return;
-        CompoundTag own = target.getOrCreateTag();
-        for (String key : List.of("RepairCost", "Trim", "HideFlags", "CustomModelData", "Unbreakable", "ArmorDecoration",
-                "ISB_Spells", "irons_spellbooks:upgrade_data", "ISBUpgrades",
-                "irons_spellbooks:affinity_data", "ISBEnhance",
-                "affix_data", "sockets")) {
-            if (source.contains(key) && !own.contains(key)) own.put(key, source.get(key).copy());
+        if (base.isEmpty() || target.isEmpty()) return;
+
+        copyIfAbsent(base, target, DataComponents.REPAIR_COST);
+        copyIfAbsent(base, target, DataComponents.TRIM);
+        copyIfAbsent(base, target, DataComponents.HIDE_ADDITIONAL_TOOLTIP);
+        copyIfAbsent(base, target, DataComponents.HIDE_TOOLTIP);
+        copyIfAbsent(base, target, DataComponents.CUSTOM_MODEL_DATA);
+        copyIfAbsent(base, target, DataComponents.UNBREAKABLE);
+        copyIfAbsent(base, target, DataComponents.CUSTOM_NAME);
+        copyIfAbsent(base, target, DataComponents.LORE);
+        copyIfAbsent(base, target, DataComponents.DYED_COLOR);
+        // Heraldry uses vanilla banner components. Never transfer block inventories or arbitrary block-entity payloads.
+        copyIfAbsent(base, target, DataComponents.BANNER_PATTERNS);
+        copyIfAbsent(base, target, DataComponents.BASE_COLOR);
+
+        CustomData baseCustom = base.get(DataComponents.CUSTOM_DATA);
+        if (baseCustom != null) {
+            CompoundTag raw = baseCustom.copyTag();
+            if (raw.contains("ArmorDecoration")) {
+                CustomData existing = target.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+                CompoundTag into = existing.copyTag();
+                if (!into.contains("ArmorDecoration")) {
+                    into.put("ArmorDecoration", raw.get("ArmorDecoration").copy());
+                    target.set(DataComponents.CUSTOM_DATA, CustomData.of(into));
+                }
+            }
         }
-        mergeFields(source, own, "display", List.of("Name", "Lore", "color"));
-        // Heraldry uses vanilla banner state. Never transfer block inventories or arbitrary block-entity payloads.
-        mergeFields(source, own, "BlockEntityTag", List.of("Patterns", "Base"));
-        var enchantments = new HashMap<>(EnchantmentHelper.getEnchantments(base));
-        EnchantmentHelper.getEnchantments(target).forEach((enchantment, level) -> enchantments.merge(enchantment, level, Math::max));
-        if (!enchantments.isEmpty()) EnchantmentHelper.setEnchantments(enchantments, target);
+
+        ItemEnchantments baseEnchants = EnchantmentHelper.getEnchantmentsForCrafting(base);
+        if (!baseEnchants.isEmpty()) {
+            ItemEnchantments targetEnchants = EnchantmentHelper.getEnchantmentsForCrafting(target);
+            ItemEnchantments.Mutable merged = new ItemEnchantments.Mutable(baseEnchants);
+            for (var entry : targetEnchants.entrySet()) {
+                merged.upgrade(entry.getKey(), entry.getIntValue());
+            }
+            EnchantmentHelper.setEnchantments(target, merged.toImmutable());
+        }
+
+        copyModComponents(base, target);
+
         transferWear(base, target);
+
         // A structural upgrade receives new scores and maker at quenching, but cannot erase fractional wear.
-        CompoundTag quality = base.getTagElement(QualityData.ROOT);
-        if (quality != null && quality.contains(QualityData.CARRY, Tag.TAG_ANY_NUMERIC)) {
-            double carry = quality.getDouble(QualityData.CARRY);
-            if (Double.isFinite(carry) && carry >= 0 && carry < 1) target.getOrCreateTagElement(QualityData.ROOT).putDouble(QualityData.CARRY, carry);
+        Double carry = base.get(ModDataComponents.DURABILITY_CARRY.get());
+        if (carry != null && Double.isFinite(carry) && carry >= 0 && carry < 1) {
+            target.set(ModDataComponents.DURABILITY_CARRY.get(), carry);
         }
     }
 
-    private static void mergeFields(CompoundTag source, CompoundTag target, String compound, List<String> keys) {
-        if (!source.contains(compound, Tag.TAG_COMPOUND)) return;
-        CompoundTag from = source.getCompound(compound);
-        CompoundTag into = target.getCompound(compound).copy();
-        for (String key : keys) if (from.contains(key) && !into.contains(key)) into.put(key, from.get(key).copy());
-        if (!into.isEmpty()) target.put(compound, into);
+    private static final Set<ResourceLocation> TRANSFERRED_MOD_COMPONENTS = Set.of(
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "spell_container"),
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "upgrade_data"),
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "affinity_data"),
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "casting_implement"),
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "multihand_weapon"),
+            ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "clothing_variant"),
+            ResourceLocation.fromNamespaceAndPath("apotheosis", "affixes"),
+            ResourceLocation.fromNamespaceAndPath("apotheosis", "rarity"),
+            ResourceLocation.fromNamespaceAndPath("apotheosis", "affix_name"),
+            ResourceLocation.fromNamespaceAndPath("apotheosis", "sockets"),
+            ResourceLocation.fromNamespaceAndPath("apotheosis", "socketed_gems"),
+            ResourceLocation.fromNamespaceAndPath("apotheosis", "durability_bonus"));
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void copyModComponents(ItemStack base, ItemStack target) {
+        for (ResourceLocation id : TRANSFERRED_MOD_COMPONENTS) {
+            DataComponentType type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(id);
+            if (type == null) continue;
+            Object val = base.get(type);
+            if (val == null) continue;
+            Object baseDefault = base.getItem().components().get(type);
+            Object targetVal = target.get(type);
+            Object targetDefault = target.getItem().components().get(type);
+            boolean baseCustomized = !Objects.equals(val, baseDefault);
+            boolean targetIsDefaultOrAbsent = targetVal == null || Objects.equals(targetVal, targetDefault);
+            if (targetVal == null || (baseCustomized && targetIsDefaultOrAbsent)) {
+                target.set(type, val);
+            }
+        }
+    }
+
+    private static <T> void copyIfAbsent(ItemStack base, ItemStack target, DataComponentType<T> type) {
+        T val = base.get(type);
+        if (val != null && !target.has(type)) {
+            target.set(type, val);
+        }
     }
 
     /** Equal durability keeps exact damage. Otherwise round wear upward; a reverse conversion cannot repair the piece. */

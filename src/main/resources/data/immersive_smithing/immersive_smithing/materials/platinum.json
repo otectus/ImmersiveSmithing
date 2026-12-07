@@ -1,34 +1,34 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:not",
+      "type": "neoforge:not",
       "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:ingots/platinum"
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/platinum"
       }
     }
   ],
-  "family": "forge:platinum",
-  "display_name": "material.forge.platinum",
+  "family": "c:platinum",
+  "display_name": "material.c.platinum",
   "sources": [
     {
-      "tag": "forge:ingots/platinum",
+      "tag": "c:ingots/platinum",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/platinum",
+      "tag": "c:nuggets/platinum",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/platinum",
+      "tag": "c:storage_blocks/platinum",
       "units": 81
     },
     {
-      "tag": "forge:raw_materials/platinum",
+      "tag": "c:raw_materials/platinum",
       "units": 9
     },
     {
-      "tag": "forge:storage_blocks/raw_platinum",
+      "tag": "c:storage_blocks/raw_platinum",
       "units": 81
     }
   ],

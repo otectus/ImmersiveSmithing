@@ -1,30 +1,30 @@
 {
-  "conditions": [
+  "neoforge:conditions": [
     {
-      "type": "forge:mod_loaded",
+      "type": "neoforge:mod_loaded",
       "modid": "silentgear"
     },
     {
-      "type": "forge:not",
+      "type": "neoforge:not",
       "value": {
-        "type": "forge:tag_empty",
-        "tag": "forge:ingots/blaze_gold"
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/blaze_gold"
       }
     }
   ],
-  "family": "forge:blaze_gold",
-  "display_name": "material.forge.blaze_gold",
+  "family": "c:blaze_gold",
+  "display_name": "material.c.blaze_gold",
   "sources": [
     {
-      "tag": "forge:ingots/blaze_gold",
+      "tag": "c:ingots/blaze_gold",
       "units": 9
     },
     {
-      "tag": "forge:nuggets/blaze_gold",
+      "tag": "c:nuggets/blaze_gold",
       "units": 1
     },
     {
-      "tag": "forge:storage_blocks/blaze_gold",
+      "tag": "c:storage_blocks/blaze_gold",
       "units": 81
     }
   ],

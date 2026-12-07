@@ -61,7 +61,7 @@ public final class LessonMappings extends SimpleJsonResourceReloadListener {
                     continue;
                 }
                 for (JsonElement element : GsonHelper.getAsJsonArray(json, "profiles")) {
-                    ResourceLocation profile = new ResourceLocation(GsonHelper.convertToString(element, "profile"));
+                    ResourceLocation profile = ResourceLocation.parse(GsonHelper.convertToString(element, "profile"));
                     if (Lessons.forProfile(profile) != null) {
                         ImmersiveSmithing.LOGGER.warn("Lesson mapping {} maps the bundled process {}, which has its own lesson; ignored",
                                 file.getKey(), profile);

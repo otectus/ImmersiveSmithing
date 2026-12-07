@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.model.GeoModel;
 
 import java.util.LinkedHashMap;
@@ -74,7 +74,7 @@ public final class SmithingToolModel extends GeoModel<SmithingToolItem> {
 
     /** No controller pass (GeckoLib's clock is model-wide); the pose below is evaluated on every render. */
     @Override
-    public void handleAnimations(SmithingToolItem item, long instanceId, AnimationState<SmithingToolItem> state) {
+    public void handleAnimations(SmithingToolItem item, long instanceId, AnimationState<SmithingToolItem> state, float partialTick) {
         setCustomAnimations(item, instanceId, state);
     }
 

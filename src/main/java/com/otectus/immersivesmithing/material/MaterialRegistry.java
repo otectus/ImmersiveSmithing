@@ -78,7 +78,7 @@ public final class MaterialRegistry {
         return new MaterialRegistry(Map.copyOf(nextFamilies), Map.copyOf(nextLookup), ambiguous);
     }
 
-    /** Resolves datapack definitions (explicit) and, when enabled, forge:ingots/* tags (automatic) against bound tags. */
+    /** Resolves datapack definitions (explicit) and, when enabled, c:ingots/* tags (automatic) against bound tags. */
     public static MaterialRegistry build(Collection<MaterialDefinition> definitions, CompatibilityReport report) {
         Set<String> blacklist = new HashSet<>(ServerConfig.list(ServerConfig.MATERIAL_FAMILY_BLACKLIST));
         Builder builder = new Builder(report);
@@ -108,24 +108,24 @@ public final class MaterialRegistry {
         if (ServerConfig.get(ServerConfig.AUTO_DETECT_MODDED_METALS)) {
             Set<String> exclusions = new HashSet<>(ServerConfig.list(ServerConfig.AUTO_METAL_EXCLUSIONS));
             List<TagKey<Item>> ingotTags = BuiltInRegistries.ITEM.getTagNames()
-                    .filter(t -> t.location().getNamespace().equals("forge"))
+                    .filter(t -> t.location().getNamespace().equals("c"))
                     .filter(t -> t.location().getPath().startsWith("ingots/"))
                     .filter(t -> t.location().getPath().indexOf('/', 7) < 0)
                     .sorted(Comparator.comparing(t -> t.location().toString()))
                     .toList();
             for (TagKey<Item> ingotTag : ingotTags) {
                 String metal = ingotTag.location().getPath().substring("ingots/".length());
-                ResourceLocation familyId = new ResourceLocation("forge", metal);
+                ResourceLocation familyId = ResourceLocation.fromNamespaceAndPath("c", metal);
                 if (metal.isEmpty() || exclusions.contains(metal) || blacklist.contains(familyId.toString())) continue;
                 List<Item> ingots = items(ingotTag);
                 if (ingots.isEmpty()) continue;
                 if (ingots.stream().anyMatch(builder::claimed)) continue; // an explicit family already covers this metal
                 List<MaterialFamily.Source> sources = new ArrayList<>();
                 addTag(sources, ingotTag, MaterialUnits.INGOT);
-                addTag(sources, forgeTag("nuggets/" + metal), MaterialUnits.NUGGET);
-                addTag(sources, forgeTag("storage_blocks/" + metal), MaterialUnits.BLOCK);
-                addTag(sources, forgeTag("raw_materials/" + metal), MaterialUnits.INGOT);
-                addTag(sources, forgeTag("storage_blocks/raw_" + metal), MaterialUnits.BLOCK);
+                addTag(sources, commonTag("nuggets/" + metal), MaterialUnits.NUGGET);
+                addTag(sources, commonTag("storage_blocks/" + metal), MaterialUnits.BLOCK);
+                addTag(sources, commonTag("raw_materials/" + metal), MaterialUnits.INGOT);
+                addTag(sources, commonTag("storage_blocks/raw_" + metal), MaterialUnits.BLOCK);
                 sources.removeIf(s -> builder.claimed(s.item()));
                 builder.add(new MaterialFamily(familyId, MaterialFamily.defaultName(familyId), 1.0F, true, null,
                         MaterialFamily.DEFAULT_TINT, true, UpgradePolicy.SHAPE, sources));
@@ -134,8 +134,8 @@ public final class MaterialRegistry {
         return builder.build();
     }
 
-    private static TagKey<Item> forgeTag(String path) {
-        return ItemTags.create(new ResourceLocation("forge", path));
+    private static TagKey<Item> commonTag(String path) {
+        return ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", path));
     }
 
     private static void addTag(List<MaterialFamily.Source> out, TagKey<Item> tag, int units) {

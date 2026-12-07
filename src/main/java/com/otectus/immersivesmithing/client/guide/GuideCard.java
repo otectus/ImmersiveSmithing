@@ -47,7 +47,7 @@ public abstract class GuideCard implements ICustomComponent {
     }
 
     @Override
-    public void onVariablesAvailable(UnaryOperator<IVariable> lookup) {
+    public void onVariablesAvailable(UnaryOperator<IVariable> lookup, net.minecraft.core.HolderLookup.Provider registries) {
         resolve(lookup);
     }
 

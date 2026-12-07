@@ -72,8 +72,7 @@ public final class GuideAnchors {
     @Nullable
     private static JsonArray pages(ResourceLocation entry, String language) {
         for (String lang : language.equals(FALLBACK_LANGUAGE) ? new String[]{FALLBACK_LANGUAGE} : new String[]{language, FALLBACK_LANGUAGE}) {
-            ResourceLocation file = new ResourceLocation(entry.getNamespace(),
-                    "patchouli_books/" + GuideData.BOOK.getPath() + "/" + lang + "/entries/" + entry.getPath() + ".json");
+            ResourceLocation file = ResourceLocation.fromNamespaceAndPath(entry.getNamespace(), "patchouli_books/" + GuideData.BOOK.getPath() + "/" + lang + "/entries/" + entry.getPath() + ".json");
             Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
             if (resource.isEmpty()) continue;
             try (Reader reader = resource.get().openAsReader()) {
