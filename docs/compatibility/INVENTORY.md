@@ -10040,14 +10040,14 @@ Loaded mods: `flywheel`, `geckolib`, `jei`, `patchouli`, `playeranimator`, `pond
 
 | Item | Route | Forge cost (units + components) | Pattern | Quality | Recycles for | Acquisition |
 | --- | --- | --- | --- | --- | --- | --- |
-| `simple_weapons:adamantite_dagger` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
-| `simple_weapons:adamantite_fist` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
-| `simple_weapons:adamantite_greatsword` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
-| `simple_weapons:adamantite_katana` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
-| `simple_weapons:adamantite_scimitar` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
-| `simple_weapons:adamantite_scythe` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
-| `simple_weapons:adamantite_sickle` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
-| `simple_weapons:adamantite_spear` | material unavailable | - | - | no | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_dagger` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_fist` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_greatsword` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_katana` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_scimitar` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_scythe` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_sickle` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
+| `simple_weapons:adamantite_spear` | material unavailable | - | - | yes | none | Adamantite_ingot requires Enlightened End. |
 | `simple_weapons:corinthium_dagger` | material unavailable | - | - | no | none | Corinthium_ingot requires Simple Corinthium. |
 | `simple_weapons:corinthium_fist` | material unavailable | - | - | no | none | Corinthium_ingot requires Simple Corinthium. |
 | `simple_weapons:corinthium_greatsword` | material unavailable | - | - | no | none | Corinthium_ingot requires Simple Corinthium. |

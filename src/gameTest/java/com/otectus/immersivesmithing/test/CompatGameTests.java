@@ -1,6 +1,7 @@
 package com.otectus.immersivesmithing.test;
 
 import com.otectus.immersivesmithing.ImmersiveSmithing;
+import com.otectus.immersivesmithing.compat.SpartanTypeEnabledCondition;
 import com.otectus.immersivesmithing.minigame.EquipmentClassifier;
 import com.otectus.immersivesmithing.quality.QualityData;
 import com.otectus.immersivesmithing.recipe.SmithingData;
@@ -8,6 +9,7 @@ import com.otectus.immersivesmithing.recipe.SmithingRecipe;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -17,13 +19,16 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.minecraft.core.registries.BuiltInRegistries;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Automatic detection against whatever content mods are loaded (see -PcompatMods). Always writes the
@@ -111,6 +116,50 @@ public final class CompatGameTests {
         h.assertTrue(EquipmentClassifier.classify(new ItemStack(longsword)).equals(ImmersiveSmithing.id("longsword")), "Longsword pattern by tag");
         h.assertTrue(near(SpartanChecks.thrownJavelinDamage(h, spartanNs, new QualityData(50, 100, false)), 4.6), "Masterwork javelin: 4.0 x 1.15");
         h.assertTrue(near(SpartanChecks.thrownJavelinDamage(h, spartanNs, null), 4.0), "Javelin without quality is untouched");
+        h.succeed();
+    }
+
+    @SuppressWarnings("unchecked")
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "spartan_toggle")
+    public static void spartanDisabledWeaponTypeSuppressesCompatRecipe(GameTestHelper h) throws Exception {
+        if (!ModList.get().isLoaded("spartan_weaponry_unofficial")) {
+            h.succeed();
+            return;
+        }
+        if (com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.isActive()
+                && ModList.get().isLoaded("overgearedspartan")) {
+            h.succeed();
+            return;
+        }
+        Class<?> cls = Class.forName("org.xiyu.spartanweaponryunofficial.api.crafting.condition.TypeDisabledCondition");
+        Field field = cls.getField("disabledRecipeTypes");
+        Collection<String> disabled = (Collection<String>) field.get(null);
+        MinecraftServer server = h.getLevel().getServer();
+        ResourceLocation katanaId = ImmersiveSmithing.id("compat/spartan_weaponry_unofficial/iron_katana");
+        ResourceLocation longswordId = ImmersiveSmithing.id("compat/spartan_weaponry_unofficial/iron_longsword");
+        h.assertTrue(SmithingData.current().recipe(katanaId) != null, "iron_katana recipe initially active");
+        boolean added = false;
+        try {
+            if (!disabled.contains("katana")) {
+                disabled.add("katana");
+                added = true;
+            }
+            h.assertTrue(!new SpartanTypeEnabledCondition(List.of("katana")).test(ICondition.IContext.EMPTY),
+                    "Condition returns false when katana is in disabledRecipeTypes");
+            h.assertTrue(new SpartanTypeEnabledCondition(List.of("longsword")).test(ICondition.IContext.EMPTY),
+                    "Condition returns true for non-disabled longsword");
+            CompletableFuture<?> reload = server.reloadResources(server.getPackRepository().getSelectedIds());
+            server.managedBlock(reload::isDone);
+            SmithingData.rebuild(server);
+            h.assertTrue(SmithingData.current().recipe(katanaId) == null, "Disabled katana compat recipe suppressed after reload");
+            h.assertTrue(SmithingData.current().recipe(longswordId) != null, "Longsword compat recipe remains active");
+        } finally {
+            if (added) disabled.remove("katana");
+            CompletableFuture<?> restore = server.reloadResources(server.getPackRepository().getSelectedIds());
+            server.managedBlock(restore::isDone);
+            SmithingData.rebuild(server);
+        }
+        h.assertTrue(SmithingData.current().recipe(katanaId) != null, "Katana compat recipe restored after cleanup");
         h.succeed();
     }
 

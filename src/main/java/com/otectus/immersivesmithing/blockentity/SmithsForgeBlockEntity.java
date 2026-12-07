@@ -58,8 +58,12 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
     public static final ItemStack LAVA_HEAT_SOURCE = new ItemStack(Items.LAVA_BUCKET);
     private static final int SYNC_INTERVAL = 20;
 
-    /** Metal put into the forge but not yet melted. */
-    public record Deposit(ItemStack stack, int unitsEach) {
+    /** Metal put into the forge but not yet melted, together with preheat bonus credit (milliticks). */
+    public record Deposit(ItemStack stack, int unitsEach, long bonusMilliTicks) {
+        public Deposit(ItemStack stack, int unitsEach) {
+            this(stack, unitsEach, 0L);
+        }
+
         int units() {
             return stack.getCount() * unitsEach;
         }
@@ -82,6 +86,8 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
     private final List<Deposit> deposits = new ArrayList<>();
     private int moltenUnits;
     private int meltTicks;
+    private int heatingTicks;
+    private int floorTicks;
     private ItemStack fuel = ItemStack.EMPTY;
     private ItemStack burningFuel = ItemStack.EMPTY;
     private int burnTicks;
@@ -276,37 +282,72 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         int fit = Math.min(Math.min(max, stack.getCount()), space / r.unitsEach());
         if (fit <= 0) return fail(error, Result.FULL);
         if (!simulate) {
-            int existingUnits = depositUnits();
+            int addedUnits = fit * r.unitsEach();
             ItemStack added = stack.copyWithCount(fit);
-            Deposit last = deposits.isEmpty() ? null : deposits.get(deposits.size() - 1);
-            if (last != null && last.unitsEach() == r.unitsEach() && ItemStack.isSameItemSameComponents(last.stack(), added)
-                    && last.stack().getCount() + fit <= last.stack().getMaxStackSize()) {
-                last.stack().grow(fit);
-            } else {
-                deposits.add(new Deposit(added, r.unitsEach()));
+            if (family == null) {
+                meltTicks = 0;
+                heatingTicks = 0;
+                floorTicks = 0;
             }
-            if (family == null) meltTicks = 0;
             family = r.family().id();
             familyTint = r.family().tint();
+
             double freshness = com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.preheatFreshness(stack, level);
+            long addedBonusMilli = 0L;
             if (freshness > 0.0) {
                 int required = requiredMeltTicks();
-                int maxCredit = Math.max(1, (int) Math.floor(required * 0.75));
-                int batchCredit = (int) Math.round(required * 0.65 * freshness);
-                int totalAfter = existingUnits + fit * r.unitsEach();
-                int weighted = (int) Math.round((meltTicks * (double) existingUnits + batchCredit * (double) (fit * r.unitsEach())) / Math.max(1, totalAfter));
-                meltTicks = Math.min(maxCredit, Math.max(meltTicks, weighted));
+                double maxCredit = required * 0.75;
+                double hotTarget = Math.min(maxCredit, required * 0.65 * freshness);
+                int baseProgress = Math.max(floorTicks, heatingTicks);
+                long itemBonusMilli = Math.max(0L, Math.round(Math.max(0.0, hotTarget - baseProgress) * 1000.0));
+                addedBonusMilli = itemBonusMilli * (long) addedUnits;
             }
+
+            Deposit last = deposits.isEmpty() ? null : deposits.get(deposits.size() - 1);
+            if (last != null && last.unitsEach() == r.unitsEach() && ItemStack.isSameItemSameComponents(last.stack(), added)
+                    && last.stack().getCount() + fit <= last.stack().getMaxStackSize()
+                    && (long) last.bonusMilliTicks() * (long) addedUnits == addedBonusMilli * (long) last.units()) {
+                last.stack().grow(fit);
+                deposits.set(deposits.size() - 1, new Deposit(last.stack(), last.unitsEach(), last.bonusMilliTicks() + addedBonusMilli));
+            } else {
+                deposits.add(new Deposit(added, r.unitsEach(), addedBonusMilli));
+            }
+            recomputeMeltTicksFromDeposits();
             changed(true);
         }
         return fit;
     }
 
+    private int batchBonusTicks() {
+        int units = depositUnits();
+        if (units <= 0 || deposits.isEmpty()) return 0;
+        long totalBonusMilli = 0L;
+        for (Deposit d : deposits) totalBonusMilli += d.bonusMilliTicks();
+        return (int) Math.round(totalBonusMilli / (1000.0 * units));
+    }
+
+    private void recomputeMeltTicksFromDeposits() {
+        if (deposits.isEmpty() || depositUnits() <= 0) {
+            heatingTicks = 0;
+            floorTicks = 0;
+            meltTicks = 0;
+            return;
+        }
+        int required = requiredMeltTicks();
+        int maxCredit = Math.max(1, (int) Math.floor(required * 0.75));
+        int bonus = batchBonusTicks();
+        int candidate = Math.min(Math.max(floorTicks, maxCredit), heatingTicks + bonus);
+        meltTicks = Math.max(floorTicks, candidate);
+    }
+
     /** Takes back the most recent unmelted deposit. Only possible while the forge is not heating. */
     public ItemStack extractLastDeposit() {
         if (deposits.isEmpty()) return ItemStack.EMPTY;
+        int oldBonus = batchBonusTicks();
         Deposit d = deposits.remove(deposits.size() - 1);
-        if (deposits.isEmpty()) meltTicks = 0;
+        int newBonus = batchBonusTicks();
+        floorTicks = Math.max(heatingTicks, floorTicks - Math.max(0, oldBonus - newBonus));
+        recomputeMeltTicksFromDeposits();
         if (isEmpty() && job == null) family = null;
         changed(true);
         return d.stack();
@@ -476,7 +517,9 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
             heating = heat.heating;
             if (heating) bankedTicks = BANKED_TICKS;
             if (!deposits.isEmpty() && heating) {
-                meltTicks++;
+                heatingTicks++;
+                meltTicks = Math.max(floorTicks + 1, heatingTicks + batchBonusTicks());
+                floorTicks = meltTicks;
                 if (meltTicks >= requiredMeltTicks()) {
                     completeMelt();
                     sync = true;
@@ -585,6 +628,8 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         moltenUnits += depositUnits();
         deposits.clear();
         meltTicks = 0;
+        heatingTicks = 0;
+        floorTicks = 0;
         if (level != null) {
             level.playSound(null, worldPosition, ModSounds.FORGE_READY.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
@@ -657,8 +702,8 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         return piece;
     }
 
-    public void touchJob(long gameTime) {
-        if (job != null) {
+    public void touchJob(@Nullable UUID actor, long gameTime) {
+        if (job != null && actor != null && job.owner.equals(actor)) {
             job.lastTouch = gameTime;
             setChanged();
         }
@@ -734,6 +779,14 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         deposits.forEach(d -> drops.add(d.stack()));
         if (!fuel.isEmpty()) drops.add(fuel);
         if (job != null) drops.addAll(job.escrow);
+        else if (jobRaw != null) {
+            ListTag esc = jobRaw.getList("Escrow", Tag.TAG_COMPOUND);
+            HolderLookup.Provider registries = level.registryAccess();
+            for (int i = 0; i < esc.size(); i++) {
+                ItemStack stack = parseCompatStack(esc.getCompound(i), registries);
+                if (!stack.isEmpty()) drops.add(stack);
+            }
+        }
         drops.addAll(legacyEscrow);
         if (rest != null || restRaw != null) {
             ItemStack piece = new ItemStack(ModItems.HOT_WORKPIECE.get());
@@ -744,6 +797,7 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         deposits.clear();
         fuel = ItemStack.EMPTY;
         job = null;
+        jobRaw = null;
         legacyEscrow.clear();
         rest = null;
         restRaw = null;
@@ -780,10 +834,13 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
             CompoundTag d = list.getCompound(i);
             ItemStack stack = parseCompatStack(d.getCompound("Stack"), registries);
             int units = d.getInt("Units");
-            if (!stack.isEmpty() && units > 0) deposits.add(new Deposit(stack, units));
+            long bonus = Math.max(0L, d.getLong("PreheatBonus"));
+            if (!stack.isEmpty() && units > 0) deposits.add(new Deposit(stack, units, bonus));
         }
         moltenUnits = Math.max(0, tag.getInt("Molten"));
-        meltTicks = tag.getInt("MeltTicks");
+        meltTicks = Math.max(0, tag.getInt("MeltTicks"));
+        floorTicks = tag.contains("FloorTicks", Tag.TAG_INT) ? Math.max(0, tag.getInt("FloorTicks")) : meltTicks;
+        heatingTicks = tag.contains("HeatingTicks", Tag.TAG_INT) ? Math.max(0, tag.getInt("HeatingTicks")) : meltTicks;
         fuel = tag.contains("Fuel", Tag.TAG_COMPOUND) ? parseCompatStack(tag.getCompound("Fuel"), registries) : ItemStack.EMPTY;
         burningFuel = tag.contains("Burning", Tag.TAG_COMPOUND) ? parseCompatStack(tag.getCompound("Burning"), registries) : ItemStack.EMPTY;
         burnTicks = tag.getInt("BurnTicks");
@@ -838,11 +895,14 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
             CompoundTag c = new CompoundTag();
             c.put("Stack", d.stack().save(registries));
             c.putInt("Units", d.unitsEach());
+            if (d.bonusMilliTicks() > 0L) c.putLong("PreheatBonus", d.bonusMilliTicks());
             list.add(c);
         }
         tag.put("Deposits", list);
         tag.putInt("Molten", moltenUnits);
         tag.putInt("MeltTicks", meltTicks);
+        if (heatingTicks > 0) tag.putInt("HeatingTicks", heatingTicks);
+        if (floorTicks > 0) tag.putInt("FloorTicks", floorTicks);
         tag.put("Fuel", fuel.saveOptional(registries));
         tag.put("Burning", burningFuel.saveOptional(registries));
         tag.putInt("BurnTicks", burnTicks);

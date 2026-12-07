@@ -105,9 +105,9 @@ public record WorkpieceVisual(ResourceLocation id, float billetLength, float bil
         return vs[vs.length - 1];
     }
 
-    /** Where a named socket sits on the piece; components without a named socket spread along the first fifth. */
+    /** Where a named socket sits on the piece; components without a named socket spread within [0.06, 0.86]. */
     public float[] socket(String name, int index) {
         float[] p = sockets.get(name);
-        return p != null ? p : new float[]{0.06F + 0.05F * index, 0F};
+        return p != null ? p : new float[]{0.06F + 0.05F * Math.floorMod(index, 17), 0F};
     }
 }

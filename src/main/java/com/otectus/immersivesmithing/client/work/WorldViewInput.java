@@ -127,13 +127,16 @@ public final class WorldViewInput {
         }
         if (be instanceof SmithsForgeBlockEntity forge) {
             if (forge.job() == null) return false;
-            return main.getItem() instanceof SmithingTongsItem && !WorkpieceCodec.isHolding(main)
+            InteractionHand tongsHand = hand(player, SmithingTongsItem.class);
+            return tongsHand != null && !WorkpieceCodec.isHolding(player.getItemInHand(tongsHand))
                     && StationLayout.forgePart(local) != StationLayout.ForgePart.BOOK;
         }
         if (be instanceof SmithsTroughBlockEntity trough) {
-            if (!(main.getItem() instanceof SmithingTongsItem)) return false;
-            if (trough.occupied()) return !WorkpieceCodec.isHolding(main);
-            WorkpieceData held = WorkpieceCodec.getHeld(main).orElse(null);
+            InteractionHand tongsHand = hand(player, SmithingTongsItem.class);
+            if (tongsHand == null) return false;
+            ItemStack tongs = player.getItemInHand(tongsHand);
+            if (trough.occupied()) return !WorkpieceCodec.isHolding(tongs);
+            WorkpieceData held = WorkpieceCodec.getHeld(tongs).orElse(null);
             return held != null && (held.stage() == WorkStage.QUENCHING || (held.stage().shapeable() && held.process().allComplete()));
         }
         if (be instanceof SmithsGrindstoneBlockEntity stone) {

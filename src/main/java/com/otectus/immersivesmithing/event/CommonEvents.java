@@ -189,7 +189,10 @@ public final class CommonEvents {
         if (!(block instanceof SmithsForgeBlock || block instanceof SmithsAnvilBlock || block instanceof SmithsTroughBlock
                 || block instanceof SmithsGrindstoneBlock)) return;
         ItemStack held = event.getItemStack();
-        if (!held.isEmpty() && !(held.getItem() instanceof BlockItem)) event.setUseBlock(TriState.TRUE);
+        ItemStack offhand = player.getOffhandItem();
+        if (!(held.getItem() instanceof BlockItem) && (!held.isEmpty() || (!offhand.isEmpty() && !(offhand.getItem() instanceof BlockItem)))) {
+            event.setUseBlock(TriState.TRUE);
+        }
     }
 
     /**
@@ -201,9 +204,15 @@ public final class CommonEvents {
         Player player = event.getPlayer();
         if (player == null || player.getAbilities().instabuild) return;
         var be = event.getLevel().getBlockEntity(event.getPos());
-        if (be instanceof SmithsForgeBlockEntity forge && (forge.moltenUnits() > 0 || forge.isLocked() || forge.job() != null)) {
+        if (be instanceof SmithsForgeBlockEntity forge && (forge.moltenUnits() > 0 || forge.isLocked() || forge.job() != null || forge.hasUnreadableJob())) {
             event.setCanceled(true);
             Feedback.fail(player, "empty_forge_before_breaking");
+        } else if (be instanceof com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity anvil && anvil.hasUnreadableOutput()) {
+            event.setCanceled(true);
+            Feedback.fail(player, "workpiece_unreadable");
+        } else if (be instanceof com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity stone && stone.hasUnreadablePiece()) {
+            event.setCanceled(true);
+            Feedback.fail(player, "workpiece_unreadable");
         } else if (be != null && com.otectus.immersivesmithing.work.WorkLeases.heldByOther(player.level(), event.getPos(), player.getUUID())) {
             event.setCanceled(true);
             Feedback.fail(player, "station_in_use");

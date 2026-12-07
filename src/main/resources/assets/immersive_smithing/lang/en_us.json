@@ -1619,5 +1619,6 @@
   "immersive_smithing.ponder.work_views_and_controls.text_3": "Or pick parts with the arrow keys and act with Space: every action works from the keyboard",
   "immersive_smithing.ponder.work_views_and_controls.text_4": "Both views use the same rules and reach the same quality",
   "immersive_smithing.ponder.work_views_and_controls.text_5": "Escape, the inventory key or the work key leave at once; a movement key flies to the station beside",
-  "immersive_smithing.ponder.work_views_and_controls.text_6": "Tap the help key at a station for its page in the Smithing Guide; hold it to watch a demonstration"
+  "immersive_smithing.ponder.work_views_and_controls.text_6": "Tap the help key at a station for its page in the Smithing Guide; hold it to watch a demonstration",
+  "message.immersive_smithing.too_many_components": "This recipe needs more separate component stacks than one workpiece can hold."
 }

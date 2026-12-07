@@ -33,15 +33,18 @@ def check_model_uvs():
 
 
 def check_emissive_items():
-    """Forge 47.4.23 ItemLayerModel.Loader reads forge_data.layers, not direct layer keys."""
+    """Validate item layer emission schema for Forge (forge_data) or NeoForge (neoforge_data)."""
+    is_neoforge = (ROOT / 'src/main/resources/META-INF/neoforge.mods.toml').exists()
+    expected_loader = 'neoforge:item_layers' if is_neoforge else 'forge:item_layers'
+    data_key = 'neoforge_data' if is_neoforge else 'forge_data'
     directory = OUTPUT.parent / 'models/item'
     paths = list(directory.glob('*_tongs_loaded.json')) + [directory / 'hot_workpiece.json']
     for path in paths:
         model = json.loads(path.read_text())
         layer = '0' if path.stem == 'hot_workpiece' else '1'
-        data = model.get('forge_data', {}).get('layers', {}).get(layer, {})
-        if model.get('loader') != 'forge:item_layers' or data.get('block_light') != 15 or data.get('sky_light') != 15:
-            raise SystemExit(f'{path.name}: hot layer is missing Forge item-layer emission data')
+        data = model.get(data_key, {}).get('layers', {}).get(layer, {})
+        if model.get('loader') != expected_loader or data.get('block_light') != 15 or data.get('sky_light') != 15:
+            raise SystemExit(f'{path.name}: hot layer is missing {expected_loader} / {data_key} emission data')
     return len(paths)
 
 

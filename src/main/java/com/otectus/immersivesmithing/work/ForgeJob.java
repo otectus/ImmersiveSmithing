@@ -18,6 +18,7 @@ import java.util.UUID;
  * the tray with its heat.
  */
 public final class ForgeJob {
+    public static final int MAX_ESCROW_STACKS = 64;
     public UUID id;
     public UUID owner;
     public long lastTouch;
@@ -118,7 +119,7 @@ public final class ForgeJob {
             j.escrow = new ArrayList<>();
             if (full) {
                 ListTag esc = tag.getList("Escrow", Tag.TAG_COMPOUND);
-                for (int i = 0; i < Math.min(esc.size(), 64); i++) {
+                for (int i = 0; i < Math.min(esc.size(), MAX_ESCROW_STACKS); i++) {
                     ItemStack s = parseCompatStack(esc.getCompound(i), registries);
                     if (s.isEmpty()) return null;
                     j.escrow.add(s);
@@ -126,7 +127,7 @@ public final class ForgeJob {
             }
             j.sockets = new ArrayList<>();
             ListTag socketList = tag.getList("Sockets", Tag.TAG_COMPOUND);
-            for (int i = 0; i < Math.min(socketList.size(), ProcessProfile.MAX_SOCKETS); i++) {
+            for (int i = 0; i < Math.min(socketList.size(), ProcessState.MAX_SOCKETS); i++) {
                 CompoundTag c = socketList.getCompound(i);
                 ListTag stacks = c.getList("Stacks", Tag.TAG_COMPOUND);
                 List<ItemStack> items = new ArrayList<>();

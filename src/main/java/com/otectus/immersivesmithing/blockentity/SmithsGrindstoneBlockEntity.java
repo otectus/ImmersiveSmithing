@@ -31,6 +31,8 @@ import java.util.UUID;
  */
 public class SmithsGrindstoneBlockEntity extends BlockEntity implements software.bernie.geckolib.animatable.GeoBlockEntity {
     private ItemStack piece = ItemStack.EMPTY;
+    @Nullable
+    private CompoundTag pieceRaw;
     private boolean efficacy;
     @Nullable
     private UUID contact;
@@ -52,6 +54,10 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
 
     public ItemStack piece() {
         return piece;
+    }
+
+    public boolean hasUnreadablePiece() {
+        return pieceRaw != null;
     }
 
     public boolean efficacy() {
@@ -81,6 +87,7 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
 
     public void setPiece(ItemStack stack) {
         piece = stack;
+        pieceRaw = null;
         stopContact();
         sync();
     }
@@ -88,6 +95,7 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
     public ItemStack takePiece() {
         ItemStack out = piece;
         piece = ItemStack.EMPTY;
+        pieceRaw = null;
         stopContact();
         sync();
         return out;
@@ -168,6 +176,7 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (!piece.isEmpty()) tag.put("Piece", piece.save(registries));
+        else if (pieceRaw != null) tag.put("Piece", pieceRaw.copy());
         tag.putBoolean("Efficacy", efficacy);
         tag.putLong("Clock", clock);
         tag.putInt("Instance", instanceId);
@@ -176,7 +185,17 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        piece = tag.contains("Piece", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(registries, tag.getCompound("Piece")) : ItemStack.EMPTY;
+        pieceRaw = null;
+        if (tag.contains("Piece", Tag.TAG_COMPOUND)) {
+            CompoundTag pieceTag = tag.getCompound("Piece");
+            piece = ItemStack.parseOptional(registries, pieceTag);
+            String id = pieceTag.getString("id");
+            if (piece.isEmpty() && !id.isEmpty() && !"minecraft:air".equals(id)) {
+                pieceRaw = pieceTag.copy();
+            }
+        } else {
+            piece = ItemStack.EMPTY;
+        }
         efficacy = tag.getBoolean("Efficacy");
         clock = Math.max(0, tag.getLong("Clock"));
         if (tag.contains("Instance", Tag.TAG_INT)) instanceId = tag.getInt("Instance");
@@ -190,7 +209,7 @@ public class SmithsGrindstoneBlockEntity extends BlockEntity implements software
         saveAdditional(tag, registries);
         if (contact != null) tag.putUUID("Contact", contact);
         tag.putInt("ContactTicks", contactTicks);
-        tag.putBoolean("Occupied", !piece.isEmpty());
+        tag.putBoolean("Occupied", !piece.isEmpty() || pieceRaw != null);
         return tag;
     }
 

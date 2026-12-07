@@ -10,7 +10,7 @@ For Java IMC interfaces (`ImmersiveSmithingAPI`), `ItemSmithedEvent` / KubeJS ho
 {
   "pack": {
     "description": "Custom Immersive Smithing pack overrides",
-    "pack_format": 15
+    "pack_format": 48
   }
 }
 ```
@@ -19,14 +19,14 @@ For Java IMC interfaces (`ImmersiveSmithingAPI`), `ItemSmithedEvent` / KubeJS ho
 
 | Type | Path inside pack | Pack side | Reload command |
 | --- | --- | --- | --- |
-| **Smithing recipes** | `data/<ns>/recipes/<path>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Smithing recipes** | `data/<ns>/recipe/<path>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
 | **Per-source recipe policies** | `data/<source_ns>/immersive_smithing/recipe_policies/<source_path>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
 | **Material families** | `data/<ns>/immersive_smithing/materials/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
 | **Recycling overrides** | `data/<ns>/immersive_smithing/recycling/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
 | **Coverage policies** | `data/<ns>/immersive_smithing/coverage/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
 | **Process profiles** | `data/<ns>/immersive_smithing/process_profiles/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
 | **Anvil patterns** | `data/<ns>/immersive_smithing/anvil_patterns/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Item & entity tags** | `data/<ns>/tags/items/*.json`, `data/<ns>/tags/entity_types/*.json` | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Item & entity tags** | `data/<ns>/tags/item/*.json`, `data/<ns>/tags/entity_type/*.json` | Datapack | `/reload` or `/immersivesmithing reload` |
 | **Workpiece visual profiles** | `assets/<ns>/immersive_smithing/workpiece_profiles/<name>.json` | Resource pack | `F3+T` |
 | **Station work-view cameras** | `assets/immersive_smithing/work_views/<station>.json` | Resource pack | `F3+T` |
 | **Ponder lesson mappings** | `assets/<ns>/immersive_smithing/lessons/<name>.json` | Resource pack | `F3+T` |
@@ -38,20 +38,20 @@ For Java IMC interfaces (`ImmersiveSmithingAPI`), `ItemSmithedEvent` / KubeJS ho
 
 ### 1. Smithing recipes (`immersive_smithing:smithing`)
 
-Place in `data/<namespace>/recipes/<subpath>/<name>.json`. Explicit recipes always take priority over auto-detection for the same output item.
+Place in `data/<namespace>/recipe/<subpath>/<name>.json`. Explicit recipes always take priority over auto-detection for the same output item.
 
 ```json
 {
-  "conditions": [
-    { "type": "forge:mod_loaded", "modid": "examplemod" }
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "examplemod" }
   ],
   "type": "immersive_smithing:smithing",
-  "material": "forge:steel",
+  "material": "c:steel",
   "metal_units": 27,
   "auxiliary": [
     { "ingredient": { "item": "minecraft:stick" }, "count": 2 }
   ],
-  "result": { "item": "examplemod:steel_pickaxe" },
+  "result": { "id": "examplemod:steel_pickaxe" },
   "anvil_pattern": "immersive_smithing:pickaxe",
   "process_profile": "immersive_smithing:pick_head",
   "replaces": [
@@ -74,7 +74,7 @@ Place in `data/<namespace>/recipes/<subpath>/<name>.json`. Explicit recipes alwa
       "consume_equipment": true
     }
   ],
-  "result": { "item": "cataclysm:ignitium_helmet" },
+  "result": { "id": "cataclysm:ignitium_helmet" },
   "anvil_pattern": "immersive_smithing:helmet",
   "keep_base_data": true,
   "replaces": [
@@ -120,15 +120,15 @@ Define custom metals, heat bands, melt speeds, lava requirements, or casting out
 
 ```json
 {
-  "conditions": [
-    { "type": "forge:not", "value": { "type": "forge:tag_empty", "tag": "forge:ingots/mithril" } }
+  "neoforge:conditions": [
+    { "type": "neoforge:not", "value": { "type": "neoforge:tag_empty", "tag": "c:ingots/mithril" } }
   ],
   "family": "examplemod:mithril",
   "display_name": "material.examplemod.mithril",
   "sources": [
-    { "tag": "forge:ingots/mithril", "units": 9 },
-    { "tag": "forge:nuggets/mithril", "units": 1 },
-    { "tag": "forge:storage_blocks/mithril", "units": 81 },
+    { "tag": "c:ingots/mithril", "units": 9 },
+    { "tag": "c:nuggets/mithril", "units": 1 },
+    { "tag": "c:storage_blocks/mithril", "units": 81 },
     { "item": "examplemod:mithril_scrap", "units": 3 }
   ],
   "melt_time_multiplier": 1.4,
@@ -216,7 +216,7 @@ Document how non-forged items in an integrated mod are obtained for `/immersives
 
 ```json
 {
-  "conditions": [ { "type": "forge:mod_loaded", "modid": "examplemod" } ],
+  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "examplemod" } ],
   "mod": "examplemod",
   "tested_version": "1.0.0",
   "policies": [
@@ -228,7 +228,7 @@ Document how non-forged items in an integrated mod are obtained for `/immersives
 
 ### 8. Essential tags
 
-Item tags under `data/immersive_smithing/tags/items/`:
+Item tags under `data/immersive_smithing/tags/item/`:
 
 - `smithable_equipment.json`: Force-include equipment for auto-detection (even unbreakable items).
 - `non_smithable_equipment.json`: Never auto-detect, disable, or allow explicit smithing.
@@ -236,9 +236,9 @@ Item tags under `data/immersive_smithing/tags/items/`:
 - `quality_eligible.json`: Allow loot quality & Grindstone refinement for non-forged items (such as uniques/relics).
 - `non_recyclable.json`: Prevent items from being melted down in the forge.
 - `forge_fuels.json` / `forge_igniters.json` / `netherite_fuels.json`: Control valid solid fuels, igniters, and high-tier fuels.
-- Weapon pattern tags: `longswords`, `greatswords`, `katanas`, `sabers`, `rapiers`, `daggers`, `parrying_daggers`, `spears`, `glaives`, `halberds`, `scythes`, `battleaxes`, `battle_hammers`, `cestusae`, `katars`, `crowbills`, `twinblades`, `warglaives`, `chakrams` (on NeoForge `1.21.1`, under `tags/item/`).
+- Weapon pattern tags: `longswords`, `greatswords`, `katanas`, `sabers`, `rapiers`, `daggers`, `parrying_daggers`, `spears`, `glaives`, `halberds`, `scythes`, `battleaxes`, `battle_hammers`, `cestusae`, `katars`, `crowbills`, `twinblades`, `warglaives`, `chakrams`.
 
-Example `data/immersive_smithing/tags/items/non_smithable_equipment.json`:
+Example `data/immersive_smithing/tags/item/non_smithable_equipment.json`:
 
 ```json
 {
@@ -249,7 +249,7 @@ Example `data/immersive_smithing/tags/items/non_smithable_equipment.json`:
 }
 ```
 
-Entity type tag `data/immersive_smithing/tags/entity_types/weapon_scaled_projectiles.json` lists thrown projectiles whose damage already comes from the item stack's attack damage attribute so `ProjectileEfficacy` does not multiply them twice.
+Entity type tag `data/immersive_smithing/tags/entity_type/weapon_scaled_projectiles.json` lists thrown projectiles whose damage already comes from the item stack's attack damage attribute so `ProjectileEfficacy` does not multiply them twice.
 
 ---
 
@@ -303,7 +303,7 @@ Map a custom datapack process profile to one of the 15 built-in Process Atlas Po
 
 ## Overgeared & Mazu's Furnaces pack authoring notes
 
-- **Overgeared ownership:** Any recipe in the `overgeared` namespace or recipe consuming Overgeared tool heads/casts claims its output automatically while `integrations.overgeared = true`. To keep an item forgeable via Immersive Smithing or restore an overridden item cleanly, use `recipes.smithingRecipeBlacklist` or a datapack `recipe_policies/<path>.json` (`"operation": "native"`). Unfinished/hot Overgeared parts stay blocked from smithing stock (`#overgeared:tool_parts`, `#overgeared:heated_metals`, `#forge:hot_items` / `#c:hot_items`).
+- **Overgeared ownership:** Any recipe in the `overgeared` namespace or recipe consuming Overgeared tool heads/casts claims its output automatically while `integrations.overgeared = true`. To keep an item forgeable via Immersive Smithing or restore an overridden item cleanly, use `recipes.smithingRecipeBlacklist` or a datapack `recipe_policies/<path>.json` (`"operation": "native"`). Unfinished/hot Overgeared parts stay blocked from smithing stock (`#overgeared:tool_parts`, `#overgeared:heated_metals`, `#c:hot_items`).
 - **Mazu's Furnaces fuel ceiling:** When `mazusfurnaces` and `integrations.mazusFurnaces = true` are active, solid fuels rated below `900 C` (`#mazusfurnaces:fuels/pit_kiln` / sticks / low-heat wood fuels) are rejected at the Smith's Forge, and raw ores cannot bypass Mazu's smelters (`acceptAnyFurnaceFuel` still requires Mazu's high-heat check unless `mazusFurnaces = false`).
 
 ---
@@ -337,4 +337,4 @@ Placing this file in `config/` applies shared settings across all worlds on the 
   - Old `SHAPED` workpieces keep both scores and only need quenching.
   - Legacy 1.2 forge component escrows drop safely at the forge on first tick.
   - Unreadable workpieces (from a removed mod) are kept intact as raw NBT rather than deleted.
-- **Uninstalling:** Removing Immersive Smithing removes its four station blocks, tongs/hammers, `hot_workpiece`, and `smithing_guide`. Finished vanilla/modded equipment remains usable (vanilla durability and enchantments stay intact; `immersive_smithing` quality NBT becomes inert). Back up worlds first.
+- **Uninstalling:** Removing Immersive Smithing removes its four station blocks, tongs/hammers, `hot_workpiece`, and `smithing_guide`. Finished vanilla/modded equipment remains usable (vanilla durability and enchantments stay intact; `immersive_smithing` data components become inert). Back up worlds first.

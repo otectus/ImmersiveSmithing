@@ -108,7 +108,7 @@ public final class HelpTopics {
         failure(GRINDSTONE, "grindstone_help", "grindstone_occupied", "grindstone_disabled");
         failure(FAULTY, "grindstone_faulty");
         failure(MAKERS_MARK, "sign_piece_changed", "sign_not_yours", "sign_faulty", "sign_already");
-        failure(RECIPES, "result_unavailable");
+        failure(RECIPES, "result_unavailable", "too_many_components");
     }
 
     private static void failure(Topic topic, String... keys) {

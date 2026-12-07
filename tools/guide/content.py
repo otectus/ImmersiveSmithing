@@ -379,7 +379,7 @@ ENTRIES += [
     dict(id='materials/material_families', chapter='material_families', icon='minecraft:iron_ingot', sortnum=0, pages=[
         T('One family per forge',
           'Every metal belongs to a material family: iron, gold, copper, netherite, and metals from other mods found through '
-          'their forge:ingots tags.', migrate=('material_families', 0)),
+          'their c:ingots tags.', migrate=('material_families', 0)),
         T('Material units',
           'Items are worth material units: a nugget is 1, an ingot or raw ore is 9 and a storage block is 81. A forge holds one '
           'family at a time; a pattern costs its metal in units, the card of each recipe says how many.'),
@@ -405,7 +405,7 @@ ENTRIES += [
     ]),
     dict(id='materials/modded_equipment', chapter='modded_equipment', icon='minecraft:iron_axe', sortnum=2, pages=[
         T('Finding modded metals',
-          'Immersive Smithing finds metals from other mods through their forge:ingots, nuggets, storage_blocks and '
+          'Immersive Smithing finds metals from other mods through their c:ingots, nuggets, storage_blocks and '
           'raw_materials tags, and studies the crafting recipes of weapons, tools, armor and metal shields.',
           migrate=('modded_equipment', 0)),
         T('Recipe detection',

@@ -104,6 +104,8 @@ public class SmithingRecipe implements Recipe<RecipeInput> {
     }
     /** Native recipes this recipe takes over: disabled while it is active. Server side only. */
     public List<ResourceLocation> replaces() { return replaces; }
+    /** Native recipes this recipe derives from (kept enabled upstream). Server side only. */
+    public List<ResourceLocation> derivedFrom() { return derivedFrom; }
     /** Every native recipe this recipe follows (replaced or only derived from); empty for a standalone recipe. */
     public List<ResourceLocation> follows() {
         if (derivedFrom.isEmpty()) return replaces;

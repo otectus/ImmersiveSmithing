@@ -65,11 +65,22 @@ public final class AnvilActions {
                 collect(player, anvil);
                 return;
             }
+            if (anvil.hasUnreadableOutput()) {
+                Feedback.fail(player, "workpiece_unreadable");
+                return;
+            }
             if (piece != null && piece.process().needsFitting() && piece.stage().quenched()) {
                 WorkLeases.Lease lease = WorkLeases.acquire(player, anvil.getBlockPos(), WorkLeases.Station.ANVIL, false);
                 if (lease != null) fit(player, anvil, -1, 0);
                 return;
             }
+        }
+        if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().getItem() instanceof SmithingTongsItem) {
+            ItemStack offhand = player.getOffhandItem();
+            if (WorkpieceCodec.isHolding(offhand)) place(player, anvil, InteractionHand.OFF_HAND);
+            else if (anvil.hasOutput()) collect(player, anvil);
+            else take(player, anvil, InteractionHand.OFF_HAND);
+            return;
         }
         describe(player, anvil);
     }
@@ -79,7 +90,7 @@ public final class AnvilActions {
             Feedback.info(player, "anvil_output", anvil.output().getHoverName());
             return;
         }
-        if (anvil.hasUnreadablePiece()) {
+        if (anvil.hasUnreadablePiece() || anvil.hasUnreadableOutput()) {
             Feedback.fail(player, "workpiece_unreadable");
             return;
         }
@@ -303,7 +314,8 @@ public final class AnvilActions {
     public static void fit(ServerPlayer player, SmithsAnvilBlockEntity anvil, int socket, int sequence) {
         WorkpieceData piece = anvil.workpiece();
         if (piece == null) {
-            Feedback.fail(player, anvil.hasOutput() ? "anvil_output_waiting" : "anvil_empty");
+            Feedback.fail(player, anvil.hasOutput() ? "anvil_output_waiting"
+                    : anvil.hasUnreadablePiece() || anvil.hasUnreadableOutput() ? "workpiece_unreadable" : "anvil_empty");
             return;
         }
         ProcessState current = piece.process();
@@ -329,8 +341,13 @@ public final class AnvilActions {
             for (ItemStack stack : s.stacks()) {
                 ItemStack remainder = stack.hasCraftingRemainingItem() ? stack.getCraftingRemainingItem() : ItemStack.EMPTY;
                 if (!remainder.isEmpty()) {
-                    remainder.setCount(Math.min(remainder.getMaxStackSize(), stack.getCount()));
-                    ItemHandlerHelper.giveItemToPlayer(player, remainder);
+                    int remaining = stack.getCount();
+                    int max = Math.max(1, remainder.getMaxStackSize());
+                    while (remaining > 0) {
+                        int chunk = Math.min(remaining, max);
+                        ItemHandlerHelper.giveItemToPlayer(player, remainder.copyWithCount(chunk));
+                        remaining -= chunk;
+                    }
                 }
             }
             level.playSound(null, anvil.getBlockPos(), ModSounds.FIT.get(), SoundSource.BLOCKS, 0.9F, 1.0F);
@@ -358,7 +375,7 @@ public final class AnvilActions {
     /** Takes the finished piece into the inventory. It stays on the anvil if there is no room. */
     public static void collect(ServerPlayer player, SmithsAnvilBlockEntity anvil) {
         if (!anvil.hasOutput()) {
-            Feedback.fail(player, "anvil_empty");
+            Feedback.fail(player, anvil.hasUnreadableOutput() ? "workpiece_unreadable" : "anvil_empty");
             return;
         }
         ItemStack stack = anvil.output().copy();

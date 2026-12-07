@@ -1,18 +1,23 @@
 package com.otectus.immersivesmithing.recipe;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.otectus.immersivesmithing.ImmersiveSmithing;
 import com.otectus.immersivesmithing.minigame.ForgePattern;
+import com.otectus.immersivesmithing.workpiece.WorkpieceCodec;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -113,7 +118,7 @@ public class SmithingRecipeSerializer implements RecipeSerializer<SmithingRecipe
                     Optional.ofNullable(recipe.explicitAnvilPattern()),
                     recipe.keepsBaseData(),
                     recipe.replaces(),
-                    List.of(),
+                    recipe.derivedFrom(),
                     Optional.ofNullable(recipe.processProfile())
             ))
     );
@@ -134,7 +139,12 @@ public class SmithingRecipeSerializer implements RecipeSerializer<SmithingRecipe
     }
 
     public SmithingRecipe fromJson(ResourceLocation id, JsonObject json) {
-        SmithingRecipe recipe = CODEC.decoder().parse(JsonOps.INSTANCE, json).getOrThrow(JsonParseException::new);
+        return fromJson(id, json, WorkpieceCodec.defaultRegistries());
+    }
+
+    public SmithingRecipe fromJson(ResourceLocation id, JsonObject json, @Nullable HolderLookup.Provider registries) {
+        DynamicOps<JsonElement> ops = registries != null ? RegistryOps.create(JsonOps.INSTANCE, registries) : JsonOps.INSTANCE;
+        SmithingRecipe recipe = CODEC.decoder().parse(ops, json).getOrThrow(JsonParseException::new);
         return recipe.setId(id);
     }
 

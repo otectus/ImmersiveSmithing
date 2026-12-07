@@ -134,13 +134,7 @@ public final class WorkpieceCodec {
             boolean faulty = tag.getBoolean("Faulty");
 
             if (version <= 2) {
-                WorkpieceState state = WorkpieceState.byName(tag.getString("State"));
-                if (state == null) return new Read(null, "unknown legacy state '" + tag.getString("State") + "'", false);
-                int forge = Mth.clamp(tag.getInt("ForgeScore"), 0, 100);
-                int anvil = state == WorkpieceState.SHAPED ? Mth.clamp(tag.getInt("AnvilScore"), 0, 100) : -1;
-                WorkpieceData migrated = new WorkpieceData(target, recipe, family, units, forge, anvil, faulty, state, pattern, recoverable);
-                migrated.process().id = legacyId(tag);
-                return new Read(migrated, null, true);
+                return new Read(migrateLegacy(tag, target), null, true);
             }
 
             ProcessState process = ProcessState.load(tag.getCompound("Process"), registries);
@@ -151,6 +145,27 @@ public final class WorkpieceCodec {
         } catch (RuntimeException e) {
             return new Read(null, "unreadable: " + e, false);
         }
+    }
+
+    @Nullable
+    static WorkpieceData migrateLegacy(CompoundTag tag, ItemStack target) {
+        if (target.isEmpty()) return null;
+        ResourceLocation recipe = ResourceLocation.tryParse(tag.getString("RecipeId"));
+        ResourceLocation family = ResourceLocation.tryParse(tag.getString("MaterialFamily"));
+        ResourceLocation pattern = ResourceLocation.tryParse(tag.getString("AnvilPattern"));
+        if (recipe == null) recipe = ImmersiveSmithing.id("unknown");
+        if (family == null) family = ImmersiveSmithing.id("unknown");
+        if (pattern == null || tag.getString("AnvilPattern").isEmpty()) pattern = EquipmentClassifier.classify(target);
+        int units = Math.max(0, tag.getInt("MetalUnits"));
+        int recoverable = tag.contains("RecoverableUnits", Tag.TAG_INT) ? Math.max(0, tag.getInt("RecoverableUnits")) : units;
+        boolean faulty = tag.getBoolean("Faulty");
+        WorkpieceState state = WorkpieceState.byName(tag.getString("State"));
+        if (state == null) return null;
+        int forge = Mth.clamp(tag.getInt("ForgeScore"), 0, 100);
+        int anvil = state == WorkpieceState.SHAPED ? Mth.clamp(tag.getInt("AnvilScore"), 0, 100) : -1;
+        WorkpieceData migrated = new WorkpieceData(target, recipe, family, units, forge, anvil, faulty, state, pattern, recoverable);
+        migrated.process().id = legacyId(tag);
+        return migrated;
     }
 
     private static ItemStack parseTargetStack(CompoundTag raw, HolderLookup.Provider registries) {

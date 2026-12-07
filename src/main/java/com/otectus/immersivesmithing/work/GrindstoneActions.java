@@ -30,6 +30,10 @@ public final class GrindstoneActions {
             Feedback.fail(player, "grindstone_disabled");
             return;
         }
+        if (stone.hasUnreadablePiece()) {
+            Feedback.fail(player, "workpiece_unreadable");
+            return;
+        }
         if (stone.piece().isEmpty()) {
             if (held.isEmpty()) Feedback.info(player, "grindstone_help");
             else place(player, stone, hand);
@@ -63,6 +67,10 @@ public final class GrindstoneActions {
     }
 
     public static void take(ServerPlayer player, SmithsGrindstoneBlockEntity stone) {
+        if (stone.hasUnreadablePiece()) {
+            Feedback.fail(player, "workpiece_unreadable");
+            return;
+        }
         if (stone.piece().isEmpty()) {
             Feedback.fail(player, "grindstone_help");
             return;
@@ -85,6 +93,10 @@ public final class GrindstoneActions {
     public static void hold(ServerPlayer player, SmithsGrindstoneBlockEntity stone) {
         if (!ServerConfig.get(ServerConfig.ENABLE_SMITH_GRINDSTONE)) {
             Feedback.fail(player, "grindstone_disabled");
+            return;
+        }
+        if (stone.hasUnreadablePiece()) {
+            Feedback.fail(player, "workpiece_unreadable");
             return;
         }
         ItemStack piece = stone.piece();

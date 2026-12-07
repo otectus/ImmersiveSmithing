@@ -43,7 +43,8 @@ import java.util.function.Supplier;
  */
 public final class OvergearedCompat {
     public static final String MOD_ID = "overgeared";
-    private static final Set<String> OVERGEARED_NAMESPACES = Set.of("overgeared", "overgearedspartan", "overgearedxsimplyswords");
+    private static final Set<String> OVERGEARED_NAMESPACES = Set.of(
+            "overgeared", "overgearedspartan", "overgearedxsimplyswords", "overgeared_epic_knights", "overgeared_iaf");
 
     private static final TagKey<Item> TAG_HEATED_METALS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated_metals"));
     private static final TagKey<Item> TAG_HOT_ITEMS = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(MOD_ID, "hot_items"));
@@ -53,6 +54,7 @@ public final class OvergearedCompat {
     private static final Set<ResourceLocation> OVERGEARED_STATE_COMPONENTS = Set.of(
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "forging_quality"),
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "polished"),
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated"),
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated_component"),
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated_time"),
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "failed_result"),
@@ -60,7 +62,8 @@ public final class OvergearedCompat {
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "cast_data"),
             ResourceLocation.fromNamespaceAndPath(MOD_ID, "blueprint_data"));
 
-    private static final ResourceLocation COMP_HEATED = ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated_component");
+    private static final ResourceLocation COMP_HEATED = ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated");
+    private static final ResourceLocation COMP_HEATED_LEGACY = ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated_component");
     private static final ResourceLocation COMP_HEATED_TIME = ResourceLocation.fromNamespaceAndPath(MOD_ID, "heated_time");
     private static final ResourceLocation COMP_FAILED = ResourceLocation.fromNamespaceAndPath(MOD_ID, "failed_result");
     private static final ResourceLocation COMP_CAST = ResourceLocation.fromNamespaceAndPath(MOD_ID, "cast_data");
@@ -117,7 +120,9 @@ public final class OvergearedCompat {
             } else if (OVERGEARED_NAMESPACES.contains(recipeId.getNamespace())
                     && (EquipmentClassifier.isCandidate(result) || isOvergearedPartItem(result.getItem()))) {
                 ownedRecipe = true;
-            } else if (consumesOvergearedMarker(recipe, markerItems, markerStacks)) {
+            } else if ((EquipmentClassifier.isCandidate(result) || isOvergearedPartItem(result.getItem())
+                    || OVERGEARED_NAMESPACES.contains(BuiltInRegistries.ITEM.getKey(result.getItem()).getNamespace()))
+                    && consumesOvergearedMarker(recipe, markerItems, markerStacks)) {
                 ownedRecipe = true;
             }
             if (ownedRecipe) {
@@ -160,7 +165,7 @@ public final class OvergearedCompat {
                 || (OVERGEARED_NAMESPACES.contains(id.getNamespace()) && id.getPath().startsWith("heated_"))) {
             return true;
         }
-        return Boolean.TRUE.equals(getComponentValue(stack, COMP_HEATED));
+        return isMarkedHeated(stack);
     }
 
     /** True for unfinished alloys, tool heads/blades, casts, or failed pieces that must never enter smithing stock. */
@@ -184,7 +189,7 @@ public final class OvergearedCompat {
     /** Maps verified preheated Overgeared ingots into ordinary molten families; excludes unrefined alloys. */
     public static Optional<PreheatedSource> resolvePreheatedIngot(ItemStack stack) {
         if (stack.isEmpty()) return Optional.empty();
-        if (!isActive() && !MazusFurnacesCompat.isActive()) return Optional.empty();
+        if (!isActive()) return Optional.empty();
         if (isUnfinishedOrFailedOrCast(stack)) return Optional.empty();
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         ResourceLocation family = PREHEATED_INGOTS.get(id);
@@ -198,19 +203,24 @@ public final class OvergearedCompat {
      */
     public static double preheatFreshness(ItemStack stack, @Nullable Level level) {
         if (stack.isEmpty() || level == null) return 0.0;
-        if (!isActive() && !MazusFurnacesCompat.isActive()) return 0.0;
+        if (!isActive()) return 0.0;
         if (isUnfinishedOrFailedOrCast(stack)) return 0.0;
         Object rawTime = getComponentValue(stack, COMP_HEATED_TIME);
         long heatedSince = rawTime instanceof Number n ? n.longValue() : -1L;
         if (heatedSince < 0L) return 0.0;
         boolean heatedItem = PREHEATED_INGOTS.containsKey(BuiltInRegistries.ITEM.getKey(stack.getItem()))
                 || stack.is(TAG_HEATED_METALS)
-                || Boolean.TRUE.equals(getComponentValue(stack, COMP_HEATED));
+                || isMarkedHeated(stack);
         if (!heatedItem) return 0.0;
         long cooldown = cooldownTicks();
         long age = level.getGameTime() - heatedSince;
         if (age < 0L || age >= cooldown) return 0.0;
         return Math.max(0.0, Math.min(1.0, (cooldown - age) / (double) cooldown));
+    }
+
+    private static boolean isMarkedHeated(ItemStack stack) {
+        return Boolean.TRUE.equals(getComponentValue(stack, COMP_HEATED))
+                || Boolean.TRUE.equals(getComponentValue(stack, COMP_HEATED_LEGACY));
     }
 
     private static boolean hasCustomComponent(ItemStack stack, ResourceLocation id) {
