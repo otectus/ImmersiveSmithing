@@ -90,4 +90,53 @@ public final class ExternalWorkflowGameTests {
         }
         h.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void externalWorkflowMaterialRefusalAndUnrelatedRejection(GameTestHelper h) {
+        if (!com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(new ItemStack(Items.IRON_INGOT))) {
+            h.succeed();
+            return;
+        }
+        h.assertTrue(com.otectus.immersivesmithing.material.MaterialResolver.isExternalWorkflowMaterial(new ItemStack(Items.IRON_INGOT)),
+                "isExternalWorkflowMaterial true for vanilla iron_ingot");
+        h.assertTrue(!com.otectus.immersivesmithing.material.MaterialResolver.isExternalWorkflowMaterial(new ItemStack(Items.COBBLESTONE)),
+                "isExternalWorkflowMaterial false for cobblestone");
+
+        net.minecraft.world.item.Item heatedIron = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                new ResourceLocation("overgeared", "heated_iron_ingot"));
+        if (heatedIron != Items.AIR) {
+            h.assertTrue(com.otectus.immersivesmithing.material.MaterialResolver.isExternalWorkflowMaterial(new ItemStack(heatedIron)),
+                    "isExternalWorkflowMaterial true for heated_iron_ingot when Overgeared loaded");
+        }
+
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        net.minecraft.core.BlockPos relForge = new net.minecraft.core.BlockPos(2, 1, 2);
+        net.minecraft.core.BlockPos absForge = h.absolutePos(relForge);
+        h.setBlock(relForge, com.otectus.immersivesmithing.registry.ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+        IronAndGuideRegressionGameTests.Smith smith = new IronAndGuideRegressionGameTests.Smith(h, relForge);
+        smith.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+
+        smith.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT, 2));
+        IronAndGuideRegressionGameTests.useForgeLocal(level, smith, absForge, net.minecraft.core.Direction.NORTH,
+                IronAndGuideRegressionGameTests.px(8.0, 12.0, 11.0), net.minecraft.core.Direction.UP);
+        h.assertTrue(smith.toldKeys.contains("external_workflow_metal") && smith.getMainHandItem().getCount() == 2,
+                "Iron ingot emits external_workflow_metal and stays in hand: " + smith.toldKeys);
+
+        if (heatedIron != Items.AIR) {
+            smith.clearMessages();
+            smith.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(heatedIron, 2));
+            IronAndGuideRegressionGameTests.useForgeLocal(level, smith, absForge, net.minecraft.core.Direction.NORTH,
+                    IronAndGuideRegressionGameTests.px(8.0, 12.0, 11.0), net.minecraft.core.Direction.UP);
+            h.assertTrue(smith.toldKeys.contains("external_workflow_metal") && smith.getMainHandItem().getCount() == 2,
+                    "Heated iron emits external_workflow_metal and stays in hand: " + smith.toldKeys);
+        }
+
+        smith.clearMessages();
+        smith.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.COBBLESTONE, 2));
+        IronAndGuideRegressionGameTests.useForgeLocal(level, smith, absForge, net.minecraft.core.Direction.NORTH,
+                IronAndGuideRegressionGameTests.px(8.0, 12.0, 11.0), net.minecraft.core.Direction.UP);
+        h.assertTrue(smith.toldKeys.contains("not_metal") && smith.getMainHandItem().getCount() == 2,
+                "Unrelated item emits not_metal and stays in hand: " + smith.toldKeys);
+        h.succeed();
+    }
 }

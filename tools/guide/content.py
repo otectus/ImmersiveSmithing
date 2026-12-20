@@ -163,8 +163,8 @@ ENTRIES = [
           'the basin. Sneak-use with an empty hand takes back unmelted metal (top) or fuel that is not burning (bottom).'),
         T('Its working parts',
           '$(li)The $(item)billet tray$(), front of the top: commit, turn and draw.$(li)The $(item)bellows$() and handle, on the '
-          'side.$(li)The $(item)reheat rest$(), across the mouth of the fire.$(li)The $(item)pattern book$(), left rim, with the '
-          'pinned drawing.$(li)Reserved $(item)components$(), right rim.'),
+          'side.$(li)The $(item)reheat rest$(), across the mouth of the fire.$(li)The $(item)pattern book$(), right rim, with the '
+          'pinned drawing.$(li)Reserved $(item)components$(), left rim.'),
         T('Between heats',
           'Once nothing is heating and the burning fuel has burnt down, the fire banks: it stays lit for a while without '
           'using fuel, so a piece put back on the rest lights the next fuel by itself.'),

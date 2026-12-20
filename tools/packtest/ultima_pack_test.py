@@ -2,8 +2,8 @@
 """Full-modpack acceptance test for Immersive Smithing against the Ultima CurseForge instance.
 
 Launches an isolated copy of the pack offline, using the launcher's installed libraries (same approach as
-UltimaKingdoms/tools/client-test/production_client.py). The real instance is never modified: jars are hardlinked
-read-only, everything else is copied into build/packtest/<label>/.
+UltimaKingdoms/tools/client-test/production_client.py). The real instance is never modified: jars are cloned
+privately, everything else is copied into build/packtest/<label>/.
 
 While the client runs, the game window's real on-screen pixels are captured with grim (Hyprland), so a window that
 stops presenting (for example stuck on Forge's early loading screen) is detected even when the log shows the game
@@ -29,7 +29,6 @@ import argparse
 import hashlib
 import itertools
 import json
-import os
 import pathlib
 import re
 import shutil
@@ -37,16 +36,17 @@ import subprocess
 import sys
 import time
 import tomllib
-import uuid
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INSTALL = pathlib.Path('/home/otectus/Documents/curseforge/minecraft/Install')
-PACK = pathlib.Path('/home/otectus/Documents/curseforge/minecraft/Instances/Ultima')
+sys.path.insert(0, str(ROOT.parents[1] / '.mcmod-tools'))
+from pack_launcher import analyse, capture, forge_command
+from test_workspace import record, stage_pack, ultima_pack
+
+PACK = ultima_pack()
 FORGE_VERSION = 'forge-47.4.23'
 HEAP = '10624M'  # the instance's allocatedMemory
-COPY_SKIP = {'mods', 'saves', 'logs', 'crash-reports', 'screenshots', 'downloads', 'modernfix', 'quickskin_cache'}
-MOJANG_RED = (239, 50, 61)
 # Installed builds of this mod are left out of the copy; otes- names are builds from before the rename.
 OWN_JAR_PREFIXES = ('immersive-smithing', 'immersive_smithing', 'otes-smithing', 'otes_smithing')
 GRADLE_FILES = pathlib.Path.home() / '.gradle' / 'caches' / 'modules-2' / 'files-2.1'
@@ -113,39 +113,14 @@ def required_jars():
     return left_out, added
 
 
-def allowed(rules):
-    answer = not rules
-    for rule in rules or []:
-        os_rule = rule.get('os', {})
-        matches = (os_rule.get('name', 'linux') == 'linux' and os_rule.get('arch', 'amd64') in ('amd64', 'x86_64')
-                   and not rule.get('features'))
-        if matches:
-            answer = rule['action'] == 'allow'
-    return answer
-
-
 def build_instance(work, mod_jar, agent_jar, early_window_control, left_out):
-    (work / 'mods').mkdir(parents=True)
-    linked = 0
-    for jar in sorted((PACK / 'mods').iterdir()):
+    def selected(jar):
         if not jar.name.endswith('.jar') or jar.name.startswith(OWN_JAR_PREFIXES) or jar.name in left_out:
-            continue
-        target = work / 'mods' / jar.name
-        try:
-            os.link(jar, target)
-        except OSError:
-            shutil.copy2(jar, target)
-        linked += 1
-    for extra in [mod_jar, agent_jar]:
-        if extra:
-            shutil.copy2(extra, work / 'mods' / extra.name)
-    for entry in PACK.iterdir():
-        if entry.name in COPY_SKIP or entry.name.startswith('mods-backup') or entry.name == 'minecraftinstance.json':
-            continue
-        if entry.is_dir():
-            shutil.copytree(entry, work / entry.name, symlinks=True)
-        else:
-            shutil.copy2(entry, work / entry.name)
+            return False
+        return True
+
+    jars = (jar for jar in sorted((PACK / 'mods').iterdir()) if selected(jar))
+    staged = stage_pack(PACK, work, jars, [mod_jar, agent_jar])
     options = work / 'options.txt'
     if options.exists():
         lines = options.read_text().splitlines()
@@ -170,82 +145,11 @@ def build_instance(work, mod_jar, agent_jar, early_window_control, left_out):
         text = re.sub(r'"launchIntoDestiny"\s*:\s*true', '"launchIntoDestiny": false', mca.read_text())
         mca.unlink()
         mca.write_text(text)
-    return linked
+    return staged
 
 
 def launch_command(work, props):
-    vanilla = json.loads((INSTALL / 'versions/1.20.1/1.20.1.json').read_text())
-    forge = json.loads((INSTALL / f'versions/{FORGE_VERSION}/{FORGE_VERSION}.json').read_text())
-    libraries = {}
-    for lib in vanilla['libraries'] + forge['libraries']:
-        if allowed(lib.get('rules')):
-            parts = lib['name'].split(':')
-            libraries[':'.join(parts[:2]) + (':' + parts[3] if len(parts) > 3 else '')] = lib
-    cp = []
-    for lib in libraries.values():
-        artifact = lib.get('downloads', {}).get('artifact')
-        if artifact:
-            path = INSTALL / 'libraries' / artifact['path']
-            if not path.exists():
-                raise SystemExit(f'Missing library {path}')
-            cp.append(str(path))
-    cp.append(str(INSTALL / 'versions/1.20.1/1.20.1.jar'))
-    (work / 'natives').mkdir(exist_ok=True)
-    values = {'auth_player_name': 'PackTest', 'version_name': FORGE_VERSION, 'game_directory': str(work),
-              'assets_root': str(INSTALL / 'assets'), 'assets_index_name': vanilla['assetIndex']['id'],
-              'auth_uuid': uuid.uuid3(uuid.NAMESPACE_DNS, 'OfflinePlayer:PackTest').hex, 'auth_access_token': '0',
-              'clientid': '', 'auth_xuid': '', 'user_type': 'legacy', 'version_type': 'release',
-              'natives_directory': str(work / 'natives'), 'launcher_name': 'ImmersiveSmithingPackTest', 'launcher_version': '1',
-              'classpath': ':'.join(cp), 'classpath_separator': ':', 'library_directory': str(INSTALL / 'libraries')}
-
-    def expand(args):
-        result = []
-        for arg in args:
-            if isinstance(arg, dict):
-                if not allowed(arg.get('rules')):
-                    continue
-                arg = arg['value']
-            for value in arg if isinstance(arg, list) else [arg]:
-                expanded = re.sub(r'\$\{([^}]+)\}', lambda m: values[m[1]], value)
-                if expanded.startswith('-DignoreList='):
-                    expanded += ',1.20.1.jar'
-                result.append(expanded)
-        return result
-
-    jvm = [f'-Xmx{HEAP}', '-Xms256M'] + [f'-D{k}={v}' for k, v in props.items()]
-    return (['java'] + jvm + expand(vanilla['arguments']['jvm'] + forge['arguments']['jvm']) + [forge['mainClass']]
-            + expand(vanilla['arguments']['game'] + forge['arguments']['game']) + ['--width', '1280', '--height', '800'])
-
-
-def hypr(*args):
-    try:
-        return json.loads(subprocess.run(['hyprctl', '-j', *args], capture_output=True, text=True, timeout=5).stdout)
-    except Exception:
-        return None
-
-
-def capture(pid, path):
-    """Grab the window's on-screen pixels. Returns None when the window is not visible on the active workspace."""
-    clients = hypr('clients') or []
-    active = (hypr('activeworkspace') or {}).get('id')
-    for c in clients:
-        if c.get('pid') == pid and c.get('mapped') and not c.get('hidden') and c.get('workspace', {}).get('id') == active:
-            (x, y), (w, h) = c['at'], c['size']
-            if w < 50 or h < 50:
-                return None
-            if subprocess.run(['grim', '-g', f'{x},{y} {w}x{h}', str(path)], capture_output=True, timeout=10).returncode == 0:
-                return path
-    return None
-
-
-def analyse(path):
-    from PIL import Image
-    image = Image.open(path).convert('RGB').resize((96, 54))
-    raw = image.tobytes()
-    pixels = [raw[i:i + 3] for i in range(0, len(raw), 3)]
-    red = sum(1 for p in pixels if all(abs(p[i] - MOJANG_RED[i]) < 30 for i in range(3))) / len(pixels)
-    digest = hashlib.md5(image.convert('L').resize((24, 14)).tobytes()).hexdigest()
-    return red, digest
+    return forge_command(work, props, 'ImmersiveSmithingPackTest', INSTALL, FORGE_VERSION, HEAP)
 
 
 def main():
@@ -319,7 +223,7 @@ def attempt(args, label):
                  'immersive_smithing.packtest.expect': args.expect}
     cmd = launch_command(work, props)
     artifacts = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in [mod_jar, agent_jar, *extras] if p}
-    (work / 'launch.json').write_text(json.dumps({'command': cmd, 'artifacts': artifacts, 'pack_jars': linked,
+    (work / 'launch.json').write_text(json.dumps({'pack_source': str(PACK), 'command': cmd, 'artifacts': artifacts, 'pack_jars': linked,
                                                   'pack_jars_replaced': replaced, 'pack_jars_left_out': args.leave_out,
                                                   'early_window_control': args.early_window_control}, indent=2))
     print(f'[packtest] {work.name}: {linked} pack jars, mod={mod_jar.name if mod_jar else "none"}, '
@@ -395,7 +299,7 @@ def attempt(args, label):
                'exit_code': proc.returncode, 'pack_jars_replaced': replaced, 'pack_jars_left_out': args.leave_out,
                'agent_result': result, 'own_stack_frames': own_frames[:20],
                'own_error_lines': own_errors[:20], 'crash_reports': crashes, 'frames': frames}
-    (work / 'summary.json').write_text(json.dumps(summary, indent=2))
+    record(ROOT.name, work, summary)
     print(f'[packtest] {"PASS" if passed else "FAIL"}: freeze={freeze}, title={title_at and round(title_at)}s, '
           f'agent={result and result.get("pass")}, own stack traces={len(own_frames)}, own errors={len(own_errors)}, '
           f'crash reports={len(crashes)}')

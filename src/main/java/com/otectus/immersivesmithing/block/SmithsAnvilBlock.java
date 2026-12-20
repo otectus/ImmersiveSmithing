@@ -124,6 +124,7 @@ public class SmithsAnvilBlock extends BaseEntityBlock {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) return InteractionResult.PASS;
+        if (held.getItem() instanceof com.otectus.immersivesmithing.item.SmithingGuideItem) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof SmithsAnvilBlockEntity anvil) || !(player instanceof ServerPlayer sp)) {
             return InteractionResult.PASS;

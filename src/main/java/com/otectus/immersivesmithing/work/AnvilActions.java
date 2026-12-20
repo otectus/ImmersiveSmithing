@@ -75,6 +75,15 @@ public final class AnvilActions {
                 return;
             }
         }
+        boolean offhandLoadedTongs = hand == InteractionHand.MAIN_HAND
+                && player.getOffhandItem().getItem() instanceof SmithingTongsItem
+                && WorkpieceCodec.isHolding(player.getOffhandItem());
+        if (!held.isEmpty() && !offhandLoadedTongs && piece == null
+                && !anvil.hasOutput() && !anvil.hasUnreadablePiece() && !anvil.hasUnreadableOutput()
+                && com.otectus.immersivesmithing.material.MaterialResolver.resolve(held).isPresent()) {
+            Feedback.fail(player, "anvil_needs_forge", held.getHoverName());
+            return;
+        }
         if (hand == InteractionHand.MAIN_HAND && player.getOffhandItem().getItem() instanceof SmithingTongsItem) {
             ItemStack offhand = player.getOffhandItem();
             if (WorkpieceCodec.isHolding(offhand)) place(player, anvil, InteractionHand.OFF_HAND);

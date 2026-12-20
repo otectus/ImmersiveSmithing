@@ -27,22 +27,38 @@ public final class MaterialResolver {
                 || ModularGearCompat.isModularEquipment(stack)) return Optional.empty();
         SmithingData data = SmithingData.current();
         if (stack.is(ModTags.NON_RECYCLABLE) || data.isRecyclingExcluded(stack.getItem()) || ImmersiveSmithingAPI.isExcluded(stack)) return Optional.empty();
+        MaterialRegistry.Entry entry = data.materials().lookup(stack.getItem());
+        if (entry != null) {
+            return data.materials().family(entry.family())
+                    .map(f -> new Resolved(f, entry.units(), Kind.SOURCE, entry.rule()));
+        }
         Optional<OvergearedCompat.PreheatedSource> preheated = OvergearedCompat.resolvePreheatedIngot(stack);
         if (preheated.isPresent()) {
             OvergearedCompat.PreheatedSource source = preheated.get();
             return data.materials().family(source.family())
                     .map(f -> new Resolved(f, source.units(), Kind.SOURCE, source.rule()));
         }
-        MaterialRegistry.Entry entry = data.materials().lookup(stack.getItem());
-        if (entry != null) {
-            return data.materials().family(entry.family())
-                    .map(f -> new Resolved(f, entry.units(), Kind.SOURCE, entry.rule()));
-        }
         return recyclingValue(stack).flatMap(value -> {
             int units = recycledUnits(stack, value.units());
             if (units <= 0) return Optional.empty();
             return data.materials().family(value.family()).map(f -> new Resolved(f, units, Kind.RECYCLE, value.rule()));
         });
+    }
+
+    /** True if {@code stack} would resolve as a meltable smithing material except that an external overhaul owns it. */
+    public static boolean isExternalWorkflowMaterial(ItemStack stack) {
+        if (stack.isEmpty() || !com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.owns(stack)) return false;
+        if (com.otectus.immersivesmithing.compat.epicknights.LoadedEquipment.hasPayload(stack)
+                || MazusFurnacesCompat.isRawOreBlocked(stack)
+                || OvergearedCompat.isUnfinishedOrFailedOrCast(stack)
+                || ModularGearCompat.isModularEquipment(stack)) return false;
+        SmithingData data = SmithingData.current();
+        if (stack.is(ModTags.NON_RECYCLABLE) || data.isRecyclingExcluded(stack.getItem()) || ImmersiveSmithingAPI.isExcluded(stack)) return false;
+        MaterialRegistry.Entry entry = data.materials().lookup(stack.getItem());
+        if (entry != null && data.materials().family(entry.family()).isPresent()) return true;
+        return OvergearedCompat.resolvePreheatedIngot(stack)
+                .flatMap(source -> data.materials().family(source.family()))
+                .isPresent();
     }
 
     /** The unscaled metal content of a piece of equipment, if it can be determined safely. */

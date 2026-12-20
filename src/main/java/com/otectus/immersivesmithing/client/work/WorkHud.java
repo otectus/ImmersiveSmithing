@@ -190,9 +190,23 @@ public final class WorkHud {
                     if (ThermalRules.coolest(job.heat) > job.thermal.workableMax()) out.add(Line.text(Component.translatable("hud.immersive_smithing.too_hot"), WARN));
                 } else {
                     var recipe = forge.plan() == null ? null : level.getRecipeManager().byKey(forge.plan()).map(r -> (Recipe<?>) r).orElse(null);
-                    out.add(Line.text(recipe != null ? Component.translatable("hud.immersive_smithing.plan", recipe.getResultItem(level.registryAccess()).getHoverName())
-                            : Component.translatable("hud.immersive_smithing.no_plan"), TEXT));
-                    out.add(Line.text(Component.translatable("hud.immersive_smithing.molten", MaterialUnits.describe(forge.moltenUnits())), DIM));
+                    if (recipe != null) {
+                        out.add(Line.text(Component.translatable("hud.immersive_smithing.plan", recipe.getResultItem(level.registryAccess()).getHoverName()), TEXT));
+                    }
+                    if (!forge.deposits().isEmpty()) {
+                        if (forge.isBurning() || forge.hasLava()) {
+                            out.add(new Line(Component.translatable("hud.immersive_smithing.melting", Math.round(forge.meltProgress() * 100F)),
+                                    TEXT, forge.meltProgress(), 0xFFFFA040, null, new int[0]));
+                        } else {
+                            out.add(Line.text(Component.translatable("hud.immersive_smithing.needs_heat"), WARN));
+                        }
+                        out.add(Line.text(Component.translatable("hud.immersive_smithing.loaded", MaterialUnits.describe(forge.depositUnits())), DIM));
+                    } else if (recipe == null) {
+                        out.add(Line.text(Component.translatable(forge.isReady() ? "hud.immersive_smithing.no_plan" : "hud.immersive_smithing.forge_empty"), TEXT));
+                    }
+                    if (forge.moltenUnits() > 0 || forge.isReady() || recipe != null) {
+                        out.add(Line.text(Component.translatable("hud.immersive_smithing.molten", MaterialUnits.describe(forge.moltenUnits())), DIM));
+                    }
                 }
                 out.add(new Line(Component.translatable("hud.immersive_smithing.air"), TEXT, forge.air() / 1000F, 0xFF9AC8FF, null, new int[0]));
                 boolean lit = forge.getBlockState().hasProperty(com.otectus.immersivesmithing.block.SmithsForgeBlock.LIT)

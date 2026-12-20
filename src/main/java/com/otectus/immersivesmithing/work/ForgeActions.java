@@ -112,7 +112,7 @@ public final class ForgeActions {
         if (forge.isLocked() && !player.getUUID().equals(forge.sessionOwner())) {
             Feedback.fail(player, "station_in_use");
         } else if (!forge.deposits().isEmpty()) {
-            Feedback.fail(player, forge.meltProgress() > 0 ? "still_melting" : "needs_heat");
+            Feedback.fail(player, (forge.isBurning() || forge.hasLava()) && forge.meltProgress() > 0 ? "still_melting" : "needs_heat");
         } else if (forge.moltenUnits() <= 0) {
             Feedback.fail(player, "forge_empty");
         } else {

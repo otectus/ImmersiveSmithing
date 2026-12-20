@@ -6,17 +6,17 @@ Immersive Smithing replaces crafting-table metal gear assembly with hands-on smi
 
 Install **Immersive Smithing**, **Patchouli**, and **GeckoLib 4** on both the client and the server. Network protocol is **`9`**; clients and servers must match.
 
-| Component | Version | Side | Required | Notes |
-| --- | --- | --- | --- | --- |
-| Minecraft | `1.20.1` | Both | Yes | — |
-| Forge | `47.4.23` (`47`+) | Both | Yes | Java 17 required |
-| Immersive Smithing | `1.3.2` | Both | Yes | Mod ID `immersive_smithing` |
-| Patchouli | `1.20.1-85-FORGE` | Both | Yes | Powers the in-game Smithing Guide |
-| GeckoLib 4 | `4.8.4` (`[4.8.4,4.9)`) | Both | Yes | 3D tools, forge bellows, and grindstone wheel |
-| JEI | `15.20.0.135` (`15.0`+) | Both (or Client) | Optional | Displays all smithing recipes and hides replaced crafting recipes |
-| Jade | `11.13` | Both | Optional | Block overlays for station contents, heat, and grindstone XP quotes |
-| Ponder | `1.0.91` (`[1.0.91,1.1)`) | Client | Optional | Included with Create `6.0.8`; enables in-guide *Watch* demonstrations |
-| playerAnimator | `1.0.2-rc1+1.20` | Client | Optional | Two-handed smithing body animations at stations |
+| Component | Forge `1.20.1` | NeoForge `1.21.1` | Side | Required | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Minecraft | `1.20.1` | `1.21.1` | Both | Yes | — |
+| Loader / Java | Forge `47.4.23` (`47`+), Java 17 | NeoForge `21.1.268` (`[21.1.150,21.2)`), Java 21 | Both | Yes | — |
+| Immersive Smithing | `1.3.4` | `1.3.4` | Both | Yes | Mod ID `immersive_smithing` |
+| Patchouli | `1.20.1-85-FORGE` | `1.21.1-93-NEOFORGE` | Both | Yes | Powers the in-game Smithing Guide |
+| GeckoLib 4 | `4.8.4` (`[4.8.4,4.9)`) | `4.8.3` (`[4.8.3,5.0)`) | Both | Yes | 3D tools, forge bellows, and grindstone wheel |
+| JEI | `15.20.0.135` (`15.0`+) | `19.44.0.403` | Both (or Client) | Optional | Displays all smithing recipes and hides replaced crafting recipes |
+| Jade | `11.13` | `15.0.5` | Both | Optional | Block overlays for station contents, heat, and grindstone XP quotes |
+| Ponder | `1.0.91` (`[1.0.91,1.1)`, bundled with Create `6.0.8`) | `1.0.69` (`[1.0.0,2.0)`) + Flywheel `1.0.7` | Client | Optional | Enables in-guide *Watch* demonstrations |
+| playerAnimator | `1.0.2-rc1+1.20` | `2.0.4+1.21.1` | Client | Optional | Two-handed smithing body animations at stations |
 
 Without **Ponder**, the Smithing Guide still opens and works normally, with its *Watch* buttons hidden. Without **playerAnimator**, players use the ordinary vanilla swing animations.
 
@@ -26,12 +26,12 @@ Start by crafting **Stone Smithing Tongs**, a **Stone Smithing Hammer**, and the
 
 ### Station crafting recipes
 
-**Smith's Forge** (5 Bricks, 1 Furnace, 3 Stone Crafting Materials such as Cobblestone, Blackstone, or Cobbled Deepslate):
+**Smith's Forge** (5 Brick Blocks, 1 Furnace, 3 Stone Crafting Materials such as Cobblestone, Blackstone, or Cobbled Deepslate — or an alternate `smiths_forge_from_bloomery` recipe replacing `[Furnace]` with `[Bloomery]` when **Mazu's Furnaces** disables vanilla furnaces):
 
 ```text
-[Brick] [Brick]   [Brick]
-[Brick] [Furnace] [Brick]
-[Stone] [Stone]   [Stone]
+[Bricks] [Bricks]  [Bricks]
+[Bricks] [Furnace] [Bricks]
+[Stone]  [Stone]   [Stone]
 ```
 
 **Smith's Anvil** (3 Iron Ingots, 4 Stone Bricks — separate from the vanilla anvil, which still handles repairs and renaming):
@@ -99,6 +99,8 @@ Stations placed within 3 blocks of each other form one workshop: while focused o
 | Leave focused view | `Esc`, Inventory (`E`), or Jump | Returns the camera to your eyes; movement key with no neighbor also leaves |
 
 ## First 10 minutes: forging your first iron sword
+
+![Stone and timber blacksmith shop with Forge, Smith's Anvil, Trough, and Grindstone](/screenshots/docs/immersive-smithing/smithing-workshop-overview.webp "Full Immersive Smithing bay housing Forge, Anvil, Quench Trough, and Grindstone.")
 
 1. **Craft your workshop.** Craft a **Smith's Forge**, **Smith's Anvil**, **Smith's Trough**, **Stone Smithing Tongs**, and a **Stone Smithing Hammer**. Obtaining tongs or a hammer unlocks *The Trade* advancement and gives you the **Smithing Guide**.
 2. **Load and light the forge.** Place the forge, anvil, and trough side by side. Right-click the **upper half** of the forge twice with **Iron Ingots** (18 metal units total; sneak-right-click inserts a whole stack). Right-click the **lower half** with **Coal** or **Charcoal**, then right-click the forge with **Flint and Steel** or a **Fire Charge** to ignite it.

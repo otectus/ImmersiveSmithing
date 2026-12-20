@@ -1,6 +1,6 @@
 # Compatibility
 
-Immersive Smithing `1.3.3` targets **Forge `1.20.1`** and **NeoForge `1.21.1`**. All third-party mod integrations are optional, data-driven, server-authoritative, and toggleable under `[integrations]` in `immersive_smithing-server.toml`.
+Immersive Smithing `1.3.4` targets **Forge `1.20.1`** and **NeoForge `1.21.1`**. All third-party mod integrations are optional, data-driven, server-authoritative, and toggleable under `[integrations]` in `immersive_smithing-server.toml`.
 
 ## Supported loaders & dependencies
 
@@ -11,7 +11,7 @@ Immersive Smithing `1.3.3` targets **Forge `1.20.1`** and **NeoForge `1.21.1`**.
 | **Patchouli** | `1.20.1-85-FORGE` | `1.21.1-93-NEOFORGE` | Both | Yes | Live Smithing Guide book |
 | **GeckoLib 4** | `4.8.4` (`[4.8.4,4.9)`) | `4.8.3` (`[4.8.3,5.0)`) | Both | Yes | 3D tools, forge bellows, and grindstone wheel rigs |
 | **JEI** | `15.20.0.135` (`[15.0,)`) | `19.44.0.403` | Client (or Both) | Optional | `Smithing` category, hides replaced recipes, Work View `R`/`U` lookups |
-| **Jade** | `11.13.1` | `15.0.5` | Both | Optional | Live station tooltips and per-player Grindstone XP quotes |
+| **Jade** | `11.13` | `15.0.5` | Both | Optional | Live station tooltips and per-player Grindstone XP quotes |
 | **Ponder** | `1.0.91` (`[1.0.91,1.1)`) | `1.0.69` (`[1.0.0,2.0)`) | Client | Optional | Ships inside Create (`1.20.1`); unlocks **41** animated guide demonstrations |
 | **playerAnimator** | `1.0.2-rc1+1.20` | `2.0.4+1.21.1` | Client | Optional | Full-body two-handed animations at stations |
 | **Apotheosis** | Any | Any | Both | Optional | Loads after Apotheosis so affix loot receives standard loot quality |
@@ -44,7 +44,7 @@ Tested across **Overgeared** (`1.7.2` / `1.20.1-1.6.37` on Forge `1.20.1`; `1.21
 
 - **Per-recipe authority (`OvergearedCompat`):** Any equipment or forged component produced by an active Overgeared recipe (`overgeared` namespace recipes or recipes consuming Overgeared tool heads/cast/blueprint markers) is marked owned. Immersive Smithing deactivates overlapping direct recipes (`iron_sword`, Spartan/Simply Swords steel weapons, or Epic Knights Overgeared bridges when the add-on is loaded) and reactivates direct integration automatically when the add-on is absent.
 - **Hot & unfinished part isolation:** Unfired/clay tool casts (`#overgeared:tool_casts`), heated tongs/ingots (`#overgeared:heated_metals`, `#c:hot_items` / `#forge:hot_items`), crude steel, failed pieces, and uncompleted tool heads (`#overgeared:tool_parts`) are blocked from entering Smith's Forge stock or recipe auxiliaries and keep Overgeared's own quench/polish/assembly stages.
-- **Verified preheated ingot handoff:** `overgeared:heated_iron_ingot` and `overgeared:heated_copper_ingot` can enter Immersive Smithing forge stock ONLY as a verified preheated handoff into their ordinary metal family, scaling preheat contribution from Overgeared's heated timestamp (`HeatedSince` / `overgeared:heated_time` component) so cooled ingots expire to zero bonus.
+- **Verified preheated ingot handoff:** `overgeared:heated_iron_ingot` and `overgeared:heated_copper_ingot` can enter Immersive Smithing forge stock ONLY as a verified preheated handoff into their ordinary metal family, scaling preheat contribution from Overgeared's heated timestamp (`HeatedSince` / `overgeared:heated_time` component) so cooled ingots expire to zero bonus. Datapack material definitions and `ISmithingMaterialProvider` overrides always take precedence over this fallback mapping. When an external bridge (such as `Overgeared x Epic Knights`, `knights_of_terrafirma`, or `gtceu`) owns manufacturing, clicking the forge with managed metals reports which mod owns that metal.
 - **No double scaling or free repair:** Stacks carrying Overgeared quality/polish/creator data (`ForgingQuality`, `Polished`, `Creator` / `1.21.1` Overgeared data components) never receive a second durability or attack multiplier, duplicate quality roll, or free grindstone pass from Immersive Smithing. Damaged gear cannot be repaired for free across Grindstone/Overgeared transitions.
 
 ## Mazu's Furnaces & Mazu/Overgeared Compatibility

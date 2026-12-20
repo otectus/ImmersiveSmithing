@@ -6,31 +6,34 @@ For Java IMC interfaces (`ImmersiveSmithingAPI`), `ItemSmithedEvent` / KubeJS ho
 
 ## Sample `pack.mcmeta`
 
+Use `pack_format: 15` for Forge `1.20.1`, `pack_format: 48` for NeoForge `1.21.1`, or declare `supported_formats` for a shared dual-loader pack:
+
 ```json
 {
   "pack": {
     "description": "Custom Immersive Smithing pack overrides",
-    "pack_format": 15
+    "pack_format": 15,
+    "supported_formats": [15, 48]
   }
 }
 ```
 
 ## Customization paths and reload timing
 
-| Type | Path inside pack | Pack side | Reload command |
-| --- | --- | --- | --- |
-| **Smithing recipes** | `data/<ns>/recipes/<path>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Per-source recipe policies** | `data/<source_ns>/immersive_smithing/recipe_policies/<source_path>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Material families** | `data/<ns>/immersive_smithing/materials/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Recycling overrides** | `data/<ns>/immersive_smithing/recycling/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Coverage policies** | `data/<ns>/immersive_smithing/coverage/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Process profiles** | `data/<ns>/immersive_smithing/process_profiles/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Anvil patterns** | `data/<ns>/immersive_smithing/anvil_patterns/<name>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Item & entity tags** | `data/<ns>/tags/items/*.json`, `data/<ns>/tags/entity_types/*.json` | Datapack | `/reload` or `/immersivesmithing reload` |
-| **Workpiece visual profiles** | `assets/<ns>/immersive_smithing/workpiece_profiles/<name>.json` | Resource pack | `F3+T` |
-| **Station work-view cameras** | `assets/immersive_smithing/work_views/<station>.json` | Resource pack | `F3+T` |
-| **Ponder lesson mappings** | `assets/<ns>/immersive_smithing/lessons/<name>.json` | Resource pack | `F3+T` |
-| **Smithing Guide (Patchouli)** | `assets/immersive_smithing/patchouli_books/smithing_guide/<lang>/...` | Resource pack | `F3+T` |
+| Type | Forge `1.20.1` path | NeoForge `1.21.1` path | Pack side | Reload command |
+| --- | --- | --- | --- | --- |
+| **Smithing recipes** | `data/<ns>/recipes/<path>.json` | `data/<ns>/recipe/<path>.json` | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Per-source recipe policies** | `data/<source_ns>/immersive_smithing/recipe_policies/<source_path>.json` | Same | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Material families** | `data/<ns>/immersive_smithing/materials/<name>.json` | Same | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Recycling overrides** | `data/<ns>/immersive_smithing/recycling/<name>.json` | Same | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Coverage policies** | `data/<ns>/immersive_smithing/coverage/<name>.json` | Same | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Process profiles** | `data/<ns>/immersive_smithing/process_profiles/<name>.json` | Same | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Anvil patterns** | `data/<ns>/immersive_smithing/anvil_patterns/<name>.json` | Same | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Item & entity tags** | `data/<ns>/tags/items/*.json`, `data/<ns>/tags/entity_types/*.json` | `data/<ns>/tags/item/*.json`, `data/<ns>/tags/entity_type/*.json` | Datapack | `/reload` or `/immersivesmithing reload` |
+| **Workpiece visual profiles** | `assets/<ns>/immersive_smithing/workpiece_profiles/<name>.json` | Same | Resource pack | `F3+T` |
+| **Station work-view cameras** | `assets/immersive_smithing/work_views/<station>.json` | Same | Resource pack | `F3+T` |
+| **Ponder lesson mappings** | `assets/<ns>/immersive_smithing/lessons/<name>.json` | Same | Resource pack | `F3+T` |
+| **Smithing Guide (Patchouli)** | `assets/immersive_smithing/patchouli_books/smithing_guide/<lang>/...` | Same | Resource pack | `F3+T` |
 
 ---
 
@@ -38,7 +41,9 @@ For Java IMC interfaces (`ImmersiveSmithingAPI`), `ItemSmithedEvent` / KubeJS ho
 
 ### 1. Smithing recipes (`immersive_smithing:smithing`)
 
-Place in `data/<namespace>/recipes/<subpath>/<name>.json`. Explicit recipes always take priority over auto-detection for the same output item.
+Place in `data/<namespace>/recipes/<subpath>/<name>.json` on Forge `1.20.1` or `data/<namespace>/recipe/<subpath>/<name>.json` on NeoForge `1.21.1`. Explicit recipes always take priority over auto-detection for the same output item.
+
+Forge `1.20.1` example:
 
 ```json
 {
@@ -60,7 +65,29 @@ Place in `data/<namespace>/recipes/<subpath>/<name>.json`. Explicit recipes alwa
 }
 ```
 
-**Structural upgrade example** (consuming an existing item via `"consume_equipment": true`):
+NeoForge `1.21.1` equivalent (uses `neoforge:conditions`, `c:*` material IDs, and `"result": { "id": ..., "components": ... }`):
+
+```json
+{
+  "neoforge:conditions": [
+    { "type": "neoforge:mod_loaded", "modid": "examplemod" }
+  ],
+  "type": "immersive_smithing:smithing",
+  "material": "c:steel",
+  "metal_units": 27,
+  "auxiliary": [
+    { "ingredient": { "item": "minecraft:stick" }, "count": 2 }
+  ],
+  "result": { "id": "examplemod:steel_pickaxe" },
+  "anvil_pattern": "immersive_smithing:pickaxe",
+  "process_profile": "immersive_smithing:pick_head",
+  "replaces": [
+    "examplemod:steel_pickaxe"
+  ]
+}
+```
+
+**Structural upgrade example** (consuming an existing item via `"consume_equipment": true`; on `1.21.1`, replace `"item"` inside `"result"` with `"id"`):
 
 ```json
 {
@@ -91,13 +118,20 @@ Place in `data/<namespace>/recipes/<subpath>/<name>.json`. Explicit recipes alwa
 - `replaces`: Native recipe IDs disabled while this recipe is active (and if a pack removes all named native recipes, this smithing recipe disables itself too).
 - `derived_from`: Native recipe IDs tracked without disabling them.
 - `keep_base_data`: Default `true`; carries enchantments, trims, dye, name/lore, and proportional wear from a single `consume_equipment` stack.
-- Custom condition `immersive_smithing:mod_version`:
+- Custom condition `immersive_smithing:mod_version` (both loaders) and `immersive_smithing:spartan_type_enabled` (NeoForge `1.21.1`, placed under `"neoforge:conditions"` to gate Spartan Weaponry weapon types safely even when Spartan is absent):
 
 ```json
 {
   "type": "immersive_smithing:mod_version",
   "modid": "medieval_boomsticks",
   "versions": "[1.2,1.3)"
+}
+```
+
+```json
+{
+  "type": "immersive_smithing:spartan_type_enabled",
+  "disabled": ["katana"]
 }
 ```
 
@@ -155,6 +189,7 @@ Define custom metals, heat bands, melt speeds, lava requirements, or casting out
 - Set `"sources_only": true` to append extra sources to an existing family without overwriting its other properties.
 - Set `"casting": false` to disable ingot/nugget casting for a family.
 - `upgrade_policy`: `"shape"` (default; new metal only) or `"addition"` (consumes base piece + added metal).
+- On NeoForge `1.21.1`, swap `conditions` / `forge:not` / `forge:tag_empty` for `neoforge:conditions` / `neoforge:not` / `neoforge:tag_empty` and use `c:ingots/<metal>`, `c:nuggets/<metal>`, and `c:storage_blocks/<metal>`.
 
 ### 4. Recycling overrides (`recycling`)
 
@@ -212,7 +247,7 @@ Classify custom items by item tag at `data/<namespace>/immersive_smithing/anvil_
 
 ### 7. Coverage decisions (`coverage`)
 
-Document how non-forged items in an integrated mod are obtained for `/immersivesmithing catalog <modid>` at `data/<namespace>/immersive_smithing/coverage/<name>.json`:
+Document how non-forged items in an integrated mod are obtained for `/immersivesmithing catalog <modid>` at `data/<namespace>/immersive_smithing/coverage/<name>.json` (use `"neoforge:conditions"` / `"neoforge:mod_loaded"` on `1.21.1`):
 
 ```json
 {
@@ -228,7 +263,7 @@ Document how non-forged items in an integrated mod are obtained for `/immersives
 
 ### 8. Essential tags
 
-Item tags under `data/immersive_smithing/tags/items/`:
+Item tags live under `data/immersive_smithing/tags/items/` on Forge `1.20.1` and singular `data/immersive_smithing/tags/item/` on NeoForge `1.21.1`:
 
 - `smithable_equipment.json`: Force-include equipment for auto-detection (even unbreakable items).
 - `non_smithable_equipment.json`: Never auto-detect, disable, or allow explicit smithing.
@@ -236,9 +271,9 @@ Item tags under `data/immersive_smithing/tags/items/`:
 - `quality_eligible.json`: Allow loot quality & Grindstone refinement for non-forged items (such as uniques/relics).
 - `non_recyclable.json`: Prevent items from being melted down in the forge.
 - `forge_fuels.json` / `forge_igniters.json` / `netherite_fuels.json`: Control valid solid fuels, igniters, and high-tier fuels.
-- Weapon pattern tags: `longswords`, `greatswords`, `katanas`, `sabers`, `rapiers`, `daggers`, `parrying_daggers`, `spears`, `glaives`, `halberds`, `scythes`, `battleaxes`, `battle_hammers`, `cestusae`, `katars`, `crowbills`, `twinblades`, `warglaives`, `chakrams` (on NeoForge `1.21.1`, under `tags/item/`).
+- Weapon pattern tags (all 19): `longswords`, `greatswords`, `katanas`, `sabers`, `rapiers`, `daggers`, `parrying_daggers`, `spears`, `glaives`, `halberds`, `scythes`, `battleaxes`, `battle_hammers`, `cestusae`, `katars`, `crowbills`, `twinblades`, `warglaives`, `chakrams` (on NeoForge `1.21.1`, under `tags/item/`).
 
-Example `data/immersive_smithing/tags/items/non_smithable_equipment.json`:
+Example `data/immersive_smithing/tags/items/non_smithable_equipment.json` (or `tags/item/non_smithable_equipment.json` on `1.21.1`):
 
 ```json
 {
@@ -249,7 +284,7 @@ Example `data/immersive_smithing/tags/items/non_smithable_equipment.json`:
 }
 ```
 
-Entity type tag `data/immersive_smithing/tags/entity_types/weapon_scaled_projectiles.json` lists thrown projectiles whose damage already comes from the item stack's attack damage attribute so `ProjectileEfficacy` does not multiply them twice.
+Entity type tag `data/immersive_smithing/tags/entity_types/weapon_scaled_projectiles.json` (`data/immersive_smithing/tags/entity_type/weapon_scaled_projectiles.json` on NeoForge `1.21.1`) lists thrown projectiles whose damage already comes from the item stack's attack damage attribute so `ProjectileEfficacy` does not multiply them twice.
 
 ---
 
@@ -303,7 +338,7 @@ Map a custom datapack process profile to one of the 15 built-in Process Atlas Po
 
 ## Overgeared & Mazu's Furnaces pack authoring notes
 
-- **Overgeared ownership:** Any recipe in the `overgeared` namespace or recipe consuming Overgeared tool heads/casts claims its output automatically while `integrations.overgeared = true`. To keep an item forgeable via Immersive Smithing or restore an overridden item cleanly, use `recipes.smithingRecipeBlacklist` or a datapack `recipe_policies/<path>.json` (`"operation": "native"`). Unfinished/hot Overgeared parts stay blocked from smithing stock (`#overgeared:tool_parts`, `#overgeared:heated_metals`, `#forge:hot_items` / `#c:hot_items`).
+- **Overgeared ownership:** Any recipe in the `overgeared` namespace or recipe consuming Overgeared tool heads/casts claims its output automatically while `integrations.overgeared = true`. To keep an item forgeable via Immersive Smithing or restore an overridden item cleanly, use `recipes.smithingRecipeBlacklist` or a datapack `recipe_policies/<path>.json` (`"operation": "native"`). Datapack material definitions (`materials/*.json`) and `ISmithingMaterialProvider` overrides always take precedence over Overgeared preheated-ingot fallback resolution. Unfinished/hot Overgeared parts stay blocked from smithing stock (`#overgeared:tool_parts`, `#overgeared:heated_metals`, `#forge:hot_items` / `#c:hot_items`).
 - **Mazu's Furnaces fuel ceiling:** When `mazusfurnaces` and `integrations.mazusFurnaces = true` are active, solid fuels rated below `900 C` (`#mazusfurnaces:fuels/pit_kiln` / sticks / low-heat wood fuels) are rejected at the Smith's Forge, and raw ores cannot bypass Mazu's smelters (`acceptAnyFurnaceFuel` still requires Mazu's high-heat check unless `mazusFurnaces = false`).
 
 ---
@@ -337,4 +372,4 @@ Placing this file in `config/` applies shared settings across all worlds on the 
   - Old `SHAPED` workpieces keep both scores and only need quenching.
   - Legacy 1.2 forge component escrows drop safely at the forge on first tick.
   - Unreadable workpieces (from a removed mod) are kept intact as raw NBT rather than deleted.
-- **Uninstalling:** Removing Immersive Smithing removes its four station blocks, tongs/hammers, `hot_workpiece`, and `smithing_guide`. Finished vanilla/modded equipment remains usable (vanilla durability and enchantments stay intact; `immersive_smithing` quality NBT becomes inert). Back up worlds first.
+- **Uninstalling:** Removing Immersive Smithing removes its four station blocks, tongs/hammers, `hot_workpiece`, and `smithing_guide`. Finished vanilla/modded equipment remains usable (vanilla durability and enchantments stay intact; `immersive_smithing` quality NBT on `1.20.1` or `ModDataComponents` on `1.21.1` becomes inert). Back up worlds first.

@@ -118,6 +118,7 @@ public final class WorldViewInput {
     /** Whether a right click should open the focused view here: hands-on work is waiting for the tool in hand. */
     public static boolean focusWanted(LocalPlayer player, BlockEntity be, Vec3 local) {
         ItemStack main = player.getMainHandItem();
+        if (main.getItem() instanceof com.otectus.immersivesmithing.item.SmithingGuideItem) return false;
         if (player.isShiftKeyDown()) return false;
         if (be instanceof SmithsAnvilBlockEntity anvil) {
             WorkpieceData piece = anvil.workpiece();

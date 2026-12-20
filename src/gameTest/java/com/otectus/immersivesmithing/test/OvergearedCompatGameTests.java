@@ -346,5 +346,125 @@ public final class OvergearedCompatGameTests {
         MazusFurnacesCompatGameTests.durabilityScaledRecyclingAndAutomationCycle(h);
     }
 
+    @GameTest(template = "empty", timeoutTicks = 400)
+    @SuppressWarnings("unchecked")
+    public static void mazuIronFurnaceHeatedIronEndToEndAndOverridePrecedence(GameTestHelper h) {
+        if (!ModList.get().isLoaded("mazusfurnaces") || !ModList.get().isLoaded("overgeared")
+                || !ModList.get().isLoaded("mazusfurnaces_overgeared_compat")) {
+            h.succeed();
+            return;
+        }
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        net.minecraft.world.level.block.Block furnaceBlock = BuiltInRegistries.BLOCK.get(
+                new ResourceLocation("mazusfurnaces", "iron_furnace"));
+        h.assertTrue(furnaceBlock != net.minecraft.world.level.block.Blocks.AIR, "mazusfurnaces:iron_furnace registered");
+        Item heatedIron = BuiltInRegistries.ITEM.get(new ResourceLocation("overgeared", "heated_iron_ingot"));
+        h.assertTrue(heatedIron != Items.AIR, "overgeared:heated_iron_ingot registered");
+
+        BlockPos relFurnace = new BlockPos(1, 1, 2);
+        BlockPos absFurnace = h.absolutePos(relFurnace);
+        IronAndGuideRegressionGameTests.Smith smith = new IronAndGuideRegressionGameTests.Smith(h, relFurnace);
+        smith.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+
+        net.minecraft.world.level.block.state.BlockState furnaceState = furnaceBlock.defaultBlockState();
+        h.setBlock(relFurnace, furnaceState);
+        furnaceBlock.setPlacedBy(level, absFurnace, furnaceState, smith, new ItemStack(furnaceBlock));
+
+        net.minecraft.world.level.block.entity.BlockEntity be = level.getBlockEntity(absFurnace);
+        h.assertTrue(be instanceof net.minecraft.world.Container, "Mazu Iron Furnace BE is Container");
+        net.minecraft.world.Container furnace = (net.minecraft.world.Container) be;
+        furnace.setItem(0, new ItemStack(Items.RAW_IRON, 3));
+        furnace.setItem(1, new ItemStack(Items.COAL, 4));
+
+        net.minecraft.world.level.block.state.BlockState liveState = level.getBlockState(absFurnace);
+        net.minecraft.world.level.block.entity.BlockEntityTicker<net.minecraft.world.level.block.entity.BlockEntity> ticker =
+                liveState.getTicker(level, (net.minecraft.world.level.block.entity.BlockEntityType<net.minecraft.world.level.block.entity.BlockEntity>) be.getType());
+        h.assertTrue(ticker != null, "Mazu Iron Furnace exposes ticker");
+        for (int i = 0; i < 1200 && furnace.getItem(9).isEmpty(); i++) {
+            ticker.tick(level, absFurnace, level.getBlockState(absFurnace), be);
+        }
+        ItemStack produced = furnace.getItem(9);
+        h.assertTrue(produced.is(heatedIron) && !produced.isEmpty(),
+                "Mazu Iron Furnace produced overgeared:heated_iron_ingot, got " + produced);
+
+        ItemStack heated = produced.copy();
+        smith.getInventory().selected = 0;
+        smith.getInventory().setItem(0, heated);
+
+        BlockPos relForge = new BlockPos(4, 1, 2);
+        BlockPos absForge = h.absolutePos(relForge);
+        h.setBlock(relForge, ModBlocks.SMITHS_FORGE.get().defaultBlockState());
+        SmithsForgeBlockEntity forge = (SmithsForgeBlockEntity) level.getBlockEntity(absForge);
+        h.assertTrue(forge != null, "Forge BE present");
+
+        waitForPreheat(h, 25, () -> smith.getInventory().tick(),
+                () -> OvergearedCompat.preheatFreshness(smith.getInventory().getItem(0), level) > 0.0,
+                () -> {
+                    ItemStack tickedHeated = smith.getInventory().getItem(0);
+                    int startCount = tickedHeated.getCount();
+                    IronAndGuideRegressionGameTests.useForgeLocal(level, smith, absForge, Direction.NORTH,
+                            IronAndGuideRegressionGameTests.px(8.0, 12.0, 11.0), Direction.UP);
+                    h.assertTrue(smith.getMainHandItem().getCount() == startCount - 1,
+                            "Consumed 1 heated ingot in Survival (" + startCount + " -> " + smith.getMainHandItem().getCount() + ")");
+                    h.assertTrue(forge.depositUnits() == 9
+                            && new ResourceLocation("minecraft", "iron").equals(forge.family())
+                            && forge.meltProgress() > 0F,
+                            "Heated ingot added 9 iron units with preheat progress (meltProgress=" + forge.meltProgress() + ")");
+
+                    smith.clearMessages();
+                    smith.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    IronAndGuideRegressionGameTests.useForgeLocal(level, smith, absForge, Direction.NORTH,
+                            IronAndGuideRegressionGameTests.px(3.0, 12.0, 6.0), Direction.UP);
+                    h.assertTrue(smith.toldKeys.contains("needs_heat"),
+                            "Unlit forge with preheated deposit reports needs_heat: " + smith.toldKeys);
+
+                    smith.clearMessages();
+                    smith.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.RAW_IRON, 2));
+                    IronAndGuideRegressionGameTests.useForgeLocal(level, smith, absForge, Direction.NORTH,
+                            IronAndGuideRegressionGameTests.px(8.0, 12.0, 11.0), Direction.UP);
+                    h.assertTrue(smith.toldKeys.contains("smelt_raw_ore_first") && smith.getMainHandItem().getCount() == 2,
+                            "Raw iron blocked with targeted hint: " + smith.toldKeys);
+
+                    ResourceLocation heatedId = BuiltInRegistries.ITEM.getKey(heatedIron);
+                    com.otectus.immersivesmithing.api.ISmithingMaterialProvider overrideProvider = () -> List.of(
+                            new com.otectus.immersivesmithing.material.MaterialDefinition(
+                                    new ResourceLocation("minecraft", "iron"),
+                                    null,
+                                    List.of(new com.otectus.immersivesmithing.material.MaterialDefinition.SourceDefinition(null, heatedId, 18)),
+                                    1.0F,
+                                    true,
+                                    null,
+                                    com.otectus.immersivesmithing.material.MaterialFamily.DEFAULT_TINT,
+                                    com.otectus.immersivesmithing.material.UpgradePolicy.SHAPE,
+                                    true
+                            )
+                    );
+                    com.otectus.immersivesmithing.api.ImmersiveSmithingAPI.registerMaterialProvider(overrideProvider);
+                    try {
+                        SmithingData.rebuild(level.getServer());
+                        var resolved = MaterialResolver.resolve(tickedHeated.copyWithCount(1));
+                        h.assertTrue(resolved.isPresent() && resolved.get().unitsEach() == 18,
+                                "Explicit material override takes precedence over Overgeared compat (got "
+                                        + resolved.map(MaterialResolver.Resolved::unitsEach).orElse(-1) + ")");
+                    } finally {
+                        com.otectus.immersivesmithing.api.ImmersiveSmithingAPI.materialProviders().remove(overrideProvider);
+                        SmithingData.rebuild(level.getServer());
+                    }
+                    h.succeed();
+                });
+    }
+
+    private static void waitForPreheat(GameTestHelper h, int attemptsLeft, Runnable tickOnce,
+                                       java.util.function.BooleanSupplier ready, Runnable afterReady) {
+        tickOnce.run();
+        if (ready.getAsBoolean()) {
+            afterReady.run();
+        } else if (attemptsLeft <= 1) {
+            h.fail("Timed out waiting for Overgeared heated timestamp");
+        } else {
+            h.runAfterDelay(1, () -> waitForPreheat(h, attemptsLeft - 1, tickOnce, ready, afterReady));
+        }
+    }
+
     private OvergearedCompatGameTests() {}
 }

@@ -122,6 +122,7 @@ public class SmithsGrindstoneBlock extends BaseEntityBlock {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         ItemStack held = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) return InteractionResult.PASS;
+        if (held.getItem() instanceof com.otectus.immersivesmithing.item.SmithingGuideItem) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp && level.getBlockEntity(pos) instanceof SmithsGrindstoneBlockEntity stone) {
             if (WorkLeases.heldByOther(level, pos, sp.getUUID())) Feedback.fail(sp, "station_in_use");

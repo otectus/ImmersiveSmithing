@@ -4,31 +4,35 @@ Every piece of forged gear goes through the same in-world loop across up to four
 
 ## The Smith's Forge and Bellows
 
-The **Smith's Forge** has five distinct interactive zones: the **metal basin** (top), the **firebox** (bottom), the **pattern book** (left rim), the **billet tray** (right rim/hearth), the **bellows** (right side), and the **reheat rest** (bar across the front mouth).
+The **Smith's Forge** has distinct interactive zones (when facing the hearth front): the **metal basin** (top rear), the **billet tray** (top front), the **firebox** (bottom), the **pattern book** (right rim), **reserved components** (left rim), the **bellows** (left side), and the **reheat rest** (bar across the front mouth). While the forge is empty or unlit, its HUD prompts you to add metal and fuel rather than asking for a pattern first.
 
 ### Melting metal and fuel
 
 - **Adding metal:** Right-click the upper half with ingots (`9` units), nuggets (`1` unit), raw metal (`9` units), storage blocks (`81` units), or recognized metal equipment. Sneak-right-click inserts the entire held stack at once. Each forge holds **one material family at a time** up to **`648` units** (`72` ingots / `8` blocks) by default.
 - **Removing unmelted metal:** While the forge is not lit and has no active lava, sneak-right-click the upper half with an empty hand to pull back the last deposited stack. Once melted, molten metal cannot be removed as raw ore — cast it into ingots/nuggets or forge with it.
-- **Solid fuel:** Right-click the lower half with any `#immersive_smithing:forge_fuels` item (logs, planks, wooden slabs, sticks, coal, charcoal, `#forge:coal_coke`). Solid fuel burns **`4.0x` faster** than in a vanilla furnace. Sneak-right-click the lower half with an empty hand to retrieve unburned solid fuel while unlit.
+- **Solid fuel:** Right-click the lower half with any `#immersive_smithing:forge_fuels` item (logs, planks, wooden slabs, sticks, coal, charcoal, `#forge:coal_coke` on `1.20.1` / `#c:coal_coke` on `1.21.1`). Solid fuel burns **`4.0x` faster** than in a vanilla furnace. Sneak-right-click the lower half with an empty hand to retrieve unburned solid fuel while unlit.
 - **Ignition:** Light solid fuel with any `#immersive_smithing:forge_igniters` item (Flint and Steel, Fire Charge, or supported survival lighters).
-- **Lava:** Right-click the forge with a **Lava Bucket** to supply **`4,000` ticks** per bucket (max `4` buckets = `16,000` ticks). Lava requires **no ignition** and cannot be mixed with solid fuel; empty buckets can scoop a full bucket back from the lower half. **Netherite**, **Dragonsteel**, **Ignitium**, **Cursium**, **Witherite**, and **Pyrium** melt *only* with lava.
+- **Lava:** Right-click the forge with a **Lava Bucket** to supply **`4,000` ticks** per bucket (max `4` buckets = `16,000` ticks). Lava requires **no ignition** and cannot be mixed with solid fuel; empty buckets can scoop a full bucket back from the lower half. **Netherite**, **Dragonsteel**, **Ignitium**, **Cursium**, **Witherite**, **Pyrium**, **Twilight Forest Fiery**, **Advanced Netherite** (`netherite_iron`, `netherite_gold`, `netherite_emerald`, `netherite_diamond`), **Silent Gear** (`blaze_gold`, `tyrian_steel`), **Simple Weapons** (`adamantite`, `pendorite` on `1.20.1`), and **Tinkers' Construct** (`queens_slime`, `hepatizon`, `manyullyn` on `1.20.1`) melt *only* with lava.
 - **Banked fire:** Once deposits finish melting and nothing is on the tray or reheat rest, the remaining burning fuel finishes its item and then **banks** for **`1,200` ticks (`60` seconds)** without burning extra fuel, provided solid fuel remains in the firebox. Placing a piece on the reheat rest or committing a new billet during that minute automatically resumes the fire without needing Flint and Steel again.
 - **Break protection & comparators:** In Survival, a forge holding molten metal, an open pattern book lock, or a committed billet cannot be broken until emptied. A comparator reads `0` when empty, `1-14` while melting/holding deposits, and `15` when ready.
 
 ### The Pattern Book and Casting
 
-Right-click the pattern book (or use the ready forge with empty hands or tongs when no billet is active) to open the **Pattern Book**:
+Right-click the **pattern book** on the right rim (or use a forge with molten metal in its basin with empty hands or tongs when no billet is active) to open the **Pattern Book**:
+
+![Smith's Anvil blueprint modal selecting weapons, tools, or armor blank patterns](/screenshots/docs/immersive-smithing/anvil-pattern-selection.webp "Pick any metal pattern from the Smith's Anvil before heating and hammering billets.")
 
 - **Search & filtering:** Filter by category tabs (**All**, **Weapons**, **Tools**, **Armor**, **Other**), item name, or `@modid` (as in JEI). Star recipes (`Right-click` or `F`) to pin favorites to the top, or click **Repeat last** to quickly re-select your previous pattern.
 - **Dimmed rows:** Recipes whose metal cost or inventory components you lack are dimmed with the exact missing requirement.
-- **Pinning vs committing:** Selecting a recipe **pins** its blueprint beside the billet tray and closes the book without consuming anything. Use **empty Smithing Tongs** on the billet tray to **commit** the job: molten units are reserved, required components (sticks, leather, or consumed upgrade bases) are moved into the forge's escrow, and a billet casts at `25%` (`2500/10000`) heat.
+- **Pinning vs committing:** Selecting a recipe **pins** its blueprint on the right rim beside the billet tray and closes the book without consuming anything (clicking the pinned drawing reopens the book cleanly even while holding ingots or other items). Use **empty Smithing Tongs** on the billet tray to **commit** the job: molten units are reserved, required components (sticks, leather, or consumed upgrade bases) are moved into escrow at the forge's left rim, and a billet casts at `25%` (`2500/10000`) heat.
 - **Cancelling a committed billet:** Before drawing the billet, sneak-right-click the billet tray twice within 3 seconds (`60` ticks) with an empty hand to cancel the job. Your reserved molten metal is freed and escrowed components are returned.
 - **Casting ingots and nuggets:** When `casting.enabled` is true, the top of the Pattern Book offers a **Cast** panel to convert **free** (unreserved) molten metal back into ingots (`9` units each) or nuggets (`1` unit each). Casting grants no quality or XP.
 
 ### Heating with the Bellows
 
 A freshly cast billet has **3 thermal zones** along its length. Each zone heats toward the fire's target temperature based on which of the **3 tray positions** the billet sits in:
+
+![Glowing orange steel billet heating in the roaring coal hearth of the Smith's Forge](/screenshots/docs/immersive-smithing/smiths-forge-billet-heating.webp "Pump bellows and monitor billet glow temperature inside the Smith's Forge.")
 
 - Position 0 heats zone 1 directly (`100%` exposure), zone 2 moderately (`65%`), and zone 3 lightly (`35%`).
 - Position 1 heats the center (`65%` / `100%` / `65%`).
@@ -52,7 +56,9 @@ Place a hot workpiece onto the **Smith's Anvil** using loaded tongs (or a droppe
 
 ### Aimed hammer blows and process profiles
 
-Each piece follows one of **13 Process Profiles** (covering all **44 built-in anvil patterns**):
+Each piece follows one of **15 Process Profiles** (covering all **46 built-in anvil patterns**):
+
+![Hammering a glowing hot iron blade along forge contour targets on the Smith's Anvil](/screenshots/docs/immersive-smithing/smiths-anvil-blade-shaping.webp "Strike hot contour zones cleanly before the billet cools to maximize forging score.")
 
 | Process profile | Anvil patterns served | Quench time | Sockets | Anvil operations (order & face) |
 | --- | --- | --- | --- | --- |
@@ -68,6 +74,8 @@ Each piece follows one of **13 Process Profiles** (covering all **44 built-in an
 | `armor_plate` | `helmet`, `chestplate`, `leggings`, `boots`, `generic_armor` | `80` ticks (`4.0s`) | `strap`, `lining`, `fitting` | Front rim (`curve`, front), Plate (`dish`, front), Back rim (`curve`, front), Surface (`finish`, back, after plate) |
 | `shield_hardware` | `shield`, `cestus` | `70` ticks (`3.5s`) | `backing`, `strap` | Left rim (`spread`, front), Boss (`dish`, front), Right rim (`spread`, front), Surface (`finish`, back, after boss) |
 | `ranged_hardware` | `longbow`, `heavy_crossbow` | `60` ticks (`3.0s`) | `string`, `grip`, `stock` | Upper limb (`draw`, front), Riser (`shape`, front), Lower limb (`draw`, front), Temper (`finish`, back, after limbs) |
+| `katar_blade` | `katar` | `45` ticks (`2.25s`) | `grip`, `guard` | Tang (`shape`, front), Blade (`draw`, front), Tip (`shape`, front, after blade), Edges (`finish`, back, after blade) |
+| `beaked_head` | `crowbill` | `55` ticks (`2.75s`) | `haft`, `strap` | Eye (`punch`, front), Back arm (`shape`, front), Point (`draw`, front), Curve (`curve`, back, after point) |
 | `generic` | `generic_weapon`, `generic_tool`, `generic_equipment` | `60` ticks (`3.0s`) | *(none)* | Rough out (`draw`, front), End (`shape`, front), Dress (`finish`, back, after end) |
 
 ### Striking rules
@@ -85,11 +93,15 @@ Each piece follows one of **13 Process Profiles** (covering all **44 built-in an
 
 After quenching (see below), if the recipe has non-equipment components (sticks, leather, planks, string, etc.), place the cooled piece back on the **Smith's Anvil**:
 
+![Quenched Iron Sword resting on the anvil awaiting grip attachment with control prompts](/screenshots/docs/immersive-smithing/anvil-component-fitting.webp "Fit grips, handles, or leather padding onto quenched heads at the anvil.")
+
 - The camera glides to a closer `fitting` shot.
 - Click or press `Space` on each highlighted socket to attach the reserved components (container remainders like empty buckets are returned).
 - Once the last socket is attached, the finished item spawns resting on the anvil face! Click or `Space` to collect it into your inventory (if your inventory is full, it stays safely on the anvil).
 
 ## The Smith's Trough
+
+![Submerging a white-hot blade into the water-filled Smith's Trough in clouds of steam](/screenshots/docs/immersive-smithing/smiths-trough-quenching.webp "Quench hot blades accurately at the Smith's Trough to lock hardness without cracking.")
 
 - **Water capacity:** Holds `2` buckets (`2,000 mB`) by default; each quench consumes `250 mB` (`4` quenches per bucket). Refill with Water Buckets or fluid pipes; comparators read the fill level.
 - **Lowering & boundary:** Use loaded tongs on the trough to lower the shaped piece. Crossing the waterline takes **`10` ticks (`0.5s`)** — lifting *before* those 10 ticks cancels cleanly without using water.
@@ -103,6 +115,8 @@ After quenching (see below), if the recipe has non-equipment components (sticks,
 
 The **Smith's Grindstone** improves finished equipment (forged or `#immersive_smithing:quality_eligible`) using experience levels, without removing enchantments or Maker's Marks.
 
+![Sparks flying off a spinning Smith's Grindstone wheel while honing a forged weapon](/screenshots/docs/immersive-smithing/smiths-grindstone-sharpening.webp "Spend XP levels on the spinning Grindstone to refine edge quality after forging.")
+
 1. Right-click the grindstone with a finished, non-Faulty piece to rest it on the tool rest.
 2. Choose **Durability** (Forge Score) or **Efficacy** (Anvil Score) via right-click / arrow keys.
 3. Hold the edge against the turning wheel (hold click or `Space` when `holdToAct` is on, or tap to toggle) for **`40` ticks (`2.0` seconds)**.
@@ -113,6 +127,6 @@ See [Quality, repair, and Maker's Mark](QUALITY_AND_REFINEMENT.md) for the exact
 ## Multiplayer workshops and automation
 
 - **Station leases:** One player can actively work a station at a time. Opening Cinematic view holds a focused lease refreshed every `2` seconds (and ends automatically if you leave, take damage, change dimension, or move out of `6.0` blocks). An idle World-view hold yields to another smith after `3` seconds (`60` ticks).
-- **Job priority:** A committed billet belongs exclusively to its smith for **`300` seconds (`5` minutes)** after they last touched it (`work.jobPrioritySeconds`). After that window, anyone in the workshop may heat, draw, or cancel it.
+- **Job priority & escrow hardening (`1.3.4`):** A committed billet belongs exclusively to its smith for **`300` seconds (`5` minutes)** after they last touched it (`work.jobPrioritySeconds`). After that window, anyone in the workshop may heat, draw, or cancel it, and refreshing a takeover lease or having another smith interact preserves the original owner's priority timestamp (`touchJob` updates only for the job owner). Multi-auxiliary ingredients resolve via order-independent maximum-flow matching across main inventory and off-hand (`AuxAllocation`), with escrow overflow checks (`fitsRepresentation`) preventing partial reservations and consistent main/off-hand tongs selection across both Work and World views.
 - **Offline safety:** Thermal clocks are tied to each holder's loaded ticks — pieces never cool down while you are logged out or while chunks are unloaded. If a station is broken mid-work, it drops a glowing **`Hot Workpiece`** item preserving all progress; pick it up by right-clicking in the air with empty tongs.
 - **Automation:** Hoppers and pipes can feed metal into the forge (`up`, `east`, `west` faces relative to front by default), solid fuel into the forge (`down`, `south`), and water into the trough. Automation cannot extract, choose plans, pump bellows, hammer, or quench.

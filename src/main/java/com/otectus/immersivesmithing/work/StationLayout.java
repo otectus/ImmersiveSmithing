@@ -76,8 +76,10 @@ public final class StationLayout {
         double x = local.x * 16, y = local.y * 16, z = local.z * 16;
         if (x >= 12.5 && y < 9.5 && z < 9.5) return ForgePart.BELLOWS;
         if (y >= 9.5) {
-            if (x < 3) return z < 9 ? ForgePart.BOOK : ForgePart.BODY;
-            if (x > 13) return ForgePart.SUPPLY;
+            boolean onBookRim = x < 3.0 - 1e-4 || (x <= 3.0 + 1e-3 && y > 10.05);
+            if (onBookRim && z <= 13.0 + 1e-3) return ForgePart.BOOK;
+            boolean onSupplyRim = x > 13.0 + 1e-4 || (x >= 13.0 - 1e-3 && y > 10.05);
+            if (onSupplyRim && z <= 13.0 + 1e-3) return ForgePart.SUPPLY;
             return z < 7.5 ? ForgePart.TRAY : ForgePart.BASIN;
         }
         if (x >= 3.5 && x <= 12.5 && z <= 4) return y >= 4.5 ? ForgePart.REHEAT : ForgePart.FUEL;
