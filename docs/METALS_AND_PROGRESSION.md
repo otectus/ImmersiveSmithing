@@ -41,23 +41,23 @@ The base melt time is **`160` ticks (`8` seconds)** per batch, multiplied by eac
 | `minecraft:copper` | Copper | `0.9x` | `#immersive_smithing:forge_fuels` (ignited) | `shape` |
 | `minecraft:netherite` | Netherite | `1.5x` | Lava only (`immersive_smithing:netherite_fuels`, no ignition) | `shape` |
 
-### Pre-defined Forge metals
+### Pre-defined common metals
 
-These families activate automatically whenever another mod populates the matching `forge:ingots/<metal>` tag:
+These families activate automatically whenever another mod populates the matching `c:ingots/<metal>` tag:
 
 | Family ID | Melt multiplier | Sources covered |
 | --- | --- | --- |
-| `forge:tin` | `0.7x` | Ingots (`9`), nuggets (`1`), blocks (`81`), raw ores (`9`), raw blocks (`81`) |
-| `forge:lead` | `0.7x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:silver` | `0.85x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:electrum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:aluminum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:bronze` | `0.9x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:constantan` | `1.0x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:nickel` | `1.1x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:invar` | `1.2x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:steel` | `1.3x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `forge:platinum` | `1.4x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:tin` | `0.7x` | Ingots (`9`), nuggets (`1`), blocks (`81`), raw ores (`9`), raw blocks (`81`) |
+| `c:lead` | `0.7x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:silver` | `0.85x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:electrum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:aluminum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:bronze` | `0.9x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:constantan` | `1.0x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:nickel` | `1.1x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:invar` | `1.2x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:steel` | `1.3x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `c:platinum` | `1.4x` | Ingots, nuggets, blocks, raw ores, raw blocks |
 
 ### Mod-specific built-in families
 
@@ -65,14 +65,14 @@ When the corresponding mod is installed, Immersive Smithing supplies tuned mater
 
 | Mod | Families | Melt multiplier | Special rules |
 | --- | --- | --- | --- |
-| **Botania** | `forge:manasteel` (`1.2x`), `forge:elementium` (`1.3x`), `forge:terrasteel` (`1.5x`) | `1.2x`–`1.5x` | Terrasteel uses `addition` policy (consumes Manasteel piece + added Terrasteel) |
+| **Botania** | `c:manasteel` (`1.2x`), `c:elementium` (`1.3x`), `c:terrasteel` (`1.5x`) | `1.2x`–`1.5x` | Terrasteel uses `addition` policy (consumes Manasteel piece + added Terrasteel) |
 | **Cataclysm** | `cataclysm:black_steel` (`1.5x`), `cataclysm:ancient_metal` (`1.5x`), `cataclysm:witherite` (`2.0x`), `cataclysm:cursium` (`2.0x`), `cataclysm:ignitium` (`2.0x`) | `1.5x`–`2.0x` | Witherite, Cursium, and Ignitium require **lava**, use `addition` policy, and preserve unbreakable Ignitium/Cursium armor as smithable |
-| **Ice and Fire** | `forge:fire_dragonsteel`, `forge:ice_dragonsteel`, `forge:lightning_dragonsteel` | `2.0x` | Require **lava**; `shape` policy |
-| **Iron's Spells 'n Spellbooks** | `forge:mithril` (`1.5x`), `forge:pyrium` (`2.0x`) | `1.5x`–`2.0x` | Pyrium requires **lava** and uses `addition` (reworks loot bases); cloth wizard robes stay at the crafting table |
-| **MCA Reborn** | `forge:rose_gold` | `1.0x` | Custom display name and molten tint |
-| **Epic Knights: Seven Kingdoms** | `forge:blacked_steel`, `forge:gilded_steel` | `1.3x` | Custom display names and molten tints |
+| **Ice and Fire** | `c:fire_dragonsteel`, `c:ice_dragonsteel`, `c:lightning_dragonsteel` | `2.0x` | Require **lava**; `shape` policy |
+| **Iron's Spells 'n Spellbooks** | `c:mithril` (`1.5x`), `c:pyrium` (`2.0x`) | `1.5x`–`2.0x` | Pyrium requires **lava** and uses `addition` (reworks loot bases); cloth wizard robes stay at the crafting table |
+| **MCA Reborn** | `c:rose_gold` | `1.0x` | Custom display name and molten tint |
+| **Epic Knights: Seven Kingdoms** | `c:blacked_steel`, `c:gilded_steel` | `1.3x` | Custom display names and molten tints |
 
-Any other metal registered under `forge:ingots/<metal>` (except `brick` and `nether_brick` by default) automatically creates a `forge:<metal>` material family when `autoDetectModdedMetals` is enabled.
+Any other metal registered under `c:ingots/<metal>` (except `brick` and `nether_brick` by default) automatically creates a `c:<metal>` material family when `autoDetectModdedMetals` is enabled.
 
 ## Heat bands
 

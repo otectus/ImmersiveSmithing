@@ -128,7 +128,7 @@ Files support NeoForge `neoforge:conditions`. An item claimed by two families is
 
 When `autoDetectModdedMetals` is on, every `c:ingots/<metal>` tag that no definition covers becomes the
 family `c:<metal>`, with nuggets (1), storage blocks (81), raw materials (9) and raw storage blocks (81)
-taken from the matching `c:` tags. Its display name uses the key `material.c.<metal>`.
+taken from the matching `c:` tags. Its display name uses the key `material.c.<metal>`. Loaded datapack definitions and `ISmithingMaterialProvider` registrations resolve ahead of Overgeared preheated-ingot fallbacks.
 
 ## Recycling overrides
 
@@ -708,7 +708,7 @@ one-slot container, so mods that reward crafting see forged items.
 
 | Interface | IMC method | Purpose |
 |---|---|---|
-| `ISmithingMaterialProvider` | `material_provider` | Adds material definitions, resolved like datapack files. |
+| `ISmithingMaterialProvider` | `material_provider` | Adds material definitions, resolved with datapack priority ahead of Overgeared preheated-ingot fallbacks. |
 | `ISmithingRecipeProvider` | `recipe_provider` | Adds smithing recipes; they rank with explicit recipes. |
 | `ISmithingEfficacyHandler` | `efficacy_handler` | Replaces the default attribute and mining-speed changes for items it claims. |
 | `IShieldSmithingHandler` | `shield_handler` | Applies efficacy to shields (neutral by default). |

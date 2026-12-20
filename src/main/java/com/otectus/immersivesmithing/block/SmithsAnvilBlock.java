@@ -132,6 +132,9 @@ public class SmithsAnvilBlock extends BaseEntityBlock {
         if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (held.getItem() instanceof com.otectus.immersivesmithing.item.SmithingGuideItem) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof SmithsAnvilBlockEntity anvil) || !(player instanceof ServerPlayer sp)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

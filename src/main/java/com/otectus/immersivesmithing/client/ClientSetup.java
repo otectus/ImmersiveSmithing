@@ -29,6 +29,7 @@ public final class ClientSetup {
 
     public static void init(IEventBus modBus) {
         ModNetwork.registerClientHandler(ClientPacketHandler.BRIDGE);
+        com.otectus.immersivesmithing.item.ClientBridge.setOpenGuideHandler(ClientHooks::openGuide);
         modBus.addListener(ClientSetup::onClientSetup);
         modBus.addListener(ClientSetup::onRegisterRenderers);
         modBus.addListener(ClientSetup::onRegisterClientExtensions);

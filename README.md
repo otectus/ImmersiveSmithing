@@ -113,7 +113,7 @@ units (two ingots) plus a stick.
 
 Iron, gold, copper and netherite families are built in. Tin, bronze, steel, silver, electrum, lead, nickel,
 invar, constantan, platinum and aluminum have definitions that apply when another mod supplies them, and any other
-`forge:ingots/<metal>` tag becomes a material family automatically. Families melt at different speeds: gold
+`c:ingots/<metal>` tag becomes a material family automatically. Families melt at different speeds: gold
 quickly, netherite slowly.
 
 Netherite equipment is forged straight from netherite ingots, with no smithing template or diamond equipment.
@@ -218,23 +218,22 @@ Operators (permission level 2):
 
 ## Requirements
 
-- Minecraft 1.20.1 with Forge 47 or later, Java 17.
-- [Patchouli](https://modrinth.com/mod/patchouli) `1.20.1-85-FORGE` and [GeckoLib](https://modrinth.com/mod/geckolib)
-  `4.8.4`, on both the client and the server.
+- Minecraft 1.21.1 with NeoForge 21.1.150 or later (`21.1.268` tested), Java 21.
+- [Patchouli](https://modrinth.com/mod/patchouli) `1.21.1-93-NEOFORGE` and [GeckoLib](https://modrinth.com/mod/geckolib)
+  `4.8.3`, on both the client and the server.
 - Install on both the client and the server. The tested versions and the accepted ranges are in `gradle.properties`.
-- Optional: Just Enough Items, Jade; on the client, [playerAnimator](https://modrinth.com/mod/playeranimator)
-  `1.0.2-rc1+1.20` (the smith's body poses; without it players keep the vanilla swing) and Ponder `1.0.91` (the
-  demonstrations; it comes with Create 6.0.8 for 1.20.1. Without it the guide works and its Watch buttons are off).
+- Optional: Just Enough Items (`19.44.0.403`), Jade (`15.0.5`); on the client, [playerAnimator](https://modrinth.com/mod/playeranimator)
+  `2.0.4+1.21.1` (the smith's body poses; without it players keep the vanilla swing) and Ponder `1.0.69` (the
+  demonstrations; without it the guide works and its Watch buttons are off).
 
 ## Building
 
 ```sh
-./gradlew build                  # jar in build/libs/
-./gradlew runGameTestServer      # headless GameTests
-./gradlew runGameTestServer -PcompatMods   # the same with Spartan Weaponry, Spartan Shields and Immersive Armors
-./gradlew runGameTestServer -PepicFight -PsimplySwords   # with Epic Fight and/or Simply Swords (either flag alone works)
-./gradlew runGameTestServer -PepicKnights=all,thirtyyearswar,fletchery,japanese,ingots -PgameTestProfile=combined
-./gradlew runGameTestServer -PepicKnights=overgeared -PgameTestProfile=overgeared # separate native-workflow checks
+./gradlew build                                  # jar in build/libs/ (includes :test JUnit suite)
+./gradlew test                                   # fast JUnit unit tests
+./gradlew runGameTestServer                      # headless GameTests
+./gradlew runGameTestServer -PwithoutOptionalMods
+./gradlew runGameTestServer -PcompatProfile=overgeared,mazu # compat profiles: overgeared, mazu, mazu_overgeared, mazu_overgeared_compat, overgeared_epicknights
 python3 tools/model_preview.py --check           # station model budgets and model/texture resolution
 ```
 

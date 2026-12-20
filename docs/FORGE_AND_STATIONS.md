@@ -4,7 +4,7 @@ Every piece of forged gear goes through the same in-world loop across up to four
 
 ## The Smith's Forge and Bellows
 
-The **Smith's Forge** has five distinct interactive zones: the **metal basin** (top), the **firebox** (bottom), the **pattern book** (left rim), the **billet tray** (right rim/hearth), the **bellows** (right side), and the **reheat rest** (bar across the front mouth).
+The **Smith's Forge** has distinct interactive zones (when facing the hearth front): the **metal basin** (top rear), the **billet tray** (top front), the **firebox** (bottom), the **pattern book** (right rim), **reserved components** (left rim), the **bellows** (left side), and the **reheat rest** (bar across the front mouth). While the forge is empty or unlit, its HUD prompts you to add metal and fuel rather than asking for a pattern first.
 
 ### Melting metal and fuel
 
@@ -18,11 +18,11 @@ The **Smith's Forge** has five distinct interactive zones: the **metal basin** (
 
 ### The Pattern Book and Casting
 
-Right-click the pattern book (or use the ready forge with empty hands or tongs when no billet is active) to open the **Pattern Book**:
+Right-click the **pattern book** on the right rim (or use a forge with molten metal in its basin with empty hands or tongs when no billet is active) to open the **Pattern Book**:
 
 - **Search & filtering:** Filter by category tabs (**All**, **Weapons**, **Tools**, **Armor**, **Other**), item name, or `@modid` (as in JEI). Star recipes (`Right-click` or `F`) to pin favorites to the top, or click **Repeat last** to quickly re-select your previous pattern.
 - **Dimmed rows:** Recipes whose metal cost or inventory components you lack are dimmed with the exact missing requirement.
-- **Pinning vs committing:** Selecting a recipe **pins** its blueprint beside the billet tray and closes the book without consuming anything. Use **empty Smithing Tongs** on the billet tray to **commit** the job: molten units are reserved, required components (sticks, leather, or consumed upgrade bases) are moved into the forge's escrow, and a billet casts at `25%` (`2500/10000`) heat.
+- **Pinning vs committing:** Selecting a recipe **pins** its blueprint on the right rim beside the billet tray and closes the book without consuming anything (clicking the pinned drawing reopens the book cleanly even while holding ingots or other items). Use **empty Smithing Tongs** on the billet tray to **commit** the job: molten units are reserved, required components (sticks, leather, or consumed upgrade bases) are moved into escrow at the forge's left rim, and a billet casts at `25%` (`2500/10000`) heat.
 - **Cancelling a committed billet:** Before drawing the billet, sneak-right-click the billet tray twice within 3 seconds (`60` ticks) with an empty hand to cancel the job. Your reserved molten metal is freed and escrowed components are returned.
 - **Casting ingots and nuggets:** When `casting.enabled` is true, the top of the Pattern Book offers a **Cast** panel to convert **free** (unreserved) molten metal back into ingots (`9` units each) or nuggets (`1` unit each). Casting grants no quality or XP.
 
@@ -52,7 +52,7 @@ Place a hot workpiece onto the **Smith's Anvil** using loaded tongs (or a droppe
 
 ### Aimed hammer blows and process profiles
 
-Each piece follows one of **13 Process Profiles** (covering all **44 built-in anvil patterns**):
+Each piece follows one of **15 Process Profiles** (covering all **46 built-in anvil patterns**):
 
 | Process profile | Anvil patterns served | Quench time | Sockets | Anvil operations (order & face) |
 | --- | --- | --- | --- | --- |
@@ -68,6 +68,8 @@ Each piece follows one of **13 Process Profiles** (covering all **44 built-in an
 | `armor_plate` | `helmet`, `chestplate`, `leggings`, `boots`, `generic_armor` | `80` ticks (`4.0s`) | `strap`, `lining`, `fitting` | Front rim (`curve`, front), Plate (`dish`, front), Back rim (`curve`, front), Surface (`finish`, back, after plate) |
 | `shield_hardware` | `shield`, `cestus` | `70` ticks (`3.5s`) | `backing`, `strap` | Left rim (`spread`, front), Boss (`dish`, front), Right rim (`spread`, front), Surface (`finish`, back, after boss) |
 | `ranged_hardware` | `longbow`, `heavy_crossbow` | `60` ticks (`3.0s`) | `string`, `grip`, `stock` | Upper limb (`draw`, front), Riser (`shape`, front), Lower limb (`draw`, front), Temper (`finish`, back, after limbs) |
+| `katar_blade` | `katar` | `45` ticks (`2.25s`) | `grip`, `guard` | Tang (`shape`, front), Blade (`draw`, front), Tip (`shape`, front, after blade), Edges (`finish`, back, after blade) |
+| `beaked_head` | `crowbill` | `55` ticks (`2.75s`) | `haft`, `strap` | Eye (`punch`, front), Back arm (`shape`, front), Point (`draw`, front), Curve (`curve`, back, after point) |
 | `generic` | `generic_weapon`, `generic_tool`, `generic_equipment` | `60` ticks (`3.0s`) | *(none)* | Rough out (`draw`, front), End (`shape`, front), Dress (`finish`, back, after end) |
 
 ### Striking rules

@@ -85,12 +85,12 @@ public final class HelpTopics {
         failure(TOO_FAR, "too_far", "no_work_view", "no_room_for_view", "camera_unavailable", "station_changed");
         failure(TONGS, "tongs_needed", "empty_tongs_needed");
         failure(DROPPED, "workpiece_unreadable");
-        failure(FORGE_LOAD, "forge_empty", "fuel_goes_below", "metal_goes_above");
+        failure(FORGE_LOAD, "forge_empty", "fuel_goes_below", "metal_goes_above", "anvil_needs_forge");
         failure(FORGE_BREAKING, "empty_forge_before_breaking");
         failure(FUEL, "not_fuel");
         failure(LAVA, "no_lava_to_take");
         failure(FUEL_RECOVER, "cannot_extract_while_heating", "cannot_extract_burning_fuel");
-        failure(FAMILY, "not_metal", "plan_wrong_metal");
+        failure(FAMILY, "not_metal", "plan_wrong_metal", "external_workflow_metal", "smelt_raw_ore_first");
         failure(DIMMED, "not_enough_metal_now", "missing_auxiliary_now", "screen.immersive_smithing.forge.needs_component",
                 "screen.immersive_smithing.forge.needs_more");
         failure(NOTHING_TO_COMMIT, "no_billet");

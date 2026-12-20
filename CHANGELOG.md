@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.5 - 2026-12-20
+
+### Fixed
+- **Smith's Grindstone model Z-fighting (`smiths_grindstone`):** Inset the horizontal axle top face (`y = 10.96`) cleanly beneath the top plane of the two wooden uprights (`y = 11.0`) across NeoForge `1.21.1` and Forge `1.20.1` to eliminate top-surface flickering.
+
+## 1.3.4 — Guidebook, iron recognition, escrow & station reliability
+
+Improves in-game guidebook interaction, forge rim hit detection and HUD clarity, material override precedence with Overgeared/Mazu/external-workflow setups, and station escrow/lease reliability across both **Forge `1.20.1`** and **NeoForge `1.21.1`**. Network protocol remains **`9`**.
+
+### Fixed
+
+- **Handheld Smithing Guide & station pass-through:**
+  - Wired `ClientBridge.setOpenGuideHandler(ClientHooks::openGuide)` during NeoForge `1.21.1` `ClientSetup` so right-clicking a handheld `Smithing Guide` in air opens the Patchouli book.
+  - Updated `SmithsForgeBlock`, `SmithsAnvilBlock`, `SmithsTroughBlock`, and `SmithsGrindstoneBlock` to pass main-hand `SmithingGuideItem` right-clicks through to the item instead of treating the book as station input, and excluded `SmithingGuideItem` from `WorldViewInput` focus interception.
+- **Pattern book rim targeting, forge HUD & guide wording:**
+  - Widened `StationLayout.forgePart` rim classification (`x <= 3.0 + 1e-3` for `BOOK`, `x >= 13.0 - 1e-3` for `SUPPLY` above `y > 10.05` and `z <= 13.0 + 1e-3`) and matching `WorkTargets.BOOK` box (`x` up to `3.2`) so inner-lip clicks reliably open the Pattern Book across all horizontal facings.
+  - Corrected inverted `"left rim"` / `"right rim"` directions in the `Smith's Forge` guide entry (`tools/guide/content.py` / `en_us.json`): the pattern book sits on the right rim and reserved components on the left rim when facing the hearth front.
+  - Replaced the misleading empty-forge `"No pattern pinned: open the book"` HUD text with state-accurate messages (`hud.immersive_smithing.forge_empty`, `needs_heat`, `melting`, `loaded`) and fixed `ForgeActions.openBook` so an unlit forge holding preheated metal reports `needs_heat` rather than `still_melting`.
+- **Material resolution precedence & targeted refusal hints:**
+  - Prioritized datapack material definitions and `ISmithingMaterialProvider` overrides (`SmithingMaterialData.lookup`) ahead of `OvergearedCompat.resolvePreheatedIngot` fallback resolution in `MaterialResolver`.
+  - Added specific refusal hints and `HelpTopics` troubleshooting links when a metal is managed by an active external workflow (`external_workflow_metal` naming the owning bridge), when clicking the forge with raw ore that must be smelted first (`smelt_raw_ore_first`), or when clicking `Smith's Anvil` with ingots before forging (`anvil_needs_forge`).
+- **Component escrow, priority leases, hand resolution & codec hardening:**
+  - Preserved reserved auxiliary components in forge escrow against partial overflow and stack loss (`EscrowInputs`, `AuxInventory`), switched multi-auxiliary matching to order-independent max-flow allocation (`AuxAllocation`), preserved existing owner priority timestamps when a takeover lease is refreshed, and resolved empty/loaded tongs across main/off-hand consistently in Work and World views.
+  - Preserved unreadable station/workpiece NBT records cleanly (and kept NeoForge `1.21.1` `HeldWorkpiece` legacy recovery, `SmithingRecipeSerializer` provenance fidelity across network sync, and `SpartanTypeEnabledCondition` reflection safety).
+
 ## 1.3.3 — Dual-loader NeoForge 1.21.1 & full mod compatibility
 
 Adds first-class **NeoForge `1.21.1`** support alongside **Forge `1.20.1`**, expanding workstation, weapon, armor, and metallurgy compatibility across the major combat and furnace ecosystems. Network protocol remains **`9`**.

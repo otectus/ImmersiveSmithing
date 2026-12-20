@@ -189,6 +189,9 @@ public class SmithsForgeBlock extends BaseEntityBlock {
         if (player.isSecondaryUseActive() && held.getItem() instanceof BlockItem) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        if (held.getItem() instanceof com.otectus.immersivesmithing.item.SmithingGuideItem) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof SmithsForgeBlockEntity forge) || !(player instanceof ServerPlayer sp)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -265,7 +268,12 @@ public class SmithsForgeBlock extends BaseEntityBlock {
             else if (metal) insertMetal(player, forge, held, sneaking);
             else if (part == StationLayout.ForgePart.BOOK) ForgeActions.openBook(player, forge, null);
             else if (fuel) Feedback.fail(player, "fuel_goes_below");
-            else Feedback.fail(player, "not_metal", held.getHoverName());
+            else if (MaterialResolver.isExternalWorkflowMaterial(held)) {
+                Feedback.fail(player, "external_workflow_metal", held.getHoverName(),
+                        com.otectus.immersivesmithing.compat.epicknights.ExternalWorkflow.ownerName());
+            } else if (com.otectus.immersivesmithing.compat.mazusfurnaces.MazusFurnacesCompat.isRawOreBlocked(held)) {
+                Feedback.fail(player, "smelt_raw_ore_first", held.getHoverName());
+            } else Feedback.fail(player, "not_metal", held.getHoverName());
         } else {
             if (offhandTongs && part == StationLayout.ForgePart.REHEAT && (WorkpieceCodec.isHolding(offhand) || forge.restOccupied())) {
                 ForgeActions.useTongs(player, forge, InteractionHand.OFF_HAND, part, sneaking);

@@ -303,7 +303,7 @@ Map a custom datapack process profile to one of the 15 built-in Process Atlas Po
 
 ## Overgeared & Mazu's Furnaces pack authoring notes
 
-- **Overgeared ownership:** Any recipe in the `overgeared` namespace or recipe consuming Overgeared tool heads/casts claims its output automatically while `integrations.overgeared = true`. To keep an item forgeable via Immersive Smithing or restore an overridden item cleanly, use `recipes.smithingRecipeBlacklist` or a datapack `recipe_policies/<path>.json` (`"operation": "native"`). Unfinished/hot Overgeared parts stay blocked from smithing stock (`#overgeared:tool_parts`, `#overgeared:heated_metals`, `#c:hot_items`).
+- **Overgeared ownership:** Any recipe in the `overgeared` namespace or recipe consuming Overgeared tool heads/casts claims its output automatically while `integrations.overgeared = true`. To keep an item forgeable via Immersive Smithing or restore an overridden item cleanly, use `recipes.smithingRecipeBlacklist` or a datapack `recipe_policies/<path>.json` (`"operation": "native"`). Datapack material definitions (`materials/*.json`) and `ISmithingMaterialProvider` overrides always take precedence over Overgeared preheated-ingot fallback resolution. Unfinished/hot Overgeared parts stay blocked from smithing stock (`#overgeared:tool_parts`, `#overgeared:heated_metals`, `#c:hot_items`).
 - **Mazu's Furnaces fuel ceiling:** When `mazusfurnaces` and `integrations.mazusFurnaces = true` are active, solid fuels rated below `900 C` (`#mazusfurnaces:fuels/pit_kiln` / sticks / low-heat wood fuels) are rejected at the Smith's Forge, and raw ores cannot bypass Mazu's smelters (`acceptAnyFurnaceFuel` still requires Mazu's high-heat check unless `mazusFurnaces = false`).
 
 ---

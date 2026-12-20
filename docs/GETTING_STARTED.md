@@ -8,15 +8,15 @@ Install **Immersive Smithing**, **Patchouli**, and **GeckoLib 4** on both the cl
 
 | Component | Version | Side | Required | Notes |
 | --- | --- | --- | --- | --- |
-| Minecraft | `1.20.1` | Both | Yes | — |
-| Forge | `47.4.23` (`47`+) | Both | Yes | Java 17 required |
-| Immersive Smithing | `1.3.2` | Both | Yes | Mod ID `immersive_smithing` |
-| Patchouli | `1.20.1-85-FORGE` | Both | Yes | Powers the in-game Smithing Guide |
-| GeckoLib 4 | `4.8.4` (`[4.8.4,4.9)`) | Both | Yes | 3D tools, forge bellows, and grindstone wheel |
-| JEI | `15.20.0.135` (`15.0`+) | Both (or Client) | Optional | Displays all smithing recipes and hides replaced crafting recipes |
-| Jade | `11.13` | Both | Optional | Block overlays for station contents, heat, and grindstone XP quotes |
-| Ponder | `1.0.91` (`[1.0.91,1.1)`) | Client | Optional | Included with Create `6.0.8`; enables in-guide *Watch* demonstrations |
-| playerAnimator | `1.0.2-rc1+1.20` | Client | Optional | Two-handed smithing body animations at stations |
+| Minecraft | `1.21.1` | Both | Yes | — |
+| NeoForge | `21.1.268` (`21.1.150`+) | Both | Yes | Java 21 required |
+| Immersive Smithing | `1.3.4` | Both | Yes | Mod ID `immersive_smithing` |
+| Patchouli | `1.21.1-93-NEOFORGE` | Both | Yes | Powers the in-game Smithing Guide |
+| GeckoLib 4 | `4.8.3` (`[4.8.3,5.0)`) | Both | Yes | 3D tools, forge bellows, and grindstone wheel |
+| JEI | `19.44.0.403` | Both (or Client) | Optional | Displays all smithing recipes and hides replaced crafting recipes |
+| Jade | `15.0.5` | Both | Optional | Block overlays for station contents, heat, and grindstone XP quotes |
+| Ponder | `1.0.69` (`[1.0.0,2.0)`) | Client | Optional | Enables in-guide *Watch* demonstrations |
+| playerAnimator | `2.0.4+1.21.1` (`[2.0.0,3.0)`) | Client | Optional | Two-handed smithing body animations at stations |
 
 Without **Ponder**, the Smithing Guide still opens and works normally, with its *Watch* buttons hidden. Without **playerAnimator**, players use the ordinary vanilla swing animations.
 

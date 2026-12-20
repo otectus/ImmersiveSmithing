@@ -52,7 +52,7 @@ public final class WorkTargets {
     private static final AABB TRAY = box(3.5, 9.8, 3, 12.5, 12, 7);
     private static final AABB DRAW_POINT = box(3, 10, 0, 13, 14.2, 3);
     private static final AABB REST = box(3.5, 3.5, 0, 12.5, 7.5, 3.5);
-    private static final AABB BOOK = box(0, 13, 3, 3, 15.5, 9);
+    private static final AABB BOOK = box(0, 13, 3, 3.2, 15.5, 13);
     private static final AABB WATER = box(1.5, 2.5, 3.5, 14.5, 10, 12.5);
     private static final AABB WHEEL = box(4.5, 3, 2.5, 11.5, 15.5, 13.5);
     private static final AABB STONE_REST = box(3.5, 1.5, 2.5, 12.5, 5, 7);

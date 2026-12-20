@@ -30,6 +30,11 @@ A billet has three thermal zones along its length. Click/act on the billet to ro
 **How do I cancel a committed billet?**
 Before drawing the billet with tongs, sneak-right-click the billet tray twice within 3 seconds with an empty hand. Your reserved metal stays in the forge and all escrowed components (sticks, leather, base equipment) return to you.
 
+**Why did clicking with an iron ingot, heated ingot, or raw ore get refused?**
+- **Clicked the Smith's Anvil with an ingot:** Only drawn **hot workpieces** (in Smithing Tongs) go on the anvil — melt ingots in the rear basin of a **Smith's Forge** first.
+- **Clicked the Forge with Raw Iron / raw ore:** With **Mazu's Furnaces** or **Overgeared** active (or when raw ore melting is excluded), smelt raw ore in a furnace or bloomery before melting the resulting ingot in the Smith's Forge.
+- **"Managed by `<Mod>` and cannot be melted in the Smith's Forge":** An external progression bridge (such as *Overgeared x Epic Knights* or *TerraFirmaCraft*) owns that metal family's crafting pipeline. Run `/immersivesmithing material <item>` as an operator to check the active rule.
+
 ## Anvil, Trough, Grindstone, and Maker's Mark
 
 **My hammer swings do nothing or say "Too cold" / "Wrong face" / "Work X first"!**
@@ -79,12 +84,12 @@ Check if `config/immersive_smithing-server.toml` exists. When that shared file e
 That is an upstream conflict between those two add-ons (both write `config/epicknightsaddon/*.json5` and collide on restart). Install one or the other, or clear `config/epicknightsaddon/` between launches if testing.
 
 **Multiplayer refuses connection with a protocol mismatch!**
-Protocol version is **`9`**. Both client and server must run matching **Immersive Smithing `1.3.2`** builds (plus matching **Patchouli** and **GeckoLib 4**).
+Protocol version is **`9`**. Both client and server must run matching **Immersive Smithing `1.3.4`** builds (plus matching **Patchouli** and **GeckoLib 4**).
 
 ## Reporting a problem
 
 When opening an issue on GitHub, include:
-1. Minecraft, Forge, and Immersive Smithing versions (`1.3.2`).
-2. Output of `/immersivesmithing config`.
+1. Minecraft, NeoForge, and Immersive Smithing versions (`1.3.4`).
+2. Output of `/immersivesmithing config` (and `/immersivesmithing material <item>` for metal recognition issues).
 3. For recipe/mod compatibility bugs: output of `/immersivesmithing recipe <item>`, `logs/immersive_smithing_report.txt` (from `/immersivesmithing report`), and `logs/immersive_smithing_catalog_<modid>.json` (from `/immersivesmithing catalog <modid>`).
 4. Relevant `logs/latest.log` and your mod list.

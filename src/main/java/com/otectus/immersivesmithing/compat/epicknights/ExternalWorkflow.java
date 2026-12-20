@@ -37,6 +37,7 @@ public final class ExternalWorkflow {
                 || com.otectus.immersivesmithing.compat.overgeared.OvergearedCompat.ownsEquipment(stack)
                 || com.otectus.immersivesmithing.compat.modular.ModularGearCompat.isModularEquipment(stack);
     }
+    public static String ownerName() { namespaces(); return owner; }
     public static String reason() { namespaces(); return "EXTERNAL_WORKFLOW: " + owner + " owns manufacturing and equipment quality"; }
     private ExternalWorkflow() {}
 }
