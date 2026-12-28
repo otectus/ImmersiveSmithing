@@ -135,6 +135,10 @@ public class SmithsTroughBlockEntity extends BlockEntity {
         return quench;
     }
 
+    public boolean hasUnreadableQuench() {
+        return quenchRaw != null;
+    }
+
     public boolean occupied() {
         return quench != null || quenchRaw != null;
     }
@@ -299,7 +303,10 @@ public class SmithsTroughBlockEntity extends BlockEntity {
         tag.putInt("Water", water);
         tag.putInt("Reserved", reservedWater);
         if (quench != null) tag.put("Quench", WorkpieceCodec.save(quench));
-        else if (quenchRaw != null && full) tag.put("Quench", quenchRaw);
+        else if (quenchRaw != null) {
+            if (full) tag.put("Quench", quenchRaw);
+            else tag.putBoolean("QuenchUnreadable", true);
+        }
         tag.putInt("Lower", lowerTicks);
         tag.putBoolean("Immersed", immersed);
         if (quencher != null) tag.putUUID("Quencher", quencher);
@@ -318,6 +325,8 @@ public class SmithsTroughBlockEntity extends BlockEntity {
             WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Quench"));
             if (read.ok()) quench = read.data();
             else quenchRaw = tag.getCompound("Quench").copy();
+        } else if (tag.getBoolean("QuenchUnreadable")) {
+            quenchRaw = new CompoundTag();
         }
         lowerTicks = Math.max(0, tag.getInt("Lower"));
         immersed = tag.getBoolean("Immersed");

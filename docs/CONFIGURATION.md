@@ -6,7 +6,7 @@ Immersive Smithing uses two TOML configuration files: a **server** file for all 
 
 | Config type | File path | Scope & reload timing |
 | --- | --- | --- |
-| **Server (World mode)** | `<world>/serverconfig/immersive_smithing-server.toml` | Default when `config/immersive_smithing-server.toml` does not exist at server start. Uses Forge's normal per-world config and `defaultconfigs/` template. Syncs to clients on login and reload. |
+| **Server (World mode)** | `<world>/serverconfig/immersive_smithing-server.toml` | Default when `config/immersive_smithing-server.toml` does not exist at server start. Uses Forge/NeoForge's normal per-world config and `defaultconfigs/` template. Syncs to clients on login and reload. |
 | **Server (Shared mode)** | `config/immersive_smithing-server.toml` | When this file exists at server start, it overrides per-world `serverconfig/` files across **every** world on the server/instance. Has no file watcher: apply edits with `/immersivesmithing reload`. In singleplayer, a broken shared file falls back loudly to World mode; dedicated servers refuse to start. |
 | **Client** | `config/immersive_smithing-client.toml` | Presentation and accessibility only; never changes scoring or server rules. Applies immediately. |
 
@@ -168,6 +168,7 @@ After changing `[recipes]` or `[integrations]` options, run `/immersivesmithing 
 | `twilightForest` | `true` | `boolean` | Enable built-in metal families (`ironwood`, `knightmetal`, `fiery`) and compat recipes for The Twilight Forest (`steeleaf` stays excluded). |
 | `iceAndFire` | `true` | `boolean` | Enable built-in metal families (dragonsteel) and equipment recipes for Ice and Fire (`1.20.1`). |
 | `cataclysm` | `true` | `boolean` | Enable built-in metal families, upgrades, and boss-weapon quality support for L_Ender's Cataclysm. |
+| `botania` | `true` | `boolean` | Enable built-in metal families, upgrade state preservation (`phantomInk`, `AncientWill*`, `ironsbotany_mana`), and equipment/quality compatibility for Botania and Iron's Botany. |
 | `ironsSpellbooks` | `true` | `boolean` | Enable spell data preservation and equipment/upgrade compatibility for Iron's Spells 'n Spellbooks. |
 | `silentGear` | `true` | `boolean` | Isolate modular Silent Gear tools/parts from smithing quality & recycling while keeping companion ingots meltable. |
 | `tetra` | `true` | `boolean` | Isolate modular Tetra tools from smithing quality & recycling while keeping companion ingots meltable (`1.20.1`). |
@@ -211,6 +212,7 @@ After changing `[recipes]` or `[integrations]` options, run `/immersivesmithing 
 | `mode` | `CINEMATIC` | `CINEMATIC`, `WORLD` | `CINEMATIC` glides into a framed close-up at stations; `WORLD` keeps first-person view (`SHOULDER` from 1.3.0 is treated as `CINEMATIC`). |
 | `transitionSpeed` | `1.0` | `0.0`–`3.0` | Multiplier for camera flight speed (`0.0` cuts instantly). |
 | `side` | `RIGHT` | `RIGHT`, `LEFT` | Preferred side for the Work View camera and HUD panel (`LEFT` mirrors for left-handed layout). |
+| `framing` | `STANDARD` | `STANDARD`, `LOWER` | Framing preset for Cinematic work views (`STANDARD` uses the default overhead workshop angle; `LOWER` lowers the camera closer to eye level while keeping clear sight of the work and front reheat rest). |
 | `fov` | `55` | `30`–`90` | Work View field of view in degrees (never overwrites Minecraft's saved FOV). |
 
 ### `[accessibility]`

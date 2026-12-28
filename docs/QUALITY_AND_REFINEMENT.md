@@ -58,7 +58,15 @@ The **Smith's Grindstone** lets you polish finished gear after smithing using XP
 | `60` – `79` | `4` levels |
 | `80` – `99` | `5` levels |
 
-Enchantments, Maker's Mark, title, and inscription are completely preserved during refinement.
+Enchantments, Maker's Mark, title, inscription, repair cost, armor trims, and modded components are completely preserved during refinement.
+
+### Concrete refinement examples & Durability Rarity coexistence
+
+- **Unchanged nominal max durability vs slower wear:** Refining an Iron Sword (`250` nominal max durability) from `50` (`100%`) to `70` (`110%`) Durability keeps its displayed vanilla durability bar at `250`, while scaling incoming durability damage by `1 / 1.10` via fractional carry so it survives ~`275` hits.
+- **Already damaged gear:** Placing a damaged item (`45` damage taken) on the Smith's Grindstone refines its selected score without repairing any of the `45` existing damage. Use a vanilla Anvil (or Mending) to repair damage.
+- **Unequal scores averaging `90+` Masterwork:** An item forged with `100` Anvil (Efficacy) and `80` Forge (Durability) already displays the **Masterwork** overall label (`(100 + 80) / 2 = 90`), while its Durability score can still be refined four more passes (`80 → 85 → 90 → 95 → 100`) on the Smith's Grindstone. *(Older pre-`1.3.0` community guides sometimes referred to `Fine` / `Masterwork` as Superior / Mastercrafted; saved scores map cleanly onto the four grades above without duplicating tiers.)*
+- **Caps & Faulty items:** Once an aspect reaches `100/100`, the Grindstone refuses further passes on that aspect with `0` XP spent while still allowing passes on the other aspect if below `100`. **Faulty** items are refused at placement.
+- **Durability Rarity (`durabilityrarity`) coexistence:** Immersive Smithing coexists independently with **Durability Rarity** without turning Grindstone passes into rarity rerolls or duplicating bonuses. Durability Rarity's `rarity_class` (`COMMON` through `MYTHIC`) and `rarity_max_durability` govern the item's maximum durability cap, while Immersive Smithing scales wear per hit and efficacy. Grindstone passes leave external rarity tags untouched, and structural smithing upgrades (`UpgradeStackData`) preserve `rarity_class` and proportionally rescale `rarity_max_durability` to the upgraded item's base durability so upgraded gear is never randomly rerolled.
 
 ## Repairing, remaking, and enchanting
 
@@ -78,7 +86,7 @@ Every finished piece automatically records the forging player's name and UUID (`
 - **Engraving:** Hold your finished piece and **sneak-right-click a Smith's Anvil** to open the **Maker's Mark** screen (or enable `signing.openAfterQuench = true` in server config to open automatically upon collection).
 - **Title & Inscription:** Set a custom non-italic title colored by the piece's quality grade (up to `32` characters by default) and up to `3` italic inscription lines (up to `48` characters each). Color codes (`§`) and control characters are stripped server-side.
 - **Rules:** Only the smith who forged the piece can sign or edit its inscription (controlled by `allowResigning = true`). **Faulty** pieces can never be signed.
-- **Persistence:** Maker's Mark, title, and inscription survive vanilla anvil repairs, enchanting, armor trims, dyeing, and cosmetic transformations. Only melting the item down or performing a new structural forge upgrade (which assigns the new smith and resets the signature) overwrites them.
+- **Persistence:** Maker's Mark, title, and inscription survive vanilla anvil repairs, enchanting, armor trims, dyeing, and cosmetic transformations. Only melting the item down or performing a new structural forge upgrade (which assigns the new smith and resets the signature while transferring enchantments, trims, dye/heraldry, proportional wear, fractional durability carry, Iron's Spells spell data, Botania Phantom Ink / Ancient Wills, Iron's Botany mana, Apotheosis affixes/sockets, and Durability Rarity tiers) overwrites them.
 
 ## Loot quality and villager trades
 

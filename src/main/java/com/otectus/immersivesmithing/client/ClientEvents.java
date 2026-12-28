@@ -49,6 +49,9 @@ public final class ClientEvents {
         if (Screen.hasShiftDown()) {
             lines.add(detail("tooltip.immersive_smithing.durability_quality", q.durabilityQuality(), q.forgeScore(), QualityCalculator.durabilityMultiplier(q)));
             lines.add(Component.translatable("tooltip.immersive_smithing.durability_effect").withStyle(ChatFormatting.DARK_GRAY));
+            if (com.otectus.immersivesmithing.compat.DurabilityRarityCompat.hasRarityTag(event.getItemStack())) {
+                lines.add(Component.translatable("tooltip.immersive_smithing.durability_rarity_note").withStyle(ChatFormatting.DARK_GRAY));
+            }
             lines.add(detail("tooltip.immersive_smithing.efficacy_quality", q.efficacyQuality(), q.anvilScore(), neutral ? 1 : QualityCalculator.efficacyMultiplier(q)));
             lines.add(Component.translatable(neutral ? "tooltip.immersive_smithing.native_defence"
                     : "tooltip.immersive_smithing.efficacy_effect").withStyle(ChatFormatting.DARK_GRAY));

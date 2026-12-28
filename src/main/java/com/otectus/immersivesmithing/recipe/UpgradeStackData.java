@@ -1,5 +1,6 @@
 package com.otectus.immersivesmithing.recipe;
 
+import com.otectus.immersivesmithing.compat.DurabilityRarityCompat;
 import com.otectus.immersivesmithing.quality.QualityData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
@@ -18,6 +19,10 @@ public final class UpgradeStackData {
         for (String key : List.of("RepairCost", "Trim", "HideFlags", "CustomModelData", "Unbreakable", "ArmorDecoration",
                 "ISB_Spells", "irons_spellbooks:upgrade_data", "ISBUpgrades",
                 "irons_spellbooks:affinity_data", "ISBEnhance",
+                "phantomInk", "AncientWill",
+                "AncientWill_ahrim", "AncientWill_dharok", "AncientWill_guthan",
+                "AncientWill_torag", "AncientWill_verac", "AncientWill_karil",
+                "ironsbotany_mana",
                 "affix_data", "sockets")) {
             if (source.contains(key) && !own.contains(key)) own.put(key, source.get(key).copy());
         }
@@ -27,6 +32,7 @@ public final class UpgradeStackData {
         var enchantments = new HashMap<>(EnchantmentHelper.getEnchantments(base));
         EnchantmentHelper.getEnchantments(target).forEach((enchantment, level) -> enchantments.merge(enchantment, level, Math::max));
         if (!enchantments.isEmpty()) EnchantmentHelper.setEnchantments(enchantments, target);
+        DurabilityRarityCompat.preserveOnUpgrade(base, target);
         transferWear(base, target);
         // A structural upgrade receives new scores and maker at quenching, but cannot erase fractional wear.
         CompoundTag quality = base.getTagElement(QualityData.ROOT);

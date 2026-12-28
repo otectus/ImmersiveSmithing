@@ -87,40 +87,28 @@ public final class TroughActions {
 
     /** Lowers the piece in the tongs: the trough takes it and reserves the water; immersion begins after the lowering. */
     public static void lower(ServerPlayer player, SmithsTroughBlockEntity trough, @Nullable InteractionHand preferred) {
-        InteractionHand hand = preferred != null && WorkpieceCodec.isHolding(player.getItemInHand(preferred)) ? preferred : ForgeActions.findTongs(player, true);
-        if (hand == null) {
-            Feedback.fail(player, "nothing_to_quench");
+        WorkpieceTransfer.Result moved = WorkpieceTransfer.lowerIntoTrough(player, trough, preferred);
+        if (!moved.ok()) {
+            switch (moved.status()) {
+                case NO_SOURCE -> Feedback.fail(player, "nothing_to_quench");
+                case STACKED_SOURCE -> Feedback.fail(player, "stacked_tongs");
+                case UNREADABLE_SOURCE -> Feedback.fail(player, "workpiece_unreadable");
+                case WRONG_STAGE_QUENCHED -> {
+                    InteractionHand h = WorkpieceTransfer.resolveLoadedHolder(player, preferred, false);
+                    boolean fitting = h != null && WorkpieceCodec.getHeld(player.getItemInHand(h))
+                            .map(w -> w.process().needsFitting()).orElse(true);
+                    Feedback.fail(player, fitting ? "already_quenched" : "workpiece_to_trough");
+                }
+                case WRONG_STAGE_UNSHAPED -> Feedback.fail(player, "hammer_first");
+                case TOO_COLD_FOR_QUENCH -> Feedback.fail(player, "reheat_before_quench");
+                case DESTINATION_OCCUPIED -> Feedback.fail(player, "trough_busy");
+                case TROUGH_NO_WATER -> Feedback.fail(player, "trough_empty");
+                default -> { }
+            }
             return;
         }
-        ItemStack tongs = player.getItemInHand(hand);
-        WorkpieceData piece = WorkpieceCodec.getHeld(tongs).orElse(null);
-        if (piece == null) {
-            Feedback.fail(player, "workpiece_unreadable");
-            return;
-        }
-        ProcessState p = piece.process();
-        if (p.stage.quenched()) {
-            Feedback.fail(player, p.needsFitting() ? "already_quenched" : "workpiece_to_trough");
-            return;
-        }
-        if (p.stage != WorkStage.QUENCHING && !p.allComplete()) {
-            Feedback.fail(player, "hammer_first");
-            return;
-        }
-        if (p.stage != WorkStage.QUENCHING && !p.thermal.workable(ThermalRules.mean(p.heat))) {
-            Feedback.fail(player, "reheat_before_quench");
-            return;
-        }
-        if (trough.occupied()) {
-            Feedback.fail(player, "trough_busy");
-            return;
-        }
-        if (WorkLeases.acquire(player, trough.getBlockPos(), WorkLeases.Station.TROUGH, false) == null) return;
-        if (!trough.lower(piece, player.getUUID())) {
-            Feedback.fail(player, "trough_empty");
-            return;
-        }
-        WorkpieceCodec.clearHeld(tongs);
+        WorkpieceData piece = moved.piece();
+        InteractionHand hand = moved.hand() != null ? moved.hand() : InteractionHand.MAIN_HAND;
         ServerLevel level = player.serverLevel();
         WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LOWER, player, hand, 0, StationLayout.TROUGH_CENTER, 1F, 0, piece.id());
         Feedback.info(player, "lowering");
@@ -132,25 +120,32 @@ public final class TroughActions {
      * forge score once and either completes the piece or leaves it cooled for fitting.
      */
     public static void lift(ServerPlayer player, SmithsTroughBlockEntity trough, @Nullable InteractionHand preferred) {
-        InteractionHand hand = preferred != null && ForgeActions.isEmptyTongs(player.getItemInHand(preferred)) ? preferred : ForgeActions.findTongs(player, false);
-        if (hand == null) {
-            Feedback.fail(player, "empty_tongs_needed");
+        WorkpieceTransfer.PreparedLift prep = WorkpieceTransfer.beginLiftFromTrough(player, trough, preferred);
+        if (!prep.ok()) {
+            switch (prep.status()) {
+                case EMPTY_TONGS_NEEDED -> Feedback.fail(player, "empty_tongs_needed");
+                case UNREADABLE_DESTINATION -> Feedback.fail(player, "workpiece_unreadable");
+                case INVENTORY_FULL -> Feedback.fail(player, "inventory_full_collect");
+                case DESTINATION_EMPTY -> Feedback.fail(player, "nothing_to_quench");
+                default -> { }
+            }
             return;
         }
-        if (trough.quenchPiece() == null) {
-            Feedback.fail(player, trough.occupied() ? "workpiece_unreadable" : "nothing_to_quench");
-            return;
-        }
-        if (WorkLeases.acquire(player, trough.getBlockPos(), WorkLeases.Station.TROUGH, false) == null) return;
-        int duration = trough.quenchDuration();
-        boolean wasImmersed = trough.immersed();
-        WorkpieceData piece = trough.lift();
-        if (piece == null) return;
-        ItemStack tongs = player.getItemInHand(hand);
+        InteractionHand hand = prep.hand();
+        int duration = prep.duration();
+        boolean wasImmersed = prep.wasImmersed();
+        WorkpieceData piece = prep.piece();
         ServerLevel level = player.serverLevel();
         ProcessState p = piece.process();
         if (!wasImmersed || !QuenchRules.done(p, duration)) {
-            WorkpieceCodec.setHeld(tongs, piece);
+            if (!WorkpieceTransfer.writeIntoEmptyTongs(player, hand, piece)) {
+                ItemStack fallback = new ItemStack(ModItems.HOT_WORKPIECE.get());
+                WorkpieceCodec.setHeld(fallback, piece);
+                Containers.dropItemStack(player.level(), trough.getBlockPos().getX() + 0.5, trough.getBlockPos().getY() + 1.0,
+                        trough.getBlockPos().getZ() + 0.5, fallback);
+            }
+            WorkpieceTransfer.commitSync(player, trough);
+            WorkpieceTransfer.log("liftFromTrough", piece, "trough", "tongs." + hand.name(), wasImmersed ? "early" : "cancelled");
             WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LIFT, player, hand, 0, StationLayout.TROUGH_CENTER, 0F, 0, piece.id());
             Feedback.info(player, wasImmersed ? "lifted_early" : "lowering_cancelled");
             return;
@@ -166,11 +161,19 @@ public final class TroughActions {
         ModAdvancements.award(player, ModAdvancements.HISS);
         level.playSound(null, trough.getBlockPos(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4F, 1.4F);
         if (next.needsFitting()) {
-            WorkpieceCodec.setHeld(tongs, cooled);
+            if (!WorkpieceTransfer.writeIntoEmptyTongs(player, hand, cooled)) {
+                ItemStack fallback = new ItemStack(ModItems.HOT_WORKPIECE.get());
+                WorkpieceCodec.setHeld(fallback, cooled);
+                Containers.dropItemStack(player.level(), trough.getBlockPos().getX() + 0.5, trough.getBlockPos().getY() + 1.0,
+                        trough.getBlockPos().getZ() + 0.5, fallback);
+            }
+            WorkpieceTransfer.commitSync(player, trough);
+            WorkpieceTransfer.log("liftFromTrough", cooled, "trough", "tongs." + hand.name(), "quenched_for_fitting");
             WorkEvents.send(level, trough.getBlockPos(), WorkEvents.LIFT, player, hand, 0, StationLayout.TROUGH_CENTER, 1F, 0, piece.id());
             Feedback.info(player, "quenched_fit_next", cooled.target().getHoverName());
             return;
         }
+        ItemStack tongs = player.getItemInHand(hand);
         ItemStack result = SmithingCompletionService.complete(player, cooled, trough.getBlockPos(), ItemSmithedEvent.Station.TROUGH);
         ItemStack finished = result.copy();
         if (!player.getInventory().add(result) && !result.isEmpty()) {
@@ -180,6 +183,8 @@ public final class TroughActions {
         // One wear per completed cycle. The tongs are empty now, so wear can safely break them.
         InteractionHand used = hand;
         tongs.hurtAndBreak(1, player, pl -> pl.broadcastBreakEvent(used));
+        WorkpieceTransfer.commitSync(player, trough);
+        WorkpieceTransfer.log("liftFromTrough", cooled, "trough", "finished." + finished.getItem(), "completed");
         QualityData quality = QualityData.get(finished).orElse(null);
         WorkEvents.send(level, trough.getBlockPos(), WorkEvents.COMPLETE, player, hand, 0, StationLayout.TROUGH_CENTER, 1F,
                 quality != null ? quality.quality().ordinal() : 0, piece.id());

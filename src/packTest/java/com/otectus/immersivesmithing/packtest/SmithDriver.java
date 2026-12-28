@@ -112,6 +112,8 @@ final class SmithDriver {
     /** The aspect the grindstone pass refines: the one still below 100 (durability first). */
     private boolean refineEfficacy;
     private boolean nothingToRefine;
+    @Nullable
+    private java.util.UUID trackedPieceId;
 
     SmithDriver(BlockPos forge, BlockPos anvil, BlockPos trough, BlockPos grindstone, Map<BlockPos, Vec3> stands,
                 @Nullable ResourceLocation recipe, String search, Item result, boolean refine, Consumer<String> moments) {
@@ -236,7 +238,10 @@ final class SmithDriver {
             case COMMIT -> {
                 SmithsForgeBlockEntity f = forgeBe(mc);
                 if (f.job() != null) {
+                    trackedPieceId = f.job().id;
+                    evidence.put("piece_uuid", trackedPieceId.toString());
                     evidence.put("job_units", f.job().units);
+                    assertSingleOwner(mc, "commit", 1);
                     moment("job_committed");
                     next(Step.HEAT);
                 } else if (focused(mc, forge) && since(lastPress) >= 40) {
@@ -249,7 +254,14 @@ final class SmithDriver {
                 hotbar(mc, TONGS_SLOT);
                 ItemStack held = mc.player.getMainHandItem();
                 if (WorkpieceCodec.isHolding(held)) {
-                    WorkpieceCodec.getHeld(held).ifPresent(piece -> evidence.put("heat_preparation", piece.process().heatPrep));
+                    WorkpieceCodec.getHeld(held).ifPresent(piece -> {
+                        if (trackedPieceId != null && !trackedPieceId.equals(piece.id())) {
+                            throw fail("drawn workpiece UUID changed from " + trackedPieceId + " to " + piece.id());
+                        }
+                        trackedPieceId = piece.id();
+                        evidence.put("heat_preparation", piece.process().heatPrep);
+                    });
+                    assertSingleOwner(mc, "draw", 1);
                     moment("billet_drawn");
                     goal = Goal.SHAPE;
                     next(Step.PLACE);
@@ -260,8 +272,10 @@ final class SmithDriver {
             }
             case PLACE -> {
                 hotbar(mc, TONGS_SLOT);
-                if (anvilBe(mc).workpiece() != null) next(goal == Goal.FIT ? Step.FIT : Step.SHAPE);
-                else if (focused(mc, anvil) && handReady() && since(lastPress) >= 40) press(mc, WorkTargets.Kind.PLACE, -1, true);
+                if (anvilBe(mc).workpiece() != null) {
+                    assertSingleOwner(mc, "place_on_anvil", 1);
+                    next(goal == Goal.FIT ? Step.FIT : Step.SHAPE);
+                } else if (focused(mc, anvil) && handReady() && since(lastPress) >= 40) press(mc, WorkTargets.Kind.PLACE, -1, true);
                 if (age > 300) throw fail("setting the piece on the anvil failed");
             }
             case SHAPE -> shape(mc);
@@ -270,6 +284,7 @@ final class SmithDriver {
                 ItemStack held = mc.player.getMainHandItem();
                 if (WorkpieceCodec.isHolding(held) && anvilBe(mc).workpiece() == null) {
                     WorkpieceData piece = WorkpieceCodec.getHeld(held).orElseThrow(() -> fail("the lifted piece is unreadable"));
+                    assertSingleOwner(mc, "take_from_anvil", 1);
                     boolean hotEnough = piece.process().thermal.workable(ThermalRules.mean(piece.process().heat) - 300);
                     next(goal == Goal.QUENCH && hotEnough ? Step.LOWER : Step.REST);
                 } else if (focused(mc, anvil) && handReady() && since(lastPress) >= 40) {
@@ -279,8 +294,9 @@ final class SmithDriver {
             }
             case REST -> {
                 hotbar(mc, TONGS_SLOT);
-                if (forgeBe(mc).restOccupied()) {
+                if (forgeBe(mc).restOccupied() && !WorkpieceCodec.isHolding(mc.player.getMainHandItem())) {
                     reheats++;
+                    assertSingleOwner(mc, "place_on_rest_" + reheats, 1);
                     moment("reheat_on_rest");
                     next(Step.REHEAT);
                 } else if (focused(mc, forge) && handReady() && since(lastPress) >= 40) {
@@ -525,6 +541,7 @@ final class SmithDriver {
         hotbar(mc, TONGS_SLOT);
         SmithsForgeBlockEntity f = forgeBe(mc);
         if (WorkpieceCodec.isHolding(mc.player.getMainHandItem()) && !f.restOccupied()) {
+            assertSingleOwner(mc, "take_from_rest_" + reheats, 1);
             next(goal == Goal.QUENCH ? Step.LOWER : Step.PLACE);
             return;
         }
@@ -564,6 +581,7 @@ final class SmithDriver {
     }
 
     private void finished(Minecraft mc) {
+        assertSingleOwner(mc, "finished", 0);
         int slot = finishedSlot(mc);
         ItemStack stack = mc.player.getInventory().getItem(slot);
         QualityData quality = QualityData.get(stack).orElse(null);
@@ -759,6 +777,28 @@ final class SmithDriver {
 
     private void moment(String name) {
         if (said.add(name)) moments.accept(name);
+    }
+
+    /** Verifies on the synchronized client (and integrated server when available) that {@code trackedPieceId} has {@code expected} live copies. */
+    private void assertSingleOwner(Minecraft mc, String transition, int expected) {
+        if (trackedPieceId == null || mc.player == null || mc.level == null) return;
+        java.util.UUID id = trackedPieceId;
+        int clientCopies = 0;
+        for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+            ItemStack s = mc.player.getInventory().getItem(i);
+            if (!s.isEmpty() && WorkpieceCodec.getHeld(s).map(w -> id.equals(w.id())).orElse(false)) clientCopies += s.getCount();
+        }
+        SmithsForgeBlockEntity f = forgeBe(mc);
+        if (f.job() != null && id.equals(f.job().id)) clientCopies++;
+        if (f.rest() != null && id.equals(f.rest().id())) clientCopies++;
+        SmithsAnvilBlockEntity a = anvilBe(mc);
+        if (a.workpiece() != null && id.equals(a.workpiece().id())) clientCopies++;
+        SmithsTroughBlockEntity t = troughBe(mc);
+        if (t.quenchPiece() != null && id.equals(t.quenchPiece().id())) clientCopies++;
+        if (clientCopies != expected) {
+            throw fail("client workpiece ownership violation at " + transition + " for " + id + ": expected " + expected + ", found " + clientCopies);
+        }
+        evidence.put("ownership_" + transition, clientCopies);
     }
 
     private IllegalStateException fail(String reason) {

@@ -113,8 +113,8 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    // Library integrations (1.3.1, gradle.properties). Patchouli: the documented compile-against-API arrangement.
-    compileOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}:api")
+    // Library integrations (1.3.1, gradle.properties). Patchouli full jar on compileOnly for BookPage/PageDoubleRecipe client mixins.
+    compileOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
     runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${patchouli_version}")
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
     // GeckoLib's keyframe values are mclib IValues. GeckoLib ships mclib 20 inside its jar (jar-in-jar), so it is needed

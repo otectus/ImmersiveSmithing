@@ -18,6 +18,7 @@ import net.minecraftforge.client.event.ViewportEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 
@@ -53,6 +54,8 @@ public final class WorkViewClient {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, WorkViewClient::onRenderLiving);
         MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onLevelStage);
         MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onLoggingOut);
+        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onLevelUnload);
+        MinecraftForge.EVENT_BUS.addListener(WorkViewClient::onPlayerClone);
     }
 
     /** Another screen that opens over a work view and returns to it (a recipe viewer's page). */
@@ -82,28 +85,34 @@ public final class WorkViewClient {
     }
 
     private static void onComputeFov(ViewportEvent.ComputeFov event) {
+        if (FocusCoordinatorBridge.hasOtherOwner(WorkView.OWNER_ID)) return;
         if (event.usedConfiguredFov() && WorkView.overridesView()) event.setFOV(WorkView.fov(event.getFOV()));
     }
 
     private static void onRenderHand(RenderHandEvent event) {
+        if (FocusCoordinatorBridge.hasOtherOwner(WorkView.OWNER_ID)) return;
         if (WorkView.overridesView()) event.setCanceled(true);
     }
 
     private static void onHighlight(RenderHighlightEvent.Block event) {
+        if (FocusCoordinatorBridge.hasOtherOwner(WorkView.OWNER_ID)) return;
         if (WorkView.overridesView()) event.setCanceled(true);
     }
 
     /** The HUD steps aside while the view owns the camera, all but the hotbar the view works with. */
     private static void onOverlay(RenderGuiOverlayEvent.Pre event) {
+        if (FocusCoordinatorBridge.hasOtherOwner(WorkView.OWNER_ID)) return;
         if (WorkView.overridesView() && !event.getOverlay().id().equals(VanillaGuiOverlay.HOTBAR.id())) event.setCanceled(true);
     }
 
     /** The smith's own body is not drawn in the view (in third person it would stand in the shot): one hammer on screen. */
     private static void onRenderPlayer(RenderPlayerEvent.Pre event) {
+        if (FocusCoordinatorBridge.hasOtherOwner(WorkView.OWNER_ID)) return;
         if (event.getEntity() == Minecraft.getInstance().player && WorkView.overridesView()) event.setCanceled(true);
     }
 
     private static void onRenderLiving(RenderLivingEvent.Pre<?, ?> event) {
+        if (FocusCoordinatorBridge.hasOtherOwner(WorkView.OWNER_ID)) return;
         Minecraft mc = Minecraft.getInstance();
         if (event.getEntity() != mc.player && WorkView.inTheWay(event.getEntity(), mc.gameRenderer.getMainCamera().getPosition())) {
             event.setCanceled(true);
@@ -121,6 +130,18 @@ public final class WorkViewClient {
     }
 
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        WorkView.reset();
+        ViewRay.reset();
+    }
+
+    private static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            WorkView.reset();
+            ViewRay.reset();
+        }
+    }
+
+    private static void onPlayerClone(ClientPlayerNetworkEvent.Clone event) {
         WorkView.reset();
         ViewRay.reset();
     }

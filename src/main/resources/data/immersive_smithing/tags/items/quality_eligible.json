@@ -270,6 +270,62 @@
       "required": false
     },
     {
+      "id": "botania:glass_pickaxe",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:elementium_mage_sword",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:terrasteel_spell_blade",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:gaia_mage_sword",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:gaia_mage_helmet",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:gaia_mage_chestplate",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:gaia_mage_leggings",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:gaia_mage_boots",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:manasteel_staff",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:livingwood_staff",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:dreamwood_scepter",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:elementium_wand",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:terrasteel_wand",
+      "required": false
+    },
+    {
+      "id": "ironsbotany:gaia_spirit_wand",
+      "required": false
+    },
+    {
       "id": "iceandfire:tide_trident",
       "required": false
     },

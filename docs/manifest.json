@@ -22,7 +22,7 @@
       "nav_title": "Stations & Hands-On Loop",
       "section": "players",
       "order": 2,
-      "summary": "Full hands-on smithing loop across the Smith's Forge, Bellows, Pattern Book, Smith's Anvil, Trough, Grindstone, and shared workshops."
+      "summary": "Full hands-on smithing loop across the Smith's Forge, Bellows, Pattern Book, reheat rest, Smithing Tongs, Anvil, Trough, Grindstone, and shared workshops."
     },
     {
       "file": "QUALITY_AND_REFINEMENT.md",
@@ -49,7 +49,7 @@
       "nav_title": "Guide, JEI & Ponder",
       "section": "players",
       "order": 5,
-      "summary": "Live Patchouli Smithing Guide cards, contextual H-key help, Ponder demonstrations via Create, JEI recipes, and Jade station overlays."
+      "summary": "Live Patchouli Smithing Guide cards, third-party Patchouli replaced-recipe cards, contextual H-key help, Ponder demonstrations, JEI recipes, and Jade station overlays."
     },
     {
       "file": "COMMANDS.md",
@@ -76,7 +76,7 @@
       "nav_title": "Compatibility",
       "section": "pack-makers",
       "order": 8,
-      "summary": "Forge 1.20.1 and NeoForge 1.21.1 dependencies, Overgeared, Mazu's Furnaces, Simple Weapons, Spartan/Epic Knights/Simply Swords, extended weapon/armor mods, and modular gear coexistence."
+      "summary": "Forge 1.20.1 and NeoForge 1.21.1 dependencies, Overgeared, Mazu's Furnaces, Simple Weapons, Spartan/Epic Knights/Simply Swords, Botania/Iron's Botany, Durability Rarity, and modular gear coexistence."
     },
     {
       "file": "PACK_AUTHORS.md",

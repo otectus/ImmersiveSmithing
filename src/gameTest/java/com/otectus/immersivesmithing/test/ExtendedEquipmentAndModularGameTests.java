@@ -84,11 +84,19 @@ public final class ExtendedEquipmentAndModularGameTests {
             CompoundTag spells = new CompoundTag();
             spells.putInt("maxSpells", 2);
             base.getOrCreateTag().put("ISB_Spells", spells);
+            base.getOrCreateTag().putBoolean("phantomInk", true);
+            base.getOrCreateTag().putBoolean("AncientWill_ahrim", true);
+            base.getOrCreateTag().putInt("ironsbotany_mana", 25000);
             base.getOrCreateTag().putString("UntrustedNoise", "drop");
             ItemStack upgraded = new ItemStack(mageHelm);
             UpgradeStackData.transfer(base, upgraded);
-            h.assertTrue(upgraded.hasTag() && upgraded.getTag().contains("ISB_Spells") && !upgraded.getTag().contains("UntrustedNoise"),
-                    "UpgradeStackData preserves ISB_Spells and drops untrusted keys");
+            h.assertTrue(upgraded.hasTag()
+                            && upgraded.getTag().contains("ISB_Spells")
+                            && upgraded.getTag().getBoolean("phantomInk")
+                            && upgraded.getTag().getBoolean("AncientWill_ahrim")
+                            && upgraded.getTag().getInt("ironsbotany_mana") == 25000
+                            && !upgraded.getTag().contains("UntrustedNoise"),
+                    "UpgradeStackData preserves ISB_Spells, Botania armor upgrades and Iron's Botany mana while dropping untrusted keys");
         }
 
         if (ModList.get().isLoaded("iceandfire")) {

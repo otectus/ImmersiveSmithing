@@ -119,6 +119,7 @@ public final class CommonEvents {
     public static void onServerStopping(ServerStoppingEvent event) {
         SessionManager.onServerStopping(event.getServer());
         com.otectus.immersivesmithing.work.WorkLeases.onServerStopping();
+        com.otectus.immersivesmithing.work.ForgeActions.onServerStopping();
         com.otectus.immersivesmithing.work.presentation.SmithingKnowledge.onServerStopping();
     }
 
@@ -143,13 +144,21 @@ public final class CommonEvents {
         com.otectus.immersivesmithing.work.WorkLeases.tick(event.getServer());
     }
 
-    /** Jade 11 cannot request data for a block without a block entity. Send the looked-at grindstone's quote ourselves. */
+    /** Jade 11 cannot request data for a block without a block entity. Send the looked-at or leased grindstone's quote ourselves. */
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
                 || player instanceof FakePlayer || player.tickCount % 10 != 0) return;
-        if (player.pick(ServerConfig.get(ServerConfig.MAX_STATION_DISTANCE), 1F, false) instanceof BlockHitResult hit) {
-            GrindstonePreview.forPlayer(player, hit.getBlockPos()).ifPresent(preview ->
+        net.minecraft.core.BlockPos targetPos = null;
+        var lease = com.otectus.immersivesmithing.work.WorkLeases.of(player);
+        if (lease != null && lease.kind == com.otectus.immersivesmithing.work.WorkLeases.Station.GRINDSTONE
+                && lease.station.dimension().equals(player.level().dimension())) {
+            targetPos = lease.station.pos();
+        } else if (player.pick(ServerConfig.get(ServerConfig.MAX_STATION_DISTANCE), 1F, false) instanceof BlockHitResult hit) {
+            targetPos = hit.getBlockPos();
+        }
+        if (targetPos != null) {
+            GrindstonePreview.forPlayer(player, targetPos).ifPresent(preview ->
                     ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GrindstonePreviewPacket(preview)));
         }
     }

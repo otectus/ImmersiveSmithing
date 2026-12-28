@@ -1,10 +1,13 @@
 package com.otectus.immersivesmithing.client.work;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.otectus.immersivesmithing.client.StationNotices;
+import com.otectus.immersivesmithing.client.station.StationFocus;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.settings.IKeyConflictContext;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import org.lwjgl.glfw.GLFW;
 
@@ -16,22 +19,50 @@ import org.lwjgl.glfw.GLFW;
 public final class WorkKeys {
     public static final String CATEGORY = "key.categories.immersive_smithing";
 
+    /** Active while working in the focused work view or aiming directly at a smithing station in World view. */
+    public static final IKeyConflictContext WORK_VIEW = new IKeyConflictContext() {
+        @Override
+        public boolean isActive() {
+            return StationFocus.active()
+                    || (Minecraft.getInstance().screen == null && WorldViewInput.lookedAtStation() != null);
+        }
+
+        @Override
+        public boolean conflicts(IKeyConflictContext other) {
+            return other == this;
+        }
+    };
+
+    /** Active at a station (focused or looked-at) or while a smithing refusal notice is on screen, without global conflicts. */
+    public static final IKeyConflictContext STATION_HELP = new IKeyConflictContext() {
+        @Override
+        public boolean isActive() {
+            return WORK_VIEW.isActive()
+                    || (Minecraft.getInstance().screen == null && StationNotices.recentFailureKey() != null);
+        }
+
+        @Override
+        public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other == WORK_VIEW;
+        }
+    };
+
     public static final KeyMapping FOCUS = new KeyMapping("key.immersive_smithing.focus", KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
-    public static final KeyMapping NEXT = new KeyMapping("key.immersive_smithing.next_part", KeyConflictContext.UNIVERSAL,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, CATEGORY);
+    public static final KeyMapping NEXT = new KeyMapping("key.immersive_smithing.next_part", WORK_VIEW,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT, CATEGORY);
-    public static final KeyMapping PREVIOUS = new KeyMapping("key.immersive_smithing.previous_part", KeyConflictContext.UNIVERSAL,
+    public static final KeyMapping PREVIOUS = new KeyMapping("key.immersive_smithing.previous_part", WORK_VIEW,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, CATEGORY);
     public static final KeyMapping ACT = new KeyMapping("key.immersive_smithing.act", KeyConflictContext.GUI,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_SPACE, CATEGORY);
-    public static final KeyMapping FLIP = new KeyMapping("key.immersive_smithing.flip", KeyConflictContext.UNIVERSAL,
+    public static final KeyMapping FLIP = new KeyMapping("key.immersive_smithing.flip", WORK_VIEW,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
-    public static final KeyMapping HEAVY = new KeyMapping("key.immersive_smithing.heavy", KeyConflictContext.UNIVERSAL,
+    public static final KeyMapping HEAVY = new KeyMapping("key.immersive_smithing.heavy", WORK_VIEW,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
     public static final KeyMapping CAMERA = new KeyMapping("key.immersive_smithing.camera_mode", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
     /** Smithing help: the guide entry for what the player is doing at a station (also from a work view and its screens). */
-    public static final KeyMapping HELP = new KeyMapping("key.immersive_smithing.help", KeyConflictContext.UNIVERSAL,
+    public static final KeyMapping HELP = new KeyMapping("key.immersive_smithing.help", STATION_HELP,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
 
     public static void register(RegisterKeyMappingsEvent event) {

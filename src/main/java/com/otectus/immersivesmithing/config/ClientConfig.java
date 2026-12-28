@@ -18,6 +18,9 @@ public final class ClientConfig {
 
     public enum Side { RIGHT, LEFT }
 
+    /** Framing angle for Cinematic work views: STANDARD uses the scene's authored angle; LOWER uses a lower, slightly closer angle. */
+    public enum CameraFraming { STANDARD, LOWER }
+
     /** The smith's body animations (yours and other players'): full, reduced (short, small, no sway) or off. */
     public enum WorkAnimations { FULL, REDUCED, DISABLED }
 
@@ -30,6 +33,7 @@ public final class ClientConfig {
     public static final ForgeConfigSpec.EnumValue<CameraMode> CAMERA_MODE;
     public static final ForgeConfigSpec.DoubleValue CAMERA_TRANSITION_SPEED;
     public static final ForgeConfigSpec.EnumValue<Side> CAMERA_SIDE;
+    public static final ForgeConfigSpec.EnumValue<CameraFraming> CAMERA_FRAMING;
     public static final ForgeConfigSpec.IntValue CAMERA_FOV;
     public static final ForgeConfigSpec.BooleanValue REDUCED_MOTION;
     public static final ForgeConfigSpec.BooleanValue SHOW_WORK_GUIDES;
@@ -71,6 +75,9 @@ public final class ClientConfig {
                 .defineInRange("transitionSpeed", 1.0, 0.0, 3.0);
         CAMERA_SIDE = b.comment("The side the work view's camera and status panel favour; LEFT mirrors them for left-handed play.")
                 .defineEnum("side", Side.RIGHT);
+        CAMERA_FRAMING = b.comment("Framing preset for Cinematic work views: STANDARD uses the default overhead workshop angle;",
+                        "LOWER lowers the camera closer to eye level while keeping clear sight of the work and front reheat rest.")
+                .defineEnum("framing", CameraFraming.STANDARD);
         CAMERA_FOV = b.comment("Field of view of the work view, in degrees. Your saved FOV is never changed.")
                 .defineInRange("fov", 55, 30, 90);
         b.pop();

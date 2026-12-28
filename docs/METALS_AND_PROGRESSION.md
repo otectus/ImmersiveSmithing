@@ -65,7 +65,7 @@ When the corresponding mod is installed, Immersive Smithing supplies tuned mater
 
 | Mod | Families | Melt multiplier | Special rules |
 | --- | --- | --- | --- |
-| **Botania** | `forge:manasteel` (`1.2x`), `forge:elementium` (`1.3x`), `forge:terrasteel` (`1.5x`) (`c:*` on `1.21.1`) | `1.2x`–`1.5x` | Terrasteel uses `addition` policy (consumes Manasteel piece + added Terrasteel) |
+| **Botania & Iron's Botany** | `forge:manasteel` (`1.2x`), `forge:elementium` (`1.3x`), `forge:terrasteel` (`1.5x`) (`c:*` on `1.21.1`) | `1.2x`–`1.5x` | Governed by `integrations.botania`; Terrasteel uses `addition` policy (consumes Manasteel piece + added Terrasteel, preserving `phantomInk`, `AncientWill*`, and `ironsbotany_mana`); Manaweave robes stay non-smithable while `botania:glass_pickaxe` and Iron's Botany non-forged mage gear/staves/wands are `#quality_eligible` |
 | **Cataclysm** | `cataclysm:black_steel` (`1.5x`), `cataclysm:ancient_metal` (`1.5x`), `cataclysm:witherite` (`2.0x`), `cataclysm:cursium` (`2.0x`), `cataclysm:ignitium` (`2.0x`) | `1.5x`–`2.0x` | Witherite, Cursium, and Ignitium require **lava**, use `addition` policy, and preserve unbreakable Ignitium/Cursium armor as smithable |
 | **The Twilight Forest** | `twilightforest:ironwood` (`1.0x`), `twilightforest:knightmetal` (`1.35x`), `twilightforest:fiery` (`1.5x`) | `1.0x`–`1.5x` | `fiery` requires **lava only** (no ignition); `steeleaf` stays excluded |
 | **Advanced Netherite** | `advancednetherite:netherite_iron`, `netherite_gold`, `netherite_emerald`, `netherite_diamond` | `1.75x` | All require **lava only**, use `shape` policy, and bundled compat upgrade recipes consume base equipment |
@@ -112,3 +112,18 @@ Smithing Tongs and Hammers exist in four tiers. **Stone tools can complete every
 | **Iron** | Iron Ingots | `1024` | `11` ticks (`0.55s`) / `16` ticks | `14` | Iron Ingot | High enchantability; Unbreaking & Mending compatible |
 | **Diamond** | Diamonds | `2048` | `10` ticks (`0.50s`) / `15` ticks | `10` | Diamond | Long-lasting workshop workhorse |
 | **Netherite** | Diamond tool + 1 Netherite Ingot (shapeless) | `4096` | `9` ticks (`0.45s`) / `13` ticks | `15` | Netherite Ingot | Fire-resistant item; fastest possible hammer recovery |
+
+## Equipment coverage matrix & nonmetal separation
+
+To clarify how workshop tool tiers (`Stone`, `Iron`, `Diamond`, `Netherite` Tongs & Hammers) differ from meltable forge equipment across **Forge `1.20.1`** and **NeoForge `1.21.1`**:
+
+| Material / Category | Forge `1.20.1` | NeoForge `1.21.1` | Disposition & Behavior |
+| --- | --- | --- | --- |
+| **Iron (`minecraft:iron`)** | Supported native (`10` vanilla items + modded) | Supported native (`10` vanilla items + modded) | Built-in family (`1.0x` melt) & explicit vanilla tool/weapon/armor/shears recipes (`immersive_smithing:smithing/iron_*`). |
+| **Gold (`minecraft:gold`)** | Supported native (`9` vanilla items + modded) | Supported native (`9` vanilla items + modded) | Built-in family (`0.8x` melt) & explicit vanilla tool/weapon/armor recipes (`immersive_smithing:smithing/golden_*`). |
+| **Netherite (`minecraft:netherite`)** | Supported native (`9` vanilla items + modded) | Supported native (`9` vanilla items + modded) | Built-in lava-only family (`1.5x` melt, no ignition). Forged **directly** from Netherite Ingots (`shape` policy, no diamond base or upgrade template); **Advanced Netherite** uses curated base-consuming upgrades. |
+| **Copper (`minecraft:copper`)** | Built-in family; modded equipment auto/curated | Built-in family; modded equipment auto/curated | Vanilla `1.20.1` and `1.21.1` register **no vanilla copper tools or armor** (never fabricated). Copper melts/casts natively and automatically forges copper equipment supplied by mods (Spartan Weaponry/Shields, Ice & Fire metal copper armor on `1.20.1`, Epic Knights copper/bronze addons, Overgeared when unowned). |
+| **Steel (`forge:steel` / `c:steel`)** | Built-in conditional family; modded equipment auto/curated | Built-in conditional family; modded equipment auto/curated | Activates whenever any mod populates `#forge:ingots/steel` (`1.20.1`) or `#c:ingots/steel` (`1.21.1`); covers Epic Knights, Spartan Weaponry, Simply Swords, Immersive Armors, etc., while yielding cleanly when Overgeared/TFC bridges own steel production. |
+| **Other Modded Metals (`forge:ingots/*` / `c:ingots/*`)** | Built-in curated + automatic detection | Built-in curated + automatic detection | Pre-defined common metals (`tin`, `bronze`, `silver`, `electrum`, `lead`, `nickel`, `invar`, `constantan`, `platinum`, `aluminum`), curated mod metals (Botania, Cataclysm, Twilight Forest, ISB, Silent Gear ingots, Ice & Fire/Simple Weapons/Tinkers ingots on `1.20.1`), plus automatic family generation for any non-excluded ingot tag. |
+| **Smithing Tongs & Hammers (`stone`, `iron`, `diamond`, `netherite`)** | Native crafting-table workshop tools | Native crafting-table workshop tools | Tagged `#immersive_smithing:non_smithable_equipment`; crafted at a normal crafting table so players can enter smithing without circular gating. |
+| **Stone, Wood, Leather & Gemstone / Diamond Equipment** | Native nonmetal crafting (never molten) | Native nonmetal crafting (never molten) | Never treated as molten metal, melted in the Smith's Forge, reheated, or quenched; native crafting-table recipes remain active. |

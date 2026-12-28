@@ -165,19 +165,27 @@ public class SmithsForgeRenderer implements BlockEntityRenderer<SmithsForgeBlock
         }
     }
 
-    /** A piece reheating on the bar across the mouth of the fire. */
+    /** A piece reheating on the bar across the mouth of the fire, with its tang protruding past the front rim. */
     private void renderRest(SmithsForgeBlockEntity forge, WorkpieceData rest, PoseStack pose, MultiBufferSource buffers, int light) {
         ProcessState p = rest.process();
         WorkpieceShape shape = WorkpieceShape.of(rest);
-        pose.pushPose();
-        pose.translate(StationLayout.REST_CENTER.x, StationLayout.REST_CENTER.y, StationLayout.REST_CENTER.z + 0.05);
-        // Tip into the fire: the piece runs from the mouth toward the back of the firebox.
-        pose.mulPose(Axis.YP.rotationDegrees(-90F));
         float scale = Math.min(1F, 0.55F / Math.max(0.05F, shape.length));
+        float protrude = Math.min(0.24F, Math.max(0.16F, shape.length * scale * 0.52F));
+        pose.pushPose();
+        pose.translate(StationLayout.REST_CENTER.x, StationLayout.REST_CENTER.y, StationLayout.REST_CENTER.z);
+        // Tip into the fire: the piece runs from the front mouth across the reheat bar toward the back of the firebox.
+        pose.mulPose(Axis.YP.rotationDegrees(-90F));
         pose.scale(scale, scale, scale);
-        pose.translate(shape.length / 2F - 0.08F, 0, 0);
+        pose.translate(shape.length / 2F - protrude / scale, 0, 0);
         WorkpieceRenderer.render(pose, buffers, shape, p.heat, HeatColors.coldColor(rest.family().getPath()), light, null, -1, false);
         pose.popPose();
+        WorkTargets.Target target = com.otectus.immersivesmithing.client.presentation.PresentationClock.isWorld(forge.getLevel())
+                ? StationFocus.target(forge.getBlockPos()) : null;
+        if (target != null && target.kind() == WorkTargets.Kind.REST) {
+            com.otectus.immersivesmithing.client.work.SceneTools.renderTongs(pose, buffers,
+                    StationLayout.REST_CENTER.x, StationLayout.REST_CENTER.y + shape.thickness[0] * scale / 2F,
+                    StationLayout.REST_CENTER.z - protrude + 0.03, light);
+        }
     }
 
     private void renderBookAndPlan(SmithsForgeBlockEntity forge, PoseStack pose, MultiBufferSource buffers, int light) {

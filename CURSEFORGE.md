@@ -2,7 +2,7 @@
 
 **Make metal equipment with your hands.** Immersive Smithing turns the familiar sword, tool and armor crafting routine into a small workshop project. Melt metal in a Smith's Forge, heat a billet with the bellows, hammer it into shape on a Smith's Anvil, then quench it in a water-filled Smith's Trough. The work happens right at the stations, in the world: how evenly you heat, how well your blows land and how you quench decide how durable and effective the finished piece will be. A basic item takes about a minute to make, but a piece you are proud of can stay with you for a long time.
 
-![A smithing workshop](https://raw.githubusercontent.com/otectus/ImmersiveSmithing/main/docs/visual-overhaul/after/ultima/packtest_world.png)
+![Stone and timber blacksmith shop with Forge, Smith's Anvil, Trough, and Grindstone](https://otectus.com/screenshots/docs/immersive-smithing/smithing-workshop-overview.webp)
 
 ## Set up your workshop
 
@@ -28,11 +28,11 @@ At the stations, the bellows pump, the grinding wheel spins, tongs and hammers o
 
 Using a station brings up a framed **cinematic** close-up of the work, with the station's status (heat in words and bands, the work left and the next part) beside it. The camera flies there and back, and stations side by side are one workshop: a movement key flies over to the forge, anvil, trough or grindstone beside you. Prefer to stay in your own eyes? Switch to **world** view in the options. You can leave at any moment with Escape, and every action works with the mouse or from the keyboard.
 
-![Heating the billet at the forge](https://raw.githubusercontent.com/otectus/ImmersiveSmithing/main/docs/cinematic-overhaul/screenshots/forge_heating.png)
+![Glowing orange steel billet heating in the roaring coal hearth of the Smith's Forge](https://otectus.com/screenshots/docs/immersive-smithing/smiths-forge-billet-heating.webp)
 
-![Shaping the piece on the anvil](https://raw.githubusercontent.com/otectus/ImmersiveSmithing/main/docs/cinematic-overhaul/screenshots/anvil_shaping.png)
+![Hammering a glowing hot iron blade along forge contour targets on the Smith's Anvil](https://otectus.com/screenshots/docs/immersive-smithing/smiths-anvil-blade-shaping.webp)
 
-**A few useful workshop tips:** Netherite melts only with lava. Hot metal cools in your tongs and on the anvil, never while you are away from the world. If a workpiece drops as an item, hold empty tongs and right-click in the air to pick it up. Between heats the fire banks for a minute, so a cooling piece can go straight back on the rest. Walking away never loses work: the billet stays on the tray and the piece on the anvil. Cancelling a committed billet (use it twice) gives your components back.
+**A few useful workshop tips:** Netherite melts only with lava. Hot metal cools in your tongs and on the anvil, never while you are away from the world. Sneak-right-click in the air with loaded tongs to safely set a workpiece aside into your inventory as a Hot Workpiece, or hold empty tongs and right-click in the air to pick it back up. Between heats the fire banks for a minute, so a cooling piece can go straight back onto the lower front reheat rest. Walking away never loses work: the billet stays on the tray and the piece on the anvil. Cancelling a committed billet (sneak-use it twice) gives your components back.
 
 ## Your skill shows in the finished piece
 
@@ -49,7 +49,7 @@ Want to improve a good piece? Rest it at the **Smith's Grindstone**, pick durabi
 
 ## Reforge, recycle and leave your mark
 
-Recognized metal equipment can be put back into a forge, including enchanted or Faulty pieces. By default, you recover all of its metal. Melting removes the old item's enchantments, quality, name and other personal touches, so check the piece before recycling it.
+Recognized metal equipment can be put back into a forge, including enchanted or Faulty pieces. By default, undamaged equipment recovers all of its metal, while worn gear scales recovery proportionally with remaining durability. Melting removes the old item's enchantments, quality, name and other personal touches, so check the piece before recycling it.
 
 Every completed piece records its maker in the tooltip. You can give your work a title and up to three lines of inscription by sneak-using the Smith's Anvil while holding it. The smith who made it can sign it; Faulty work cannot be signed. The maker's mark survives normal repairs, enchanting, dyeing and supported upgrades. Melting the item removes it.
 
@@ -64,8 +64,9 @@ Some notable integrations include:
 - **Spartan Weaponry:** Smith its metal weapons across all 24 weapon types, including throwing weapons, longbows and heavy crossbows. Thrown weapons retain their quality, and arrows or bolts inherit quality from the bow or crossbow that fires them.
 - **Epic Fight:** Built-in forge recipes for every metal weapon, with no setup: longswords, greatswords, tachis, daggers, spears and gloves, and the uchigatana from iron and a diamond. The wooden bokken gets a crafting recipe. Quality counts once, in either hand and in Epic Fight's battle mode.
 - **Epic Knights and its add-ons:** Built-in forge recipes for the metal weapons, armor and shields of Epic Knights, Addon, Slavic Armory, Antique Legacy, Ice and Fire, Ores and Alloys, Dark Ages, Open Helms, Seven Kingdoms, Artilleries and Firearms, Medieval Boomsticks release/alpha, Japanese Armory, Ingots Addition, Thirty Years War and Epic Fletchery. Costs follow active recipes; structural upgrades consume the exact base and added metal. A knight chestplate needs a halfarmor chestplate and five steel plates’ worth of steel. Gilding, darkening, visor swaps, native assembly, ammo, alloys and rare loot retain their own requirements. Cosmetic transformations preserve quality and the original maker. Supported ranged shots use the actual firing weapon’s quality once. Overgeared, TerraFirma and TerraFirmaGreg bridges retain native progression and equipment effects.
-- **Simply Swords:** Smith its metal weapons on anvil patterns shaped like them, from twinblades to chakrams. Its abilities and thrown weapons use quality too. Runic weapons, rerolls and unique weapons keep their usual way of being obtained, and unique weapons can't be melted down.
-- **Modded metals and upgrades:** Built-in material definitions cover metals from Cataclysm, Ice and Fire, Iron's Spells 'n Spellbooks, Botania and MCA, among others, when those mods are present. Some upgrades are forged directly from the new metal, while others consume an existing piece and add metal to it. Netherite gear is forged directly from netherite ingots without a smithing template or a diamond base. Armor trims remain at the smithing table.
+- **Simply Swords & Simple Weapons:** Smith Simply Swords' metal weapons on anvil patterns shaped like them, from twinblades to chakrams, with quality applying to abilities and thrown weapons while runic and unique weapons keep their native routes. On Forge `1.20.1`, **Simple Weapons for Better Combat** is also covered across its metal katars, crowbills, scythes and companion tiers.
+- **Overgeared, Mazu's Furnaces & modular gear mods:** Coordinates per-recipe ownership, preheated ingots, high-heat fuel rules and durability-scaled recycling with **Overgeared** (and its Spartan, Simply Swords and Epic Knights add-ons) and **Mazu's Furnaces**, coexists cleanly with **Durability Rarity**, and isolates modular gear from **Silent Gear**, **Tetra** and **Tinkers' Construct** while allowing their alloy ingots to melt and cast.
+- **Modded metals, upgrades & Patchouli books:** Built-in material definitions and upgrade preservation cover metals from **L_Ender's Cataclysm**, **The Twilight Forest**, **Advanced Netherite**, **Ice and Fire**, **Iron's Spells 'n Spellbooks**, **Botania** & **Iron's Botany**, and **MCA**, among others, when those mods are present. Third-party Patchouli guidebooks (such as *Lexica Botanica*) automatically display Smith's Forge summary cards for replaced crafting and smithing recipes. Netherite gear is forged directly from netherite ingots without a smithing template or a diamond base, and armor trims remain at the smithing table.
 - **Jade:** Shows useful station information in its block overlay when installed.
 - **Modpacks and datapacks:** Pack makers can add metals (with their own heat bands), recipes, recycling rules and process profiles describing how each kind of piece is worked. Existing progression mods can respond when a player finishes smithing an item.
 
@@ -75,24 +76,27 @@ Toolsmiths and Weaponsmiths can sell smithing tools, and they and Armorers can s
 
 The server checks every action and calculates the results; players only send what they do. One player works a station at a time, and a committed billet stays its smith's for a few minutes after they last touch it. Hoppers and pipes can feed metal and fuel into a forge and water into a trough, and comparators can read the forge and trough. Choosing a recipe, shaping the item and quenching it are jobs for a player.
 
-Server settings cover recipe replacement, which items are detected, melting, fuel, station capacity, heating and cooling, blow recovery, quality, recycling, trades and more. Client settings offer the camera mode (cinematic or world), reduced motion, hold or toggle for held actions, expanded numeric status, reduced screen shake and flashes, fewer particles, higher contrast, larger or colorblind-friendly guides, cue sounds and numeric quality scores. Visual options never change the scoring. Server operators can use `/immersivesmithing report` and `/immersivesmithing recipe <item>` to investigate a missing modded recipe.
+Server settings cover recipe replacement, which items are detected, melting, fuel, station capacity, heating and cooling, blow recovery, quality, durability-scaled recycling, trades and per-mod integration switches. Client settings offer the camera mode (cinematic or world) and framing preset (`Standard` or `Lower`), reduced motion, hold or toggle for held actions, expanded numeric status, reduced screen shake and flashes, fewer particles, higher contrast, larger or colorblind-friendly guides, cue sounds and numeric quality scores. Visual options never change the scoring. Server operators can use `/immersivesmithing report`, `/immersivesmithing recipe <item>` and `/immersivesmithing catalog <modid>` to investigate modded items.
 
 ## Requirements and upgrading
 
-- **Minecraft 1.20.1**, **Forge 47 or later** and **Java 17**.
-- **[Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)** and **[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4** are required on the client and the server.
-- Install Immersive Smithing on **both the client and server** for multiplayer.
+- **Forge `1.20.1`:** Minecraft `1.20.1`, **Forge 47 or later** and **Java 17**.
+- **NeoForge `1.21.1`:** Minecraft `1.21.1`, **NeoForge 21.1.150 or later** and **Java 21**.
+- **[Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)** and **[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4** are required on both the client and the server.
+- Install Immersive Smithing on **both the client and server** for multiplayer (network protocol `9`).
 - **JEI** and **Jade** are optional. Compatibility features for other mods apply when those mods are installed.
 - **[playerAnimator](https://www.curseforge.com/minecraft/mc-mods/playeranimator)** is optional, on the client: with it, smiths are seen working with their whole body.
-- **Ponder** is optional, on the client: it comes with **Create**, and with it the guide's Watch buttons open the demonstrations.
+- **Ponder** is optional, on the client: it comes with **Create** on `1.20.1` (or standalone Ponder + Flywheel on `1.21.1`), and with it the guide's Watch buttons open **41** animated demonstrations.
 
 **Coming from Ote's Smithing?** Immersive Smithing uses a new mod ID and is not compatible with Ote's Smithing world data or datapacks. Old stations, tools, workpieces and quality data do not carry over. Back up your world before switching, and remove the old Ote's Smithing jar so the two mods do not load together.
 
 ## Links
 
+- [Full documentation & guides](https://otectus.com/docs?project=immersive-smithing)
 - [Source code](https://github.com/otectus/ImmersiveSmithing)
 - [Report an issue](https://github.com/otectus/ImmersiveSmithing/issues)
 - [Changelog](https://github.com/otectus/ImmersiveSmithing/blob/main/CHANGELOG.md)
-- [Datapack and developer documentation](https://github.com/otectus/ImmersiveSmithing/blob/main/docs/API.md)
+- [Player & pack-maker documentation](https://github.com/otectus/ImmersiveSmithing/blob/main/docs/README.md)
+- [Datapack and developer API](https://github.com/otectus/ImmersiveSmithing/blob/main/docs/API.md)
 
 Licensed under GPL-3.0.

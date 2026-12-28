@@ -55,6 +55,7 @@ public final class ForgeJob {
     /** The workpiece this billet becomes when drawn; its heat preparation is recorded now and never again. */
     public WorkpieceData draw() {
         ProcessState p = ProcessState.fresh(profile, thermal, workScale, sockets);
+        if (id != null) p.id = id;
         p.heat = heat.clone();
         p.heatTick = ProcessState.ITEM_HELD;
         p.scale = scale;

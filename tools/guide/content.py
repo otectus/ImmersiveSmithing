@@ -135,9 +135,9 @@ ENTRIES = [
           'carried piece cools in the air, but only while you carry it in a loaded world; it never cools while you are offline '
           'or its chunk is unloaded.'),
         T('Dropped tongs',
-          'If you drop the tongs or die, the workpiece stays in them with all its progress, and anyone can pick them up and '
-          'carry on. A piece knocked loose as a $(item)Hot Workpiece$() item is picked up again by using empty tongs in the '
-          'air.'),
+          'Sneak-use loaded tongs in the air to set a workpiece aside into your inventory as a $(item)Hot Workpiece$() with all '
+          'its heat and shaping kept. Use empty tongs in the air to grip a Hot Workpiece again. If you drop the tongs or die, '
+          'the piece stays in them.'),
         T('Recycle a workpiece',
           'Sneak-use loaded tongs on the forge\'s basin, then again within a few seconds to confirm: the workpiece melts back. '
           'Its shaping is lost, its recoverable metal returns to the basin, and components not yet fitted come back to you.'),
@@ -146,8 +146,8 @@ ENTRIES = [
     ]),
     dict(id='first_workshop/tool_tiers', chapter='tool_tiers', icon='immersive_smithing:diamond_smithing_hammer', sortnum=2, pages=[
         T('Durability and recovery',
-          'Tongs and hammers come in stone, iron, diamond and netherite. Better tools last longer, and a better hammer recovers '
-          'slightly faster between blows, so rough work goes a little quicker.'),
+          'Tongs and hammers come in stone, iron, diamond and netherite: they are workshop tools crafted at a table, not metals '
+          'melted in the forge. Better tools last longer, and a better hammer recovers slightly faster between blows.'),
         FACTS('tools', 'This server\'s tools'),
         T('Skill still matters',
           'Tiers never add quality on their own: a careful smith makes Masterwork equipment with stone tools. Repair tools '
@@ -262,9 +262,9 @@ ENTRIES += [
           'part and strike with a hammer in hand. Where inside the part you hit does not matter; doing the right part, in '
           'order, at the right heat does.'),
         T('Heat',
-          'Metal below its workable heat does not move: put the piece on the forge\'s reheat rest, and all its shaping stays. '
-          'At the ideal heat every blow is clean. The piece keeps cooling while it lies on the anvil, even while you read '
-          'this.'),
+          'Metal below its workable heat does not move: put the piece on the forge\'s lower front reheat rest, where its tang '
+          'protrudes in view, and all its shaping stays. Use empty tongs on the rest to take it back once glowing. At the '
+          'ideal heat every blow is clean.'),
         T('Light and heavy blows',
           'Hold $(k:key.immersive_smithing.heavy) for a heavy blow. It does rough work (drawing, spreading, punching) faster, but '
           'it mars finishing work. A heavy blow takes longer to recover from; neither blow waits on a timer.'),
@@ -310,8 +310,9 @@ ENTRIES += [
     # ===================================================================================================== Finished Equipment
     dict(id='finished/equipment_quality', chapter='equipment_quality', icon='minecraft:iron_sword', sortnum=0, pages=[
         T('Forge: durability',
-          'Smithed items carry two scores from 0 to 100. The $(item)Forge score$() comes from how well the billet was heated '
-          '(most of it) and from the quench, and sets durability.'),
+          'Smithed items carry two scores from 0 to 100. The $(item)Forge score$() comes from heating the billet (most of it) '
+          'and from the quench. It scales wear per hit so the piece lasts longer, while its nominal maximum durability number '
+          'stays unchanged.'),
         T('Anvil: efficacy',
           'The $(item)Anvil score$() comes from the shaping: every required part, the heat each blow was struck at, the right '
           'kind of blow, and marks left behind. It sets efficacy: attack damage for weapons, mining speed for tools and '
@@ -521,6 +522,10 @@ ENTRIES += [
         T('The piece will not shape',
           'It is too cold (reheat it on the forge\'s rest), the part is on the other face (turn it over), or another part '
           'must be done first. The status and the refusal message say which.'),
+        T('Where did my piece go?',
+          'Check the $(item)reheat rest$() across the lower front mouth of the forge (separate from the top billet tray): its '
+          'HUD names any piece resting there, and empty tongs take it out. To empty loaded tongs safely, sneak-use in the air; '
+          'empty tongs in the air grip a Hot Workpiece back.'),
         T('The station is busy',
           'One smith works a station at a time. A committed job stays its smith\'s for a while after they last touched it; '
           'after that anyone may work, draw or cancel it. Claims and spawn protection are respected.'),

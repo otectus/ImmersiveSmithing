@@ -51,6 +51,7 @@ import java.util.Objects;
  * ({@link WorkViewClient#opensOverWorkView}).</p>
  */
 final class WorkView {
+    static final String OWNER_ID = "immersive_smithing";
     /** How long a request waits for the server's answer. */
     private static final long ANSWER_MS = 3000;
     /** How often an open view tells the server it still is (ticks): well under the shortest idle time of a lease (5 s). */
@@ -260,11 +261,16 @@ final class WorkView {
         LocalPlayer player = mc.player;
         Level level = mc.level;
         if (player == null || level == null || ClientConfig.get(ClientConfig.CAMERA_MODE) == ClientConfig.CameraMode.WORLD) return false;
-        // The smith opened something else in the meantime: that stays.
-        if (mc.screen != null && !(mc.screen instanceof WorkScreen)) return false;
+        // The smith opened something else in the meantime: that stays (unless another workstation focus owns the screen).
+        if (mc.screen != null && !(mc.screen instanceof WorkScreen) && !FocusCoordinatorBridge.hasOtherOwner(OWNER_ID)) return false;
         WorkLeases.Station kind = SmithingActionService.stationOf(level.getBlockEntity(pos));
         Station s = kind == null ? null : plan(level, player, pos, kind);
         if (s == null) return false;
+        FocusCoordinatorBridge.acquire(OWNER_ID, WorkView::forceAbortFocus);
+        if (mc.screen != null && !(mc.screen instanceof WorkScreen)) {
+            FocusCoordinatorBridge.release(OWNER_ID);
+            return false;
+        }
         Pose start = currentPose(player);
         float fov = fovShare();
         if (!looked) {
@@ -316,9 +322,38 @@ final class WorkView {
         looked = false;
         float seconds = s.scene.transitionSeconds(options());
         if (start != null && seconds > 0) fly(Flight.LEAVE, start, null, seconds, ARC, fov, 0F);
-        else flight = Flight.NONE;
+        else {
+            flight = Flight.NONE;
+            FocusCoordinatorBridge.release(OWNER_ID);
+        }
         if (mc.screen instanceof WorkScreen) mc.setScreen(null);
         if (reason != null && !reason.getString().isEmpty()) StationNotices.show(reason, true);
+    }
+
+    /** Immediately aborts any active work view or exit glide when preempted by another workstation focus owner. */
+    static void forceAbortFocus() {
+        Station s = station;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        pending = null;
+        station = null;
+        flight = Flight.NONE;
+        from = null;
+        to = null;
+        anchor = null;
+        if (s != null) {
+            s.controls.onClose();
+            WorkClient.send(s.pos, WorkAction.RELEASE);
+        }
+        if (player != null && looked) {
+            player.setYRot(lookYaw);
+            player.setXRot(lookPitch);
+            player.yRotO = lookYaw;
+            player.xRotO = lookPitch;
+            player.setYHeadRot(lookYaw);
+        }
+        looked = false;
+        if (mc.screen instanceof WorkScreen) mc.setScreen(null);
     }
 
     /**
@@ -354,7 +389,10 @@ final class WorkView {
     static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (pending != null && Util.getMillis() - pendingSince > ANSWER_MS) pending = null;
-        if (flight == Flight.LEAVE && progress() >= 1F) flight = Flight.NONE;
+        if (flight == Flight.LEAVE && progress() >= 1F) {
+            flight = Flight.NONE;
+            if (station == null) FocusCoordinatorBridge.release(OWNER_ID);
+        }
         Station s = station;
         if (s == null) return;
         LocalPlayer player = mc.player;
@@ -365,7 +403,7 @@ final class WorkView {
         viewTicks++;
         String why = null;
         if (!player.isAlive() || !mc.level.dimension().equals(dimension)) why = "session_interrupted";
-        else if (player.hurtTime > 0 && player.hurtTime >= player.hurtDuration - 1) why = "session_interrupted";
+        else if (player.hurtTime > 0) why = "session_interrupted";
         else if (anchor != null && player.position().distanceToSqr(anchor) > ANCHOR * ANCHOR) why = "moved_away";
         else if (SmithingActionService.stationOf(mc.level.getBlockEntity(s.pos)) != s.kind) why = "station_missing";
         else if (frames >= 3 && hookFrames == 0) {
@@ -461,6 +499,7 @@ final class WorkView {
         float p = progress();
         if (flight == Flight.LEAVE && p >= 1F) {
             flight = Flight.NONE;
+            if (s == null) FocusCoordinatorBridge.release(OWNER_ID);
             return null;
         }
         Pose end = flight == Flight.LEAVE || to == null ? eyes(player, partialTick) : to;
@@ -542,8 +581,20 @@ final class WorkView {
      */
     @Nullable
     private static Placed place(Level level, Entity player, BlockPos pos, Direction facing, WorkViewScene.Shot shot) {
-        Vec3 camera = StationLayout.toWorld(pos, facing, shot.position().scale(1 / 16.0));
+        Vec3 authoredCamera = StationLayout.toWorld(pos, facing, shot.position().scale(1 / 16.0));
         Vec3 target = StationLayout.toWorld(pos, facing, shot.target().scale(1 / 16.0));
+        if (ClientConfig.get(ClientConfig.CAMERA_FRAMING) == ClientConfig.CameraFraming.LOWER) {
+            Vec3 delta = authoredCamera.subtract(target);
+            double loweredY = Math.max(3.5 / 16.0, delta.y * 0.65);
+            Vec3 loweredCamera = target.add(delta.x * 0.92, loweredY, delta.z * 0.92);
+            Placed lowered = alongRay(level, player, pos, loweredCamera, target);
+            if (lowered != null) return lowered;
+        }
+        return alongRay(level, player, pos, authoredCamera, target);
+    }
+
+    @Nullable
+    private static Placed alongRay(Level level, Entity player, BlockPos pos, Vec3 camera, Vec3 target) {
         for (double t = 1.0; t >= NEAREST - 1e-6; t -= STEP) {
             Vec3 at = target.add(camera.subtract(target).scale(t));
             if (clear(level, player, at, target, pos)) return new Placed(new Pose(at, yaw(at, target), pitch(at, target)), target);
@@ -611,6 +662,9 @@ final class WorkView {
         anchor = null;
         looked = false;
         cameraUnavailable = false;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.screen instanceof WorkScreen) mc.setScreen(null);
+        FocusCoordinatorBridge.release(OWNER_ID);
     }
 
     private WorkView() {}

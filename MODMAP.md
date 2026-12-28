@@ -8,6 +8,7 @@ Machine-generated map of this mod. Read this first when picking the project up.
 
 | | |
 |---|---|
+| Loader | forge-1.20.1 |
 | Minecraft | 1.20.1 |
 | Forge | 47.4.23 |
 | Java | 17 |
@@ -30,19 +31,22 @@ com.otectus.immersivesmithing.blockentity            4 files
 com.otectus.immersivesmithing.client                 11 files
 com.otectus.immersivesmithing.client.compat.jei      2 files
 com.otectus.immersivesmithing.client.compat.ponder   11 files
-com.otectus.immersivesmithing.client.guide           18 files
+com.otectus.immersivesmithing.client.guide           19 files
 com.otectus.immersivesmithing.client.particle        1 file
 com.otectus.immersivesmithing.client.presentation    5 files
 com.otectus.immersivesmithing.client.presentation.anim 2 files
 com.otectus.immersivesmithing.client.presentation.geo 7 files
 com.otectus.immersivesmithing.client.renderer        7 files
 com.otectus.immersivesmithing.client.screen          5 files
-com.otectus.immersivesmithing.client.station         9 files
+com.otectus.immersivesmithing.client.station         10 files
 com.otectus.immersivesmithing.client.work            13 files
 com.otectus.immersivesmithing.command                1 file
-com.otectus.immersivesmithing.compat                 4 files
+com.otectus.immersivesmithing.compat                 5 files
 com.otectus.immersivesmithing.compat.epicknights     10 files
 com.otectus.immersivesmithing.compat.jade            1 file
+com.otectus.immersivesmithing.compat.mazusfurnaces   2 files
+com.otectus.immersivesmithing.compat.modular         1 file
+com.otectus.immersivesmithing.compat.overgeared      1 file
 com.otectus.immersivesmithing.compat.spartanweaponry 1 file
 com.otectus.immersivesmithing.compat.villager        1 file
 com.otectus.immersivesmithing.config                 3 files
@@ -53,19 +57,19 @@ com.otectus.immersivesmithing.loot                   1 file
 com.otectus.immersivesmithing.material               12 files
 com.otectus.immersivesmithing.minigame               8 files
 com.otectus.immersivesmithing.mixin                  20 files
-com.otectus.immersivesmithing.mixin.client           3 files
+com.otectus.immersivesmithing.mixin.client           5 files
 com.otectus.immersivesmithing.network                1 file
 com.otectus.immersivesmithing.network.packet         17 files
 com.otectus.immersivesmithing.quality                11 files
-com.otectus.immersivesmithing.recipe                 16 files
+com.otectus.immersivesmithing.recipe                 17 files
 com.otectus.immersivesmithing.registry               10 files
 com.otectus.immersivesmithing.util                   3 files
-com.otectus.immersivesmithing.work                   24 files
+com.otectus.immersivesmithing.work                   25 files
 com.otectus.immersivesmithing.work.presentation      4 files
 com.otectus.immersivesmithing.workpiece              4 files
 ```
 
-## Registered content (48 entries)
+## Registered content (49 entries)
 
 ### Blocks (4)
 
@@ -148,10 +152,11 @@ com.otectus.immersivesmithing.workpiece              4 files
 |---|---|---|---|
 | `smithing` | `SMITHING` | `RecipeType<SmithingRecipe>` | src/main/java/com/otectus/immersivesmithing/registry/ModRecipeTypes.java |
 
-### Recipe serializers (1)
+### Recipe serializers (2)
 
 | id | field | type | declared in |
 |---|---|---|---|
+| `mazu_cast_firing` | `MAZU_CAST_FIRING` | `RecipeSerializer<MazuCastFiringRecipe>` | src/main/java/com/otectus/immersivesmithing/compat/mazusfurnaces/MazusKilnAdapter.java |
 | `smithing` | `SMITHING` | `SmithingRecipeSerializer` | src/main/java/com/otectus/immersivesmithing/registry/ModRecipeSerializers.java |
 
 ### Global loot modifiers (1)
@@ -176,7 +181,7 @@ _No datagen providers detected — assets and data JSON are hand-written._
 | recipes | 0 |
 | block loot tables | 4 |
 | block tags | 0 |
-| item tags | 28 |
+| item tags | 30 |
 | biome modifiers | 0 |
 | lang files | en_us.json, es_es.json, pt_br.json, ru_ru.json, zh_cn.json |
 
@@ -185,6 +190,8 @@ Also: `sounds.json` present.
 Run `check_mod.py` for a full consistency check (missing models, lang keys, textures).
 
 <!-- MODMAP:AUTO:END — everything below is hand-maintained and preserved -->
+
+
 
 ## Current focus
 

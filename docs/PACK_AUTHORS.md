@@ -1,12 +1,12 @@
 # Pack author guide
 
-Immersive Smithing is data-driven. Pack makers can add or override smithing recipes, material families, thermal bands, process profiles, anvil patterns, recycling rules, coverage dispositions, tags, and client-side workpiece/camera visuals using standard datapacks and resource packs (`pack_format`: **`15`** on Forge `1.20.1` using `recipes/`, `tags/items/`, `"result": {"item": ...}`; **`48`** on NeoForge `1.21.1` using `recipe/`, `tags/item/`, `"result": {"id": ...}` — see the ready-to-drop dual-loader sample at [docs/examples/datapack_override/](examples/datapack_override/)).
+Immersive Smithing is data-driven. Pack makers can add or override smithing recipes, material families, thermal bands, process profiles, anvil patterns, recycling rules, coverage dispositions, tags, and client-side workpiece/camera visuals using standard datapacks and resource packs (Forge `1.20.1` uses `pack_format: 15` for both datapacks and resource packs with `recipes/`, `tags/items/`, `"result": {"item": ...}`; NeoForge `1.21.1` uses `pack_format: 48` for **datapacks** and `pack_format: 34` for **resource packs** with `recipe/`, `tags/item/`, `"result": {"id": ...}` — see the ready-to-drop dual-loader sample under `docs/examples/datapack_override/` in the repository).
 
-For Java IMC interfaces (`ImmersiveSmithingAPI`), `ItemSmithedEvent` / KubeJS hooks, and NBT schemas, see [API.md](API.md).
+For Java IMC interfaces (`ImmersiveSmithingAPI`), `ItemSmithedEvent` / KubeJS hooks, and NBT / DataComponent schemas, see [API.md](API.md).
 
 ## Sample `pack.mcmeta`
 
-Use `pack_format: 15` for Forge `1.20.1`, `pack_format: 48` for NeoForge `1.21.1`, or declare `supported_formats` for a shared dual-loader pack:
+Use `pack_format: 15` for Forge `1.20.1` (both datapacks and resource packs), `pack_format: 48` for NeoForge `1.21.1` **datapacks** (or `pack_format: 34` for NeoForge `1.21.1` **resource packs**, with `"neoforge:data_pack_format": 48` if bundling both), or declare `supported_formats` for a shared dual-loader datapack:
 
 ```json
 {
@@ -117,7 +117,7 @@ NeoForge `1.21.1` equivalent (uses `neoforge:conditions`, `c:*` material IDs, an
 - `anvil_pattern` / `process_profile`: Shape classification and working steps.
 - `replaces`: Native recipe IDs disabled while this recipe is active (and if a pack removes all named native recipes, this smithing recipe disables itself too).
 - `derived_from`: Native recipe IDs tracked without disabling them.
-- `keep_base_data`: Default `true`; carries enchantments, trims, dye, name/lore, and proportional wear from a single `consume_equipment` stack.
+- `keep_base_data`: Default `true`; carries enchantments, trims, dye/heraldry, name/lore, proportional wear, fractional durability carry, Iron's Spells spell containers/upgrades/affinities, Botania Phantom Ink (`phantomInk`) and Ancient Wills (`AncientWill*`), Iron's Botany stored mana (`ironsbotany_mana`), Apotheosis affixes/sockets, and Durability Rarity tiers (`rarity_class` and rescaled `rarity_max_durability`) from a single `consume_equipment` stack.
 - Custom condition `immersive_smithing:mod_version` (both loaders) and `immersive_smithing:spartan_type_enabled` (NeoForge `1.21.1`, placed under `"neoforge:conditions"` to gate Spartan Weaponry weapon types safely even when Spartan is absent):
 
 ```json
@@ -309,7 +309,7 @@ Controls how a workpiece deforms on the anvil (`assets/<namespace>/immersive_smi
 
 ### Station work-view camera scene
 
-Customize Cinematic camera framing in `assets/immersive_smithing/work_views/smiths_anvil.json` (in 0–16 block pixels facing north):
+Customize Cinematic camera framing in `assets/immersive_smithing/work_views/smiths_anvil.json` (in 0–16 block pixels facing north; players can also toggle between `camera.framing = "STANDARD"` and `"LOWER"` in `immersive_smithing-client.toml`):
 
 ```json
 {

@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.3.6 - 2026-12-25
+
+Enforces single authoritative server-side workpiece ownership across every smithing transfer, improves lower front reheat-rest visibility and tongs unloading, clarifies Smith's Grindstone refinement quotes and **Durability Rarity** coexistence, and expands **Botania / Iron's Botany** and third-party Patchouli book integration across **Forge `1.20.1`** and **NeoForge `1.21.1`** (incorporating `1.3.5`'s Smith's Grindstone model fix). Network protocol remains **`9`**.
+
+### Added
+- **Safe Smithing Tongs unloading (`SmithingTongsItem`, `WorkpieceTransfer`):** Sneak-using loaded Smithing Tongs in the air safely sets the carried workpiece aside into your inventory as a `Hot Workpiece` with all heat, shaping progress, and tongs durability/enchantments preserved (refusing cleanly when your inventory is full). Right-clicking in the air with empty tongs grips it back. Added contextual tongs tooltip and a *"Where did my piece go?"* troubleshooting page in the Smithing Guide.
+- **Cinematic camera framing preset (`camera.framing`):** Added `camera.framing` (`STANDARD` or `LOWER`, default `STANDARD`) in `immersive_smithing-client.toml` for players who prefer a lower, closer workshop camera angle while validating full line-of-sight and room collision against the station and front reheat rest.
+- **Botania & Iron's Botany integration switch and quality coverage (`integrations.botania`):**
+  - Added `integrations.botania` (`ServerConfig.BOTANIA_INTEGRATION`, default `true`) governing the `botania` and `ironsbotany` equipment namespaces alongside existing built-in Manasteel, Elementium, and Terrasteel material families.
+  - Added `botania:manaweave_*` robes to `#immersive_smithing:non_smithable_equipment`, and added `botania:glass_pickaxe` plus Iron's Botany's non-forged mage swords, staves, wands, and Gaia mage armor to `#immersive_smithing:quality_eligible` so they support loot grading and Smith's Grindstone refinement.
+- **Workstation camera focus coordination (`FocusCoordinatorBridge`):** Added a zero-dependency client bridge so other close-up workstation cameras can coordinate cleanly with Immersive Smithing's Work View.
+
+### Changed
+- **Reheat rest visibility & forge state clarity (`SmithsForgeRenderer`, `WorkTargets`, `WorkHud`, `SmithsForgeBlock`, `SmithingJadePlugin`):**
+  - Extended reheating workpiece geometry on the lower front reheat rest so its tang protrudes visibly past the front mouth bar (distinct from the top billet tray), widened the `REST` target box, and added a live tongs cue and item-named target label (`Reheat rest: <Item>`).
+  - Updated the forge HUD and Jade overlay to show 3-zone heat bars and a workable take prompt for pieces on the reheat rest, distinguish `Out of fuel` vs `Fire is out` vs `Needs hotter fuel (such as lava)`, and open Cinematic Work View when right-clicking a forge holding a cold piece on the rest with empty tongs.
+- **Smith's Grindstone refinement clarity & Durability Rarity coexistence (`GrindstoneActions`, `WorkHud`, `SmithingJadePlugin`, `ClientEvents`, `DurabilityRarityCompat`):**
+  - Grindstone placement quotes, aspect switches, Work View / World HUDs, and Jade overlays now show current → projected score (`X → Y/100`), grade tier, effective lifespan / effectiveness `%`, XP level cost (charged only when a pass completes), `100/100` cap, neutral `50/50` Standard start for ungraded gear, and Faulty/ineligibility reasons.
+  - Clarified in Shift tooltips and the Smithing Guide that Forge Score extends effective lifespan by scaling wear per hit while keeping the item's nominal max durability number unchanged (and never repairs existing damage).
+  - Preserved external **Durability Rarity** tags (`rarity_class` and rescaled `rarity_max_durability`) across Grindstone passes and structural smithing upgrades without random rarity rerolls or duplicate bonuses.
+- **Scoped station key conflict contexts (`WorkKeys`):** Scoped keyboard part-selection, flip, heavy-blow, and help bindings (`WORK_VIEW`, `STATION_HELP`) to active Work Views and looked-at stations so they do not conflict globally outside workshops, and aligned the default *Work at station* key to `Y` across both loaders.
+
+### Fixed
+- **Workpiece reheating reliability & single authoritative ownership (GitHub `#1`):**
+  - Unified server-side workpiece moves through `WorkpieceTransfer` preflight-and-commit transactions, preserving committed billet process UUIDs across `ForgeJob.draw()` and broadcasting authoritative inventory updates after every transfer.
+  - Prevented loaded-tongs clicks on the forge's Pattern Book or Bellows from dumping a carried workpiece onto the reheat rest, and prevented a sticky pinned recipe from silently auto-committing a second billet onto the top tray when clicking the tray with empty tongs while a piece is already reheating on the lower front rest.
+  - Flushed pending hotbar slot changes (`ServerboundSetCarriedItemPacket`) before `WorkActionPacket` in Work View, enforced explicit main/off-hand flags without cross-hand fallback stealing, added occupied-rest-aware `REST_TAKE` / `REST_PLACE` routing, guarded station slots against silent overwrite and stacked (`count > 1`) tongs against payload multiplication, and synced unreadable raw slot occupancy (`JobUnreadable`, `RestUnreadable`, `QuenchUnreadable`) to clients.
+- **Empty-molten forge status with occupied reheat rest (`SmithsForgeBlock.describe`):** Right-clicking a forge whose molten reservoir is empty while a workpiece is on the lower front reheat rest now reports the reheating piece and fire state instead of `"The forge is empty"`.
+- **Botania & Iron's Botany upgrade NBT preservation (`UpgradeStackData`):** Preserved Botania armor Phantom Ink (`phantomInk`) and Terrasteel Helm Ancient Wills (`AncientWill`, `AncientWill_*`) alongside Iron's Botany stored item mana (`ironsbotany_mana`) across structural smithing upgrades.
+- **Replaced crafting and smithing recipes in third-party Patchouli books (`PatchouliReplacedRecipes`, `PatchouliPageDoubleRecipeMixin`, `PatchouliPageDoubleRecipeRegistryMixin`):** When a `minecraft:crafting` or `minecraft:smithing` recipe referenced by a Patchouli guidebook (such as Botania's *Lexica Botanica* or Iron's Botany's *Chronicle of the Green Mage*) has been replaced by an active Smith's Forge route, Patchouli now indexes the forged output item for book search/lookup, suppresses false-positive missing-recipe startup warnings, and renders an inline Smith's Forge summary card with metal cost and auxiliary component tooltips instead of a blank recipe slot.
+
 ## 1.3.5 - 2026-12-20
 
 ### Fixed

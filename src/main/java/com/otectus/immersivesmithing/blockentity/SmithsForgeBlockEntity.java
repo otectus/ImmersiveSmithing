@@ -718,11 +718,17 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         }
     }
 
-    public void placeOnRest(WorkpieceData piece) {
+    public boolean hasUnreadableRest() {
+        return restRaw != null;
+    }
+
+    public boolean placeOnRest(WorkpieceData piece) {
+        if (restOccupied()) return false;
         ProcessState p = piece.process().copy();
         p.heatTick = ProcessState.ITEM_HELD; // the forge simulates the rest piece tick by tick
         rest = piece.withProcess(p);
         changed(true);
+        return true;
     }
 
     @Nullable
@@ -867,6 +873,8 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         if (tag.contains("Job", Tag.TAG_COMPOUND)) {
             job = ForgeJob.load(tag.getCompound("Job"), full);
             if (job == null && full) jobRaw = tag.getCompound("Job").copy();
+        } else if (!full && tag.getBoolean("JobUnreadable")) {
+            jobRaw = new CompoundTag();
         }
         rest = null;
         restRaw = null;
@@ -874,6 +882,8 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
             WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Rest"));
             if (read.ok()) rest = read.data();
             else restRaw = tag.getCompound("Rest").copy();
+        } else if (!full && tag.getBoolean("RestUnreadable")) {
+            restRaw = new CompoundTag();
         }
         legacyEscrow.clear();
         // Saves from before jobs: escrow without a job belonged to a minigame session that cannot survive a reload, so it is
@@ -914,9 +924,15 @@ public class SmithsForgeBlockEntity extends BlockEntity implements software.bern
         tag.putLong("LastPump", lastPump);
         if (plan != null) tag.putString("Plan", plan.toString());
         if (job != null) tag.put("Job", job.save(full));
-        else if (jobRaw != null && full) tag.put("Job", jobRaw);
+        else if (jobRaw != null) {
+            if (full) tag.put("Job", jobRaw);
+            else tag.putBoolean("JobUnreadable", true);
+        }
         if (rest != null) tag.put("Rest", WorkpieceCodec.save(rest));
-        else if (restRaw != null && full) tag.put("Rest", restRaw);
+        else if (restRaw != null) {
+            if (full) tag.put("Rest", restRaw);
+            else tag.putBoolean("RestUnreadable", true);
+        }
         if (full && !legacyEscrow.isEmpty()) {
             ListTag esc = new ListTag();
             for (ItemStack stack : legacyEscrow) esc.add(stack.save(new CompoundTag()));

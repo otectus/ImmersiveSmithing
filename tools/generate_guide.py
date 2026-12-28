@@ -188,6 +188,8 @@ UI = {
     'help.immersive_smithing.while_reading.anvil': 'The piece on the anvil keeps cooling while you read.',
     'help.immersive_smithing.while_reading.trough': 'Your piece is still in the water while you read.',
     'message.immersive_smithing.help_after_view': 'Leaving the work view to open the guide...',
+    'book.immersive_smithing.patchouli.forged_with': 'Forge: %1$s %2$s',
+    'book.immersive_smithing.patchouli.forged_at_stations': 'Forged at the Smith\'s Forge & Anvil',
 }
 
 PROCESS_NAMES = {

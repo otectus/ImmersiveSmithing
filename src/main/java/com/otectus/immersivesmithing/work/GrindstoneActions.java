@@ -2,9 +2,15 @@ package com.otectus.immersivesmithing.work;
 
 import com.otectus.immersivesmithing.block.SmithsGrindstoneBlock;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
+import com.otectus.immersivesmithing.compat.epicknights.EpicEquipment;
 import com.otectus.immersivesmithing.config.ServerConfig;
+import com.otectus.immersivesmithing.network.ModNetwork;
+import com.otectus.immersivesmithing.network.packet.GrindstonePreviewPacket;
+import com.otectus.immersivesmithing.quality.GrindstonePreview;
+import com.otectus.immersivesmithing.quality.QualityCalculator;
 import com.otectus.immersivesmithing.quality.QualityData;
 import com.otectus.immersivesmithing.quality.QualityEligibility;
+import com.otectus.immersivesmithing.quality.QualityHooks;
 import com.otectus.immersivesmithing.registry.ModSounds;
 import com.otectus.immersivesmithing.util.Feedback;
 import net.minecraft.network.chat.Component;
@@ -13,7 +19,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -61,6 +69,9 @@ public final class GrindstoneActions {
         }
         if (WorkLeases.acquire(player, stone.getBlockPos(), WorkLeases.Station.GRINDSTONE, false) == null) return;
         stone.setPiece(held.split(1));
+        WorkpieceTransfer.commitSync(player, null);
+        stone.sync();
+        sendPreview(player, stone);
         player.level().playSound(null, stone.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.6F, 1.3F);
         WorkEvents.send(player.serverLevel(), stone.getBlockPos(), WorkEvents.PLACE, player, hand, 0, StationLayout.GRINDSTONE_REST, 1F, 0);
         quote(player, stone);
@@ -80,12 +91,15 @@ public final class GrindstoneActions {
             return;
         }
         ItemHandlerHelper.giveItemToPlayer(player, stone.takePiece());
+        WorkpieceTransfer.commitSync(player, null);
+        stone.sync();
         WorkEvents.send(player.serverLevel(), stone.getBlockPos(), WorkEvents.TAKE, player, WorkEvents.freeHand(player), 0, StationLayout.GRINDSTONE_REST,
                 1F, 0);
     }
 
     public static void aspect(ServerPlayer player, SmithsGrindstoneBlockEntity stone, boolean efficacy) {
         stone.setEfficacy(efficacy);
+        sendPreview(player, stone);
         if (!stone.piece().isEmpty()) quote(player, stone);
     }
 
@@ -171,15 +185,24 @@ public final class GrindstoneActions {
         QualityData refined = efficacy ? quality.withAnvilScore(next) : quality.withForgeScore(next);
         refined.apply(piece);
         stone.pieceChanged();
+        sendPreview(player, stone);
         level.playSound(null, stone.getBlockPos(), ModSounds.GRINDSTONE_REFINE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         WorkEvents.send(level, stone.getBlockPos(), WorkEvents.REFINED, player, null, 0, StationLayout.WHEEL_CONTACT, 1F, efficacy ? 1 : 0);
-        Feedback.info(player, neutralStart ? "grindstone_refined_neutral" : "grindstone_refined", aspectName(efficacy),
-                (efficacy ? refined.efficacyQuality() : refined.durabilityQuality()).displayName());
+        Component grade = (efficacy ? refined.efficacyQuality() : refined.durabilityQuality()).displayName();
+        long bonusPct = effectPercent(piece, refined, efficacy);
+        if (bonusPct > 0) {
+            Feedback.info(player, neutralStart ? "grindstone_refined_neutral_detail" : "grindstone_refined_detail",
+                    aspectName(efficacy), score, next, grade, bonusPct);
+        } else {
+            Feedback.info(player, neutralStart ? "grindstone_refined_neutral" : "grindstone_refined",
+                    aspectName(efficacy), grade);
+        }
     }
 
     /** Tells the smith exactly what one pass of the chosen aspect costs and changes. */
     public static void quote(ServerPlayer player, SmithsGrindstoneBlockEntity stone) {
-        QualityData quality = quality(stone.piece());
+        ItemStack piece = stone.piece();
+        QualityData quality = quality(piece);
         if (quality == null) return;
         boolean efficacy = stone.efficacy();
         int score = efficacy ? quality.anvilScore() : quality.forgeScore();
@@ -187,8 +210,37 @@ public final class GrindstoneActions {
             Feedback.info(player, "grindstone_maxed", aspectName(efficacy));
             return;
         }
-        int step = Math.min(100, score + ServerConfig.get(ServerConfig.GRINDSTONE_SCORE_STEP)) - score;
-        Feedback.info(player, "grindstone_quote", aspectName(efficacy), step, SmithsGrindstoneBlock.levelCost(player, stone.piece(), score));
+        int next = Math.min(100, score + ServerConfig.get(ServerConfig.GRINDSTONE_SCORE_STEP));
+        QualityData projected = efficacy ? quality.withAnvilScore(next) : quality.withForgeScore(next);
+        Component nextGrade = (efficacy ? projected.efficacyQuality() : projected.durabilityQuality()).displayName();
+        int cost = SmithsGrindstoneBlock.levelCost(player, piece, score);
+        long curPct = effectPercent(piece, quality, efficacy);
+        long nextPct = effectPercent(piece, projected, efficacy);
+        if (curPct > 0 && nextPct > 0) {
+            Feedback.info(player, efficacy ? "grindstone_quote_efficacy" : "grindstone_quote_durability",
+                    aspectName(efficacy), score, next, nextGrade, curPct, nextPct, cost);
+        } else {
+            Feedback.info(player, "grindstone_quote", aspectName(efficacy), next - score, cost);
+        }
+    }
+
+    public static boolean hasEffectiveEfficacyBonus(ItemStack stack) {
+        if (QualityHooks.isShield(stack)) return false;
+        EpicEquipment.Role role = EpicEquipment.role(stack);
+        return role != EpicEquipment.Role.HORSE_ARMOR && role != EpicEquipment.Role.DECORATION;
+    }
+
+    /** Effective multiplier in whole percent for {@code aspect}, or {@code -1} when the item keeps native defence. */
+    public static long effectPercent(ItemStack stack, QualityData data, boolean efficacy) {
+        if (efficacy && !hasEffectiveEfficacyBonus(stack)) return -1L;
+        double mult = efficacy ? QualityCalculator.efficacyMultiplier(data) : QualityCalculator.durabilityMultiplier(data);
+        return Math.round(mult * 100.0);
+    }
+
+    private static void sendPreview(ServerPlayer player, SmithsGrindstoneBlockEntity stone) {
+        if (player instanceof FakePlayer || player.connection == null) return;
+        GrindstonePreview.forPlayer(player, stone.getBlockPos()).ifPresent(preview ->
+                ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new GrindstonePreviewPacket(preview)));
     }
 
     @Nullable
