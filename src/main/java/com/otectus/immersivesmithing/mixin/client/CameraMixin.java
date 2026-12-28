@@ -1,5 +1,6 @@
 package com.otectus.immersivesmithing.mixin.client;
 
+import com.otectus.immersivesmithing.client.station.FocusCoordinatorBridge;
 import com.otectus.immersivesmithing.client.station.StationCamera;
 import net.minecraft.client.Camera;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * keeps it from applying, the view notices within a few frames, and until the world is left stations are worked as in World
  * view.
  */
-@Mixin(Camera.class)
+@Mixin(value = Camera.class, priority = 1500)
 public abstract class CameraMixin {
     @Shadow
     protected abstract void setRotation(float yRot, float xRot);
@@ -27,6 +28,7 @@ public abstract class CameraMixin {
 
     @Inject(method = "setup", at = @At("TAIL"), require = 0)
     private void immersive_smithing$workView(BlockGetter level, Entity entity, boolean detached, boolean mirrored, float partialTick, CallbackInfo ci) {
+        if (FocusCoordinatorBridge.hasOtherOwner("immersive_smithing")) return;
         StationCamera.Pose pose = StationCamera.pose(partialTick);
         if (pose == null) return;
         setRotation(pose.yaw(), pose.pitch());

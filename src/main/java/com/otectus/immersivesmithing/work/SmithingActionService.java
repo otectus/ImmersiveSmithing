@@ -56,46 +56,49 @@ public final class SmithingActionService {
         WorkLeases.Lease lease = WorkLeases.acquire(player, pos, kind, false);
         if (lease == null || !lease.acceptSequence(packet.sequence()) || !WorkLeases.takeToken(lease)) return;
         boolean heavy = (packet.flags() & WorkAction.HEAVY) != 0;
+        InteractionHand preferredHand = WorkAction.preferredHand(packet.flags());
         int seq = packet.sequence();
         switch (kind) {
-            case FORGE -> forge(player, (SmithsForgeBlockEntity) be, action, packet.target(), seq);
-            case ANVIL -> anvil(player, (SmithsAnvilBlockEntity) be, lease, action, packet, heavy, seq);
-            case TROUGH -> trough(player, (SmithsTroughBlockEntity) be, action);
+            case FORGE -> forge(player, (SmithsForgeBlockEntity) be, action, packet.target(), preferredHand, seq);
+            case ANVIL -> anvil(player, (SmithsAnvilBlockEntity) be, lease, action, packet, preferredHand, heavy, seq);
+            case TROUGH -> trough(player, (SmithsTroughBlockEntity) be, action, preferredHand);
             case GRINDSTONE -> grindstone(player, (SmithsGrindstoneBlockEntity) be, action, packet.target());
         }
     }
 
-    private static void forge(ServerPlayer player, SmithsForgeBlockEntity forge, WorkAction action, int target, int seq) {
+    private static void forge(ServerPlayer player, SmithsForgeBlockEntity forge, WorkAction action, int target,
+                              @Nullable InteractionHand preferredHand, int seq) {
         switch (action) {
             case PUMP -> ForgeActions.pump(player, forge, seq);
             case TURN -> ForgeActions.turn(player, forge, target, seq);
-            case COMMIT -> ForgeActions.commit(player, forge, null);
-            case DRAW -> ForgeActions.draw(player, forge, null, seq);
+            case COMMIT -> ForgeActions.commit(player, forge, preferredHand);
+            case DRAW -> ForgeActions.draw(player, forge, preferredHand, seq);
             case CANCEL_JOB -> ForgeActions.cancel(player, forge);
-            case REST_PLACE -> ForgeActions.restPlace(player, forge, null);
-            case REST_TAKE -> ForgeActions.restTake(player, forge, null);
-            case BOOK -> ForgeActions.openBook(player, forge, null);
+            case REST_PLACE -> ForgeActions.restPlace(player, forge, preferredHand);
+            case REST_TAKE -> ForgeActions.restTake(player, forge, preferredHand);
+            case BOOK -> ForgeActions.openBook(player, forge, preferredHand);
             default -> { }
         }
     }
 
     private static void anvil(ServerPlayer player, SmithsAnvilBlockEntity anvil, WorkLeases.Lease lease, WorkAction action,
-                              WorkActionPacket packet, boolean heavy, int seq) {
+                              WorkActionPacket packet, @Nullable InteractionHand preferredHand, boolean heavy, int seq) {
         switch (action) {
             case STRIKE -> AnvilActions.strike(player, anvil, lease, packet.target(), packet.u(), packet.v(), heavy, seq);
             case FLIP -> AnvilActions.flip(player, anvil, lease, seq);
             case FIT -> AnvilActions.fit(player, anvil, packet.target(), seq);
             case COLLECT -> AnvilActions.collect(player, anvil);
-            case TAKE_PIECE -> AnvilActions.take(player, anvil, null);
-            case PLACE_PIECE -> AnvilActions.place(player, anvil, null);
+            case TAKE_PIECE -> AnvilActions.take(player, anvil, preferredHand);
+            case PLACE_PIECE -> AnvilActions.place(player, anvil, preferredHand);
             default -> { }
         }
     }
 
-    private static void trough(ServerPlayer player, SmithsTroughBlockEntity trough, WorkAction action) {
+    private static void trough(ServerPlayer player, SmithsTroughBlockEntity trough, WorkAction action,
+                               @Nullable InteractionHand preferredHand) {
         switch (action) {
-            case LOWER -> TroughActions.lower(player, trough, null);
-            case LIFT -> TroughActions.lift(player, trough, null);
+            case LOWER -> TroughActions.lower(player, trough, preferredHand);
+            case LIFT -> TroughActions.lift(player, trough, preferredHand);
             default -> { }
         }
     }

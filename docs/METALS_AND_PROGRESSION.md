@@ -11,7 +11,7 @@ Every metal item resolves to an integer unit value:
 | **Nugget** | `1` | Smallest unit; also castable back out of the forge |
 | **Ingot / Raw Ore** | `9` | Standard ingot or raw metal chunk |
 | **Storage Block / Raw Block** | `81` | Equivalent to 9 ingots |
-| **Equipment (recycled)** | Variable | Recovers its recognized primary metal units (scaled by `recyclingEfficiency`) |
+| **Equipment (recycled)** | Variable | Recovers its recognized primary metal units (scaled by remaining durability when `recycling.scaleRecyclingByDurability = true`, and by `recyclingEfficiency`) |
 
 Standard vanilla equipment recipes (`iron`, `golden`, `netherite`) use these forge costs:
 
@@ -41,38 +41,43 @@ The base melt time is **`160` ticks (`8` seconds)** per batch, multiplied by eac
 | `minecraft:copper` | Copper | `0.9x` | `#immersive_smithing:forge_fuels` (ignited) | `shape` |
 | `minecraft:netherite` | Netherite | `1.5x` | Lava only (`immersive_smithing:netherite_fuels`, no ignition) | `shape` |
 
-### Pre-defined common metals
+### Pre-defined Forge / common metals (`forge:*` on `1.20.1`, `c:*` on `1.21.1`)
 
-These families activate automatically whenever another mod populates the matching `c:ingots/<metal>` tag:
+These families activate automatically whenever another mod populates the matching `forge:ingots/<metal>` (`1.20.1`) or `c:ingots/<metal>` (`1.21.1`) tag:
 
-| Family ID | Melt multiplier | Sources covered |
+| Family ID (`1.20.1` / `1.21.1`) | Melt multiplier | Sources covered |
 | --- | --- | --- |
-| `c:tin` | `0.7x` | Ingots (`9`), nuggets (`1`), blocks (`81`), raw ores (`9`), raw blocks (`81`) |
-| `c:lead` | `0.7x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:silver` | `0.85x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:electrum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:aluminum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:bronze` | `0.9x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:constantan` | `1.0x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:nickel` | `1.1x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:invar` | `1.2x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:steel` | `1.3x` | Ingots, nuggets, blocks, raw ores, raw blocks |
-| `c:platinum` | `1.4x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:tin` / `c:tin` | `0.7x` | Ingots (`9`), nuggets (`1`), blocks (`81`), raw ores (`9`), raw blocks (`81`) |
+| `forge:lead` / `c:lead` | `0.7x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:silver` / `c:silver` | `0.85x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:electrum` / `c:electrum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:aluminum` / `c:aluminum` | `0.8x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:bronze` / `c:bronze` | `0.9x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:constantan` / `c:constantan` | `1.0x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:nickel` / `c:nickel` | `1.1x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:invar` / `c:invar` | `1.2x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:steel` / `c:steel` | `1.3x` | Ingots, nuggets, blocks, raw ores, raw blocks |
+| `forge:platinum` / `c:platinum` | `1.4x` | Ingots, nuggets, blocks, raw ores, raw blocks |
 
 ### Mod-specific built-in families
 
-When the corresponding mod is installed, Immersive Smithing supplies tuned material definitions, names, tints, fuel rules, and upgrade policies:
+When the corresponding mod is installed, Immersive Smithing supplies tuned material definitions, names, tints, fuel rules, and upgrade policies (using `forge:*` IDs on Forge `1.20.1` and `c:*` IDs on NeoForge `1.21.1` where marked):
 
 | Mod | Families | Melt multiplier | Special rules |
 | --- | --- | --- | --- |
-| **Botania** | `c:manasteel` (`1.2x`), `c:elementium` (`1.3x`), `c:terrasteel` (`1.5x`) | `1.2x`–`1.5x` | Terrasteel uses `addition` policy (consumes Manasteel piece + added Terrasteel) |
+| **Botania & Iron's Botany** | `forge:manasteel` (`1.2x`), `forge:elementium` (`1.3x`), `forge:terrasteel` (`1.5x`) (`c:*` on `1.21.1`) | `1.2x`–`1.5x` | Governed by `integrations.botania`; Terrasteel uses `addition` policy (consumes Manasteel piece + added Terrasteel, preserving `phantomInk`, `AncientWill*`, and `ironsbotany_mana`); Manaweave robes stay non-smithable while `botania:glass_pickaxe` and Iron's Botany non-forged mage gear/staves/wands are `#quality_eligible` |
 | **Cataclysm** | `cataclysm:black_steel` (`1.5x`), `cataclysm:ancient_metal` (`1.5x`), `cataclysm:witherite` (`2.0x`), `cataclysm:cursium` (`2.0x`), `cataclysm:ignitium` (`2.0x`) | `1.5x`–`2.0x` | Witherite, Cursium, and Ignitium require **lava**, use `addition` policy, and preserve unbreakable Ignitium/Cursium armor as smithable |
-| **Ice and Fire** | `c:fire_dragonsteel`, `c:ice_dragonsteel`, `c:lightning_dragonsteel` | `2.0x` | Require **lava**; `shape` policy |
-| **Iron's Spells 'n Spellbooks** | `c:mithril` (`1.5x`), `c:pyrium` (`2.0x`) | `1.5x`–`2.0x` | Pyrium requires **lava** and uses `addition` (reworks loot bases); cloth wizard robes stay at the crafting table |
-| **MCA Reborn** | `c:rose_gold` | `1.0x` | Custom display name and molten tint |
-| **Epic Knights: Seven Kingdoms** | `c:blacked_steel`, `c:gilded_steel` | `1.3x` | Custom display names and molten tints |
+| **The Twilight Forest** | `twilightforest:ironwood` (`1.0x`), `twilightforest:knightmetal` (`1.35x`), `twilightforest:fiery` (`1.5x`) | `1.0x`–`1.5x` | `fiery` requires **lava only** (no ignition); `steeleaf` stays excluded |
+| **Advanced Netherite** | `advancednetherite:netherite_iron`, `netherite_gold`, `netherite_emerald`, `netherite_diamond` | `1.75x` | All require **lava only**, use `shape` policy, and bundled compat upgrade recipes consume base equipment |
+| **Ice and Fire** *(1.20.1)* | `forge:fire_dragonsteel`, `forge:ice_dragonsteel`, `forge:lightning_dragonsteel` (`c:*` defined for `1.21.1`) | `2.0x` | Require **lava**; `shape` policy |
+| **Iron's Spells 'n Spellbooks** | `forge:mithril` (`1.5x`), `forge:pyrium` (`2.0x`) (`c:*` on `1.21.1`) | `1.5x`–`2.0x` | Pyrium requires **lava** and uses `addition` (reworks loot bases); cloth wizard robes stay at the crafting table |
+| **Silent Gear** | `forge:azure_silver` (`1.15x`), `forge:crimson_iron` (`1.2x`), `forge:blaze_gold` (`1.25x`), `forge:azure_electrum` (`1.35x`), `forge:crimson_steel` (`1.4x`), `forge:tyrian_steel` (`1.75x`) (`c:*` on `1.21.1`) | `1.15x`–`1.75x` | `blaze_gold` and `tyrian_steel` require **lava**; modular Silent Gear equipment stays isolated while companion ingots melt and cast |
+| **Simple Weapons add-ons** *(1.20.1)* | `simplecorinthium:corinthium` (`1.25x`), `forge:adamantite` (`1.6x`), `forge:pendorite` (`1.8x`) | `1.25x`–`1.8x` | `adamantite` and `pendorite` require **lava** |
+| **Tinkers' Construct companion ingots** *(1.20.1)* | `forge:amethyst_bronze` (`1.1x`), `forge:pig_iron` (`1.15x`), `forge:slimesteel` (`1.2x`), `forge:knightslime` (`1.3x`), `forge:cinderslime` (`1.4x`), `forge:cobalt` (`1.4x`), `forge:soulsteel` (`1.5x`), `forge:queens_slime` (`1.5x`), `forge:hepatizon` (`1.6x`), `forge:manyullyn` (`1.75x`) | `1.1x`–`1.75x` | `queens_slime`, `hepatizon`, and `manyullyn` require **lava**; Tinkers' modular tools stay isolated while companion ingots melt and cast |
+| **MCA Reborn** | `forge:rose_gold` (`c:rose_gold` on `1.21.1`) | `1.0x` | Custom display name and molten tint |
+| **Epic Knights: Seven Kingdoms** | `forge:blacked_steel`, `forge:gilded_steel` (`c:*` on `1.21.1`) | `1.3x` | Custom display names and molten tints |
 
-Any other metal registered under `c:ingots/<metal>` (except `brick` and `nether_brick` by default) automatically creates a `c:<metal>` material family when `autoDetectModdedMetals` is enabled.
+Any other metal registered under `forge:ingots/<metal>` (`1.20.1`) or `c:ingots/<metal>` (`1.21.1`) — except `["brick", "nether_brick", "steeleaf"]` in `autoMetalExclusions` by default — automatically creates a `forge:<metal>` (or `c:<metal>` on NeoForge `1.21.1`) material family when `autoDetectModdedMetals` is enabled.
 
 ## Heat bands
 
@@ -107,3 +112,18 @@ Smithing Tongs and Hammers exist in four tiers. **Stone tools can complete every
 | **Iron** | Iron Ingots | `1024` | `11` ticks (`0.55s`) / `16` ticks | `14` | Iron Ingot | High enchantability; Unbreaking & Mending compatible |
 | **Diamond** | Diamonds | `2048` | `10` ticks (`0.50s`) / `15` ticks | `10` | Diamond | Long-lasting workshop workhorse |
 | **Netherite** | Diamond tool + 1 Netherite Ingot (shapeless) | `4096` | `9` ticks (`0.45s`) / `13` ticks | `15` | Netherite Ingot | Fire-resistant item; fastest possible hammer recovery |
+
+## Equipment coverage matrix & nonmetal separation
+
+To clarify how workshop tool tiers (`Stone`, `Iron`, `Diamond`, `Netherite` Tongs & Hammers) differ from meltable forge equipment across **Forge `1.20.1`** and **NeoForge `1.21.1`**:
+
+| Material / Category | Forge `1.20.1` | NeoForge `1.21.1` | Disposition & Behavior |
+| --- | --- | --- | --- |
+| **Iron (`minecraft:iron`)** | Supported native (`10` vanilla items + modded) | Supported native (`10` vanilla items + modded) | Built-in family (`1.0x` melt) & explicit vanilla tool/weapon/armor/shears recipes (`immersive_smithing:smithing/iron_*`). |
+| **Gold (`minecraft:gold`)** | Supported native (`9` vanilla items + modded) | Supported native (`9` vanilla items + modded) | Built-in family (`0.8x` melt) & explicit vanilla tool/weapon/armor recipes (`immersive_smithing:smithing/golden_*`). |
+| **Netherite (`minecraft:netherite`)** | Supported native (`9` vanilla items + modded) | Supported native (`9` vanilla items + modded) | Built-in lava-only family (`1.5x` melt, no ignition). Forged **directly** from Netherite Ingots (`shape` policy, no diamond base or upgrade template); **Advanced Netherite** uses curated base-consuming upgrades. |
+| **Copper (`minecraft:copper`)** | Built-in family; modded equipment auto/curated | Built-in family; modded equipment auto/curated | Vanilla `1.20.1` and `1.21.1` register **no vanilla copper tools or armor** (never fabricated). Copper melts/casts natively and automatically forges copper equipment supplied by mods (Spartan Weaponry/Shields, Ice & Fire metal copper armor on `1.20.1`, Epic Knights copper/bronze addons, Overgeared when unowned). |
+| **Steel (`forge:steel` / `c:steel`)** | Built-in conditional family; modded equipment auto/curated | Built-in conditional family; modded equipment auto/curated | Activates whenever any mod populates `#forge:ingots/steel` (`1.20.1`) or `#c:ingots/steel` (`1.21.1`); covers Epic Knights, Spartan Weaponry, Simply Swords, Immersive Armors, etc., while yielding cleanly when Overgeared/TFC bridges own steel production. |
+| **Other Modded Metals (`forge:ingots/*` / `c:ingots/*`)** | Built-in curated + automatic detection | Built-in curated + automatic detection | Pre-defined common metals (`tin`, `bronze`, `silver`, `electrum`, `lead`, `nickel`, `invar`, `constantan`, `platinum`, `aluminum`), curated mod metals (Botania, Cataclysm, Twilight Forest, ISB, Silent Gear ingots, Ice & Fire/Simple Weapons/Tinkers ingots on `1.20.1`), plus automatic family generation for any non-excluded ingot tag. |
+| **Smithing Tongs & Hammers (`stone`, `iron`, `diamond`, `netherite`)** | Native crafting-table workshop tools | Native crafting-table workshop tools | Tagged `#immersive_smithing:non_smithable_equipment`; crafted at a normal crafting table so players can enter smithing without circular gating. |
+| **Stone, Wood, Leather & Gemstone / Diamond Equipment** | Native nonmetal crafting (never molten) | Native nonmetal crafting (never molten) | Never treated as molten metal, melted in the Smith's Forge, reheated, or quenched; native crafting-table recipes remain active. |

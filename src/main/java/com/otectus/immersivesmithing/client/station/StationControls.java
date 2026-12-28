@@ -16,6 +16,7 @@ import com.otectus.immersivesmithing.client.work.WorkTargets;
 import com.otectus.immersivesmithing.config.ClientConfig;
 import com.otectus.immersivesmithing.item.SmithingHammerItem;
 import com.otectus.immersivesmithing.item.SmithingTongsItem;
+import com.otectus.immersivesmithing.registry.ModItems;
 import com.otectus.immersivesmithing.work.WorkAction;
 import com.otectus.immersivesmithing.work.WorkLeases;
 import com.otectus.immersivesmithing.workpiece.WorkpieceCodec;
@@ -79,6 +80,7 @@ final class StationControls {
         holding = null;
         lowered = false;
         actDown = false;
+        WorkClient.resetSyncedSlot();
         double[] pointer = WorkScreen.pointer();
         lastPointerX = pointer[0];
         lastPointerY = pointer[1];
@@ -305,14 +307,28 @@ final class StationControls {
 
     // ------------------------------------------------------------------ actions
 
-    private boolean tongsLoaded() {
+    @Nullable
+    private static InteractionHand findTongsHand(boolean loaded) {
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player == null) return false;
+        if (player == null) return null;
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
-            if (stack.getItem() instanceof SmithingTongsItem && WorkpieceCodec.isHolding(stack)) return true;
+            if (stack.getItem() instanceof SmithingTongsItem && WorkpieceCodec.isHolding(stack) == loaded) return hand;
         }
-        return false;
+        return null;
+    }
+
+    @Nullable
+    private static InteractionHand findPlaceableHolderHand() {
+        InteractionHand tongs = findTongsHand(true);
+        if (tongs != null) return tongs;
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) return null;
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.is(ModItems.HOT_WORKPIECE.get()) && WorkpieceCodec.isHolding(stack)) return hand;
+        }
+        return null;
     }
 
     private void primary(@Nullable WorkTargets.Target t) {
@@ -322,11 +338,23 @@ final class StationControls {
         switch (t.kind()) {
             case BELLOWS -> WorkClient.send(pos, WorkAction.PUMP);
             case BILLET -> WorkClient.send(pos, WorkAction.TURN);
-            case DRAW -> WorkClient.send(pos, WorkAction.DRAW);
-            case COMMIT -> WorkClient.send(pos, WorkAction.COMMIT);
-            case REST -> WorkClient.send(pos, tongsLoaded() ? WorkAction.REST_PLACE : WorkAction.REST_TAKE);
+            case DRAW -> WorkClient.send(pos, WorkAction.DRAW, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(false)));
+            case COMMIT -> WorkClient.send(pos, WorkAction.COMMIT, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(false)));
+            case REST -> {
+                boolean restOccupied = mc.level.getBlockEntity(pos) instanceof SmithsForgeBlockEntity forge && forge.restOccupied();
+                InteractionHand emptyHand = findTongsHand(false);
+                InteractionHand loadedHand = findTongsHand(true);
+                if (restOccupied) {
+                    if (emptyHand != null) WorkClient.send(pos, WorkAction.REST_TAKE, -1, 0F, 0F, WorkAction.handFlag(emptyHand));
+                    else WorkClient.send(pos, WorkAction.REST_PLACE, -1, 0F, 0F, WorkAction.handFlag(loadedHand));
+                } else {
+                    if (loadedHand != null) WorkClient.send(pos, WorkAction.REST_PLACE, -1, 0F, 0F, WorkAction.handFlag(loadedHand));
+                    else WorkClient.send(pos, WorkAction.REST_TAKE, -1, 0F, 0F, WorkAction.handFlag(emptyHand));
+                }
+            }
             // The pattern book opens over the work view and returns to it.
-            case BOOK -> WorkClient.send(pos, WorkAction.BOOK);
+            case BOOK -> WorkClient.send(pos, WorkAction.BOOK, -1, 0F, 0F,
+                    WorkAction.handFlag(findTongsHand(false) != null ? findTongsHand(false) : findTongsHand(true)));
             case OPERATION -> {
                 int flags = WorkKeys.held(WorkKeys.HEAVY) ? WorkAction.HEAVY : 0;
                 int seq = WorkClient.send(pos, WorkAction.STRIKE, t.index(), t.u(), t.v(), flags);
@@ -334,15 +362,15 @@ final class StationControls {
             }
             case SOCKET -> WorkClient.send(pos, WorkAction.FIT, t.index(), t.u(), t.v(), 0);
             case OUTPUT -> WorkClient.send(pos, WorkAction.COLLECT);
-            case PIECE -> WorkClient.send(pos, WorkAction.TAKE_PIECE);
-            case PLACE -> WorkClient.send(pos, WorkAction.PLACE_PIECE);
+            case PIECE -> WorkClient.send(pos, WorkAction.TAKE_PIECE, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(false)));
+            case PLACE -> WorkClient.send(pos, WorkAction.PLACE_PIECE, -1, 0F, 0F, WorkAction.handFlag(findPlaceableHolderHand()));
             case WATER -> {
                 boolean occupied = mc.level.getBlockEntity(pos) instanceof SmithsTroughBlockEntity trough && trough.occupied();
                 if (occupied && (!hold || !lowered)) {
-                    WorkClient.send(pos, WorkAction.LIFT);
+                    WorkClient.send(pos, WorkAction.LIFT, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(false)));
                     lowered = false;
                 } else if (!occupied) {
-                    WorkClient.send(pos, WorkAction.LOWER);
+                    WorkClient.send(pos, WorkAction.LOWER, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(true)));
                     lowered = true;
                     if (hold) holding = WorkTargets.Kind.WATER;
                 }
@@ -372,12 +400,15 @@ final class StationControls {
         if (mc.level == null) return;
         switch (kind) {
             case FORGE -> {
-                if (t != null && t.kind() == WorkTargets.Kind.BILLET) WorkClient.send(pos, WorkAction.DRAW);
-                else if (t != null && t.kind() == WorkTargets.Kind.REST) WorkClient.send(pos, WorkAction.REST_TAKE);
+                if (t != null && t.kind() == WorkTargets.Kind.BILLET) {
+                    WorkClient.send(pos, WorkAction.DRAW, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(false)));
+                } else if (t != null && t.kind() == WorkTargets.Kind.REST) {
+                    WorkClient.send(pos, WorkAction.REST_TAKE, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(false)));
+                }
             }
             case ANVIL -> WorkClient.send(pos, WorkAction.FLIP);
             case TROUGH -> {
-                WorkClient.send(pos, WorkAction.LIFT);
+                WorkClient.send(pos, WorkAction.LIFT, -1, 0F, 0F, WorkAction.handFlag(findTongsHand(false)));
                 lowered = false;
                 holding = null;
             }

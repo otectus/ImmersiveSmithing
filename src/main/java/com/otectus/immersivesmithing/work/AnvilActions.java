@@ -125,37 +125,31 @@ public final class AnvilActions {
 
     /** Puts the piece in the tongs (or a dropped Hot Workpiece) on the anvil. */
     public static void place(ServerPlayer player, SmithsAnvilBlockEntity anvil, @Nullable InteractionHand preferred) {
-        if (anvil.isOccupied()) {
-            Feedback.fail(player, "anvil_occupied");
+        WorkpieceTransfer.Result moved = WorkpieceTransfer.placeOnAnvil(player, anvil, preferred);
+        if (!moved.ok()) {
+            switch (moved.status()) {
+                case DESTINATION_OCCUPIED -> Feedback.fail(player, anvil.hasOutput() ? "anvil_output_waiting"
+                        : anvil.hasUnreadablePiece() || anvil.hasUnreadableOutput() ? "workpiece_unreadable" : "anvil_occupied");
+                case NO_SOURCE -> Feedback.fail(player, "nothing_to_place");
+                case STACKED_SOURCE -> Feedback.fail(player, "stacked_tongs");
+                case UNREADABLE_SOURCE -> Feedback.fail(player, "workpiece_unreadable");
+                default -> { }
+            }
             return;
         }
-        InteractionHand hand = preferred;
-        if (hand == null || !(WorkpieceCodec.isHolding(player.getItemInHand(hand)))) hand = ForgeActions.findTongs(player, true);
-        if (hand == null) {
-            Feedback.fail(player, "nothing_to_place");
-            return;
-        }
-        if (WorkLeases.acquire(player, anvil.getBlockPos(), WorkLeases.Station.ANVIL, false) == null) return;
-        ItemStack holder = player.getItemInHand(hand);
-        Optional<WorkpieceData> piece = WorkpieceCodec.getHeld(holder);
-        if (piece.isEmpty()) {
-            Feedback.fail(player, "workpiece_unreadable");
-            return;
-        }
-        anvil.setWorkpiece(piece.get());
-        if (holder.is(ModItems.HOT_WORKPIECE.get())) holder.shrink(1);
-        else WorkpieceCodec.clearHeld(holder);
+        WorkpieceData piece = moved.piece();
+        InteractionHand hand = moved.hand() != null ? moved.hand() : InteractionHand.MAIN_HAND;
         ServerLevel level = player.serverLevel();
         level.playSound(null, anvil.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
-        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.PLACE, player, hand, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0, piece.get().id());
-        WorkStage stage = piece.get().stage();
-        if (stage.shapeable() && !piece.get().process().allComplete()) {
-            boolean cold = !piece.get().process().thermal.workable(ThermalRules.coolest(anvil.currentHeat()));
+        WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.PLACE, player, hand, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0, piece.id());
+        WorkStage stage = piece.stage();
+        if (stage.shapeable() && !piece.process().allComplete()) {
+            boolean cold = !piece.process().thermal.workable(ThermalRules.coolest(anvil.currentHeat()));
             Feedback.info(player, cold ? "too_cold_reheat" : "use_hammer");
         } else if (stage == WorkStage.SHAPED) {
             Feedback.info(player, "workpiece_to_trough");
         } else if (stage.quenched()) {
-            Feedback.info(player, piece.get().process().needsFitting() ? "fit_components" : "workpiece_to_trough");
+            Feedback.info(player, piece.process().needsFitting() ? "fit_components" : "workpiece_to_trough");
         } else {
             Feedback.info(player, "finish_quench_first");
         }
@@ -163,19 +157,19 @@ public final class AnvilActions {
 
     /** Takes the piece off the anvil with empty tongs. */
     public static void take(ServerPlayer player, SmithsAnvilBlockEntity anvil, @Nullable InteractionHand preferred) {
-        InteractionHand hand = preferred != null && ForgeActions.isEmptyTongs(player.getItemInHand(preferred)) ? preferred : ForgeActions.findTongs(player, false);
-        if (hand == null) {
-            Feedback.fail(player, "empty_tongs_needed");
+        WorkpieceTransfer.Result moved = WorkpieceTransfer.takeFromAnvil(player, anvil, preferred);
+        if (!moved.ok()) {
+            switch (moved.status()) {
+                case EMPTY_TONGS_NEEDED -> Feedback.fail(player, "empty_tongs_needed");
+                case UNREADABLE_DESTINATION -> Feedback.fail(player, "workpiece_unreadable");
+                case INVENTORY_FULL -> Feedback.fail(player, "inventory_full_collect");
+                case DESTINATION_EMPTY -> Feedback.fail(player, "anvil_empty");
+                default -> { }
+            }
             return;
         }
-        if (anvil.workpiece() == null) {
-            Feedback.fail(player, anvil.hasUnreadablePiece() ? "workpiece_unreadable" : "anvil_empty");
-            return;
-        }
-        if (WorkLeases.acquire(player, anvil.getBlockPos(), WorkLeases.Station.ANVIL, false) == null) return;
-        WorkpieceData piece = anvil.takeWorkpiece();
-        if (piece == null) return;
-        WorkpieceCodec.setHeld(player.getItemInHand(hand), piece);
+        WorkpieceData piece = moved.piece();
+        InteractionHand hand = moved.hand() != null ? moved.hand() : InteractionHand.MAIN_HAND;
         ServerLevel level = player.serverLevel();
         level.playSound(null, anvil.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 0.9F);
         WorkEvents.send(level, anvil.getBlockPos(), WorkEvents.TAKE, player, hand, 0, StationLayout.ANVIL_WORK_CENTER, 1F, 0, piece.id());
@@ -372,6 +366,7 @@ public final class AnvilActions {
         anvil.takeWorkpiece();
         ItemStack result = SmithingCompletionService.complete(player, piece.withProcess(next), anvil.getBlockPos(), ItemSmithedEvent.Station.ANVIL);
         anvil.setOutput(result, next.profile.visual(), next.flipped);
+        WorkpieceTransfer.commitSync(player, anvil);
         QualityData quality = QualityData.get(result).orElse(null);
         int grade = quality != null ? quality.quality().ordinal() : 0;
         level.playSound(null, anvil.getBlockPos(), ModSounds.ANVIL_FINISH.get(), SoundSource.BLOCKS, 0.8F, 1.1F);
@@ -395,6 +390,7 @@ public final class AnvilActions {
         anvil.takeOutput();
         ItemStack finished = stack.copy();
         player.getInventory().add(stack);
+        WorkpieceTransfer.commitSync(player, anvil);
         WorkEvents.send(player.serverLevel(), anvil.getBlockPos(), WorkEvents.COLLECT, player, WorkEvents.freeHand(player), 0,
                 StationLayout.ANVIL_WORK_CENTER, 1F, 0);
         if (ServerConfig.get(ServerConfig.OPEN_SIGNING_AFTER_QUENCH)) {

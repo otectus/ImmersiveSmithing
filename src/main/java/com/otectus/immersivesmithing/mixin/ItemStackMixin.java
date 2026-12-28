@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-@Mixin(ItemStack.class)
+@Mixin(value = ItemStack.class, priority = 1500)
 public abstract class ItemStackMixin {
 
     /** Scales incoming durability damage for smith-forged stacks before Unbreaking is applied. */

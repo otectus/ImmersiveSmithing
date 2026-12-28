@@ -95,11 +95,15 @@ public class SmithingJadePlugin implements IWailaPlugin {
             if (job != null) {
                 data.put("Job", job.target.saveOptional(registries));
                 data.putString("JobHeat", job.thermal.band(com.otectus.immersivesmithing.work.ThermalRules.coolest(job.heat)).key());
+            } else if (forge.hasUnreadableJob()) {
+                data.putBoolean("JobUnreadable", true);
             }
             var rest = forge.rest();
             if (rest != null) {
                 data.put("Rest", rest.target().saveOptional(registries));
                 data.putString("RestHeat", rest.process().thermal.band(com.otectus.immersivesmithing.work.ThermalRules.coolest(rest.process().heat)).key());
+            } else if (forge.hasUnreadableRest()) {
+                data.putBoolean("RestUnreadable", true);
             }
         }
 
@@ -111,21 +115,26 @@ public class SmithingJadePlugin implements IWailaPlugin {
             int molten = data.getInt("Molten");
             int reserved = data.getInt("Reserved");
             int deposits = data.getInt("Deposits");
-            if (molten + deposits == 0) {
+            if (molten + deposits == 0 && !data.contains("Job") && !data.contains("Rest")
+                    && !data.getBoolean("JobUnreadable") && !data.getBoolean("RestUnreadable")) {
                 tooltip.add(line("forge.empty").withStyle(ChatFormatting.GRAY));
-            } else {
+            } else if (molten + deposits > 0) {
                 Component parsed = data.contains("Family") ? Component.Serializer.fromJson(data.getString("Family"), registries) : null;
                 Component family = parsed != null ? parsed : Component.empty();
                 if (molten > 0) tooltip.add(line("forge.molten", family, MaterialUnits.describe(molten)).withStyle(ChatFormatting.GOLD));
                 if (reserved > 0) tooltip.add(line("forge.reserved", MaterialUnits.describe(reserved)).withStyle(ChatFormatting.GRAY));
                 if (deposits > 0) tooltip.add(line("forge.deposits", family, MaterialUnits.describe(deposits)).withStyle(ChatFormatting.GRAY));
             }
-            if (data.contains("Job")) {
+            if (data.getBoolean("JobUnreadable")) {
+                tooltip.add(Component.translatable("message.immersive_smithing.job_unreadable").withStyle(ChatFormatting.RED));
+            } else if (data.contains("Job")) {
                 tooltip.add(line("forge.job", ItemStack.parseOptional(registries, data.getCompound("Job")).getHoverName(), heat(data.getString("JobHeat"))).withStyle(ChatFormatting.YELLOW));
             } else if (data.contains("Plan")) {
                 tooltip.add(line("forge.plan", ItemStack.parseOptional(registries, data.getCompound("Plan")).getHoverName()).withStyle(ChatFormatting.GREEN));
             }
-            if (data.contains("Rest")) {
+            if (data.getBoolean("RestUnreadable")) {
+                tooltip.add(Component.translatable("message.immersive_smithing.workpiece_unreadable").withStyle(ChatFormatting.RED));
+            } else if (data.contains("Rest")) {
                 tooltip.add(line("forge.rest", ItemStack.parseOptional(registries, data.getCompound("Rest")).getHoverName(), heat(data.getString("RestHeat"))).withStyle(ChatFormatting.GOLD));
             }
             Component castable = castable(data, molten - reserved);
@@ -251,20 +260,40 @@ public class SmithingJadePlugin implements IWailaPlugin {
                     || accessor.getLevel() == null) return;
             HolderLookup.Provider registries = accessor.getLevel().registryAccess();
             data.putBoolean("Enabled", ServerConfig.get(ServerConfig.ENABLE_SMITH_GRINDSTONE));
+            if (stone.hasUnreadablePiece()) {
+                data.putBoolean("Unreadable", true);
+                return;
+            }
             ItemStack piece = stone.piece();
             if (piece.isEmpty()) return;
             data.put("Piece", piece.saveOptional(registries));
-            data.putBoolean("Efficacy", stone.efficacy());
+            boolean efficacy = stone.efficacy();
+            data.putBoolean("Efficacy", efficacy);
             QualityData quality = QualityData.get(piece).orElse(null);
             boolean ungraded = quality == null;
             if (quality == null && QualityEligibility.canCarryQuality(piece)) quality = QualityEligibility.neutral();
-            if (quality == null) return;
+            if (quality == null) {
+                data.putBoolean("Ineligible", true);
+                return;
+            }
             data.putBoolean("Ungraded", ungraded);
             data.putBoolean("Faulty", quality.faulty());
-            int score = stone.efficacy() ? quality.anvilScore() : quality.forgeScore();
+            int score = efficacy ? quality.anvilScore() : quality.forgeScore();
             data.putInt("Score", score);
-            if (accessor.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player) {
-                data.putInt("Cost", SmithsGrindstoneBlock.levelCost(player, piece, score));
+            if (score < 100 && !quality.faulty()) {
+                int next = Math.min(100, score + ServerConfig.get(ServerConfig.GRINDSTONE_SCORE_STEP));
+                QualityData projected = efficacy ? quality.withAnvilScore(next) : quality.withForgeScore(next);
+                data.putInt("NextScore", next);
+                data.putString("NextGrade", (efficacy ? projected.efficacyQuality() : projected.durabilityQuality()).id());
+                long curPct = com.otectus.immersivesmithing.work.GrindstoneActions.effectPercent(piece, quality, efficacy);
+                long nextPct = com.otectus.immersivesmithing.work.GrindstoneActions.effectPercent(piece, projected, efficacy);
+                if (curPct > 0 && nextPct > 0) {
+                    data.putLong("CurPct", curPct);
+                    data.putLong("NextPct", nextPct);
+                }
+                if (accessor.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player) {
+                    data.putInt("Cost", SmithsGrindstoneBlock.levelCost(player, piece, score));
+                }
             }
         }
 
@@ -277,19 +306,43 @@ public class SmithingJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("message.immersive_smithing.grindstone_disabled").withStyle(ChatFormatting.GRAY));
                 return;
             }
+            if (data.getBoolean("Unreadable")) {
+                tooltip.add(Component.translatable("message.immersive_smithing.workpiece_unreadable").withStyle(ChatFormatting.RED));
+                return;
+            }
             if (!data.contains("Piece")) {
                 tooltip.add(line("grindstone.empty").withStyle(ChatFormatting.GRAY));
                 return;
             }
             tooltip.add(line("grindstone.piece", ItemStack.parseOptional(registries, data.getCompound("Piece")).getHoverName()).withStyle(ChatFormatting.GOLD));
+            if (data.getBoolean("Ineligible")) {
+                tooltip.add(Component.translatable("hud.immersive_smithing.grindstone_ineligible").withStyle(ChatFormatting.RED));
+                return;
+            }
             if (data.getBoolean("Faulty")) {
                 tooltip.add(line("grindstone.faulty").withStyle(ChatFormatting.RED));
                 return;
             }
             if (data.getBoolean("Ungraded")) tooltip.add(line("grindstone.ungraded").withStyle(ChatFormatting.GRAY));
+            boolean efficacy = data.getBoolean("Efficacy");
+            Component aspect = com.otectus.immersivesmithing.work.GrindstoneActions.aspectName(efficacy);
+            int score = data.getInt("Score");
+            if (score >= 100) {
+                tooltip.add(Component.translatable("message.immersive_smithing.grindstone_maxed", aspect).withStyle(ChatFormatting.GREEN));
+                return;
+            }
+            if (data.contains("NextScore")) {
+                Component nextGrade = com.otectus.immersivesmithing.quality.SmithingQuality.byId(data.getString("NextGrade")).displayName();
+                tooltip.add(Component.translatable("hud.immersive_smithing.grindstone_step", aspect, score, data.getInt("NextScore"), nextGrade)
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (data.contains("CurPct") && data.contains("NextPct")) {
+                tooltip.add(Component.translatable(efficacy ? "hud.immersive_smithing.grindstone_effect_efficacy"
+                        : "hud.immersive_smithing.grindstone_effect_durability", data.getLong("CurPct"), data.getLong("NextPct"))
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
             if (data.contains("Cost")) {
-                tooltip.add(line("grindstone.quote", com.otectus.immersivesmithing.work.GrindstoneActions.aspectName(data.getBoolean("Efficacy")),
-                        data.getInt("Score"), data.getInt("Cost")).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("hud.immersive_smithing.grindstone_cost", data.getInt("Cost")).withStyle(ChatFormatting.AQUA));
             }
         }
 

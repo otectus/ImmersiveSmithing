@@ -27,5 +27,5 @@ Immersive Smithing registers one root command, `/immersivesmithing`, with nine s
 4. For a full mod audit, run `/immersivesmithing catalog <modid>` and inspect `logs/immersive_smithing_catalog_<modid>.json`.
 
 ### Applying server config changes live
-- In **Shared mode** (`config/immersive_smithing-server.toml`), Forge's file watcher does **not** reload the file automatically — run `/immersivesmithing reload` after saving edits.
+- In **Shared mode** (`config/immersive_smithing-server.toml`), Forge/NeoForge's file watcher does **not** reload the file automatically — run `/immersivesmithing reload` after saving edits.
 - In **World mode** (`<world>/serverconfig/immersive_smithing-server.toml`), `/immersivesmithing reload` reloads both the config and datapacks in one step so recipe, blacklist, and integration changes immediately take effect and sync to clients.

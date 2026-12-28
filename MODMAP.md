@@ -8,20 +8,20 @@ Machine-generated map of this mod. Read this first when picking the project up.
 
 | | |
 |---|---|
-| Minecraft | 1.20.1 |
-| Forge | 47.4.23 |
-| Java | 17 |
-| Gradle | 8.8 |
-| ForgeGradle | 6.0.54 |
-| Mappings | official 1.20.1 |
-| Parchment plugin | no |
+| Loader | neoforge-1.21.1 |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.268 |
+| Java | 21 |
+| Gradle | 9.2.1 |
+| ModDevGradle | 2.0.148 |
+| Mappings | Mojmap + Parchment |
 | Mixins | yes |
 | Datagen wired into resources | no |
 
 ## Source layout
 
 ```
-com.otectus.immersivesmithing                        1 file
+com.otectus.immersivesmithing                        2 files
 com.otectus.immersivesmithing.advancement            1 file
 com.otectus.immersivesmithing.api                    12 files
 com.otectus.immersivesmithing.api.event              1 file
@@ -30,135 +30,122 @@ com.otectus.immersivesmithing.blockentity            4 files
 com.otectus.immersivesmithing.client                 11 files
 com.otectus.immersivesmithing.client.compat.jei      2 files
 com.otectus.immersivesmithing.client.compat.ponder   11 files
-com.otectus.immersivesmithing.client.guide           18 files
+com.otectus.immersivesmithing.client.guide           19 files
 com.otectus.immersivesmithing.client.particle        1 file
 com.otectus.immersivesmithing.client.presentation    5 files
 com.otectus.immersivesmithing.client.presentation.anim 2 files
 com.otectus.immersivesmithing.client.presentation.geo 7 files
 com.otectus.immersivesmithing.client.renderer        7 files
 com.otectus.immersivesmithing.client.screen          5 files
-com.otectus.immersivesmithing.client.station         9 files
+com.otectus.immersivesmithing.client.station         10 files
 com.otectus.immersivesmithing.client.work            13 files
 com.otectus.immersivesmithing.command                1 file
-com.otectus.immersivesmithing.compat                 4 files
+com.otectus.immersivesmithing.compat                 6 files
 com.otectus.immersivesmithing.compat.epicknights     10 files
 com.otectus.immersivesmithing.compat.jade            1 file
+com.otectus.immersivesmithing.compat.mazusfurnaces   2 files
+com.otectus.immersivesmithing.compat.modular         1 file
+com.otectus.immersivesmithing.compat.overgeared      1 file
 com.otectus.immersivesmithing.compat.spartanweaponry 1 file
 com.otectus.immersivesmithing.compat.villager        1 file
 com.otectus.immersivesmithing.config                 3 files
 com.otectus.immersivesmithing.event                  2 files
 com.otectus.immersivesmithing.guide                  2 files
-com.otectus.immersivesmithing.item                   7 files
+com.otectus.immersivesmithing.item                   8 files
 com.otectus.immersivesmithing.loot                   1 file
 com.otectus.immersivesmithing.material               12 files
 com.otectus.immersivesmithing.minigame               8 files
-com.otectus.immersivesmithing.mixin                  20 files
-com.otectus.immersivesmithing.mixin.client           3 files
-com.otectus.immersivesmithing.network                1 file
+com.otectus.immersivesmithing.mixin                  18 files
+com.otectus.immersivesmithing.mixin.client           5 files
+com.otectus.immersivesmithing.network                2 files
 com.otectus.immersivesmithing.network.packet         17 files
 com.otectus.immersivesmithing.quality                11 files
-com.otectus.immersivesmithing.recipe                 16 files
-com.otectus.immersivesmithing.registry               10 files
-com.otectus.immersivesmithing.util                   3 files
-com.otectus.immersivesmithing.work                   24 files
+com.otectus.immersivesmithing.recipe                 17 files
+com.otectus.immersivesmithing.registry               13 files
+com.otectus.immersivesmithing.util                   4 files
+com.otectus.immersivesmithing.work                   25 files
 com.otectus.immersivesmithing.work.presentation      4 files
-com.otectus.immersivesmithing.workpiece              4 files
+com.otectus.immersivesmithing.workpiece              5 files
 ```
 
-## Registered content (48 entries)
+## Registered content (27 entries)
 
 ### Blocks (4)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `smiths_anvil` | `SMITHS_ANVIL` | `SmithsAnvilBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
-| `smiths_forge` | `SMITHS_FORGE` | `SmithsForgeBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
-| `smiths_grindstone` | `SMITHS_GRINDSTONE` | `SmithsGrindstoneBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
-| `smiths_trough` | `SMITHS_TROUGH` | `SmithsTroughBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
+| `smiths_anvil` | `SMITHS_ANVIL` | `Block, SmithsAnvilBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
+| `smiths_forge` | `SMITHS_FORGE` | `Block, SmithsForgeBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
+| `smiths_grindstone` | `SMITHS_GRINDSTONE` | `Block, SmithsGrindstoneBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
+| `smiths_trough` | `SMITHS_TROUGH` | `Block, SmithsTroughBlock` | src/main/java/com/otectus/immersivesmithing/registry/ModBlocks.java |
 
 ### Items (6)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `hot_workpiece` | `HOT_WORKPIECE` | `HotWorkpieceItem` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
-| `smithing_guide` | `SMITHING_GUIDE` | `SmithingGuideItem` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
-| `smiths_anvil` | `SMITHS_ANVIL` | `Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
-| `smiths_forge` | `SMITHS_FORGE` | `Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
-| `smiths_grindstone` | `SMITHS_GRINDSTONE` | `Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
-| `smiths_trough` | `SMITHS_TROUGH` | `Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
+| `hot_workpiece` | `HOT_WORKPIECE` | `Item, HotWorkpieceItem` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
+| `smithing_guide` | `SMITHING_GUIDE` | `Item, SmithingGuideItem` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
+| `smiths_anvil` | `SMITHS_ANVIL` | `Item, Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
+| `smiths_forge` | `SMITHS_FORGE` | `Item, Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
+| `smiths_grindstone` | `SMITHS_GRINDSTONE` | `Item, Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
+| `smiths_trough` | `SMITHS_TROUGH` | `Item, Item` | src/main/java/com/otectus/immersivesmithing/registry/ModItems.java |
 
 ### Block entities (4)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `smiths_anvil` | `SMITHS_ANVIL` | `BlockEntityType<SmithsAnvilBlockEntity>` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
-| `smiths_forge` | `SMITHS_FORGE` | `BlockEntityType<SmithsForgeBlockEntity>` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
-| `smiths_grindstone` | `SMITHS_GRINDSTONE` | `BlockEntityType<SmithsGrindstoneBlockEntity>` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
-| `smiths_trough` | `SMITHS_TROUGH` | `BlockEntityType<SmithsTroughBlockEntity>` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
+| `smiths_anvil` | `SMITHS_ANVIL` | `BlockEntityType<?>, BlockEntityType<Smith...` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
+| `smiths_forge` | `SMITHS_FORGE` | `BlockEntityType<?>, BlockEntityType<Smith...` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
+| `smiths_grindstone` | `SMITHS_GRINDSTONE` | `BlockEntityType<?>, BlockEntityType<Smith...` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
+| `smiths_trough` | `SMITHS_TROUGH` | `BlockEntityType<?>, BlockEntityType<Smith...` | src/main/java/com/otectus/immersivesmithing/registry/ModBlockEntities.java |
 
 ### Creative tabs (1)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `main` | `MAIN` | `CreativeModeTab` | src/main/java/com/otectus/immersivesmithing/registry/ModCreativeTabs.java |
-
-### Sounds (29)
-
-| id | field | type | declared in |
-|---|---|---|---|
-| `block.smiths_anvil.finish` | `ANVIL_FINISH` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.fit` | `FIT` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.flip` | `FLIP` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.miss` | `ANVIL_MISS` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.stamp` | `STAMP` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.strike` | `ANVIL_STRIKE` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.strike_cold` | `ANVIL_STRIKE_COLD` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.strike_heavy` | `ANVIL_STRIKE_HEAVY` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_anvil.strike_perfect` | `ANVIL_STRIKE_PERFECT` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.bellows` | `BELLOWS` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.billet_turn` | `BILLET_TURN` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.cast` | `FORGE_CAST` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.deposit` | `FORGE_DEPOSIT` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.fire_loop` | `FORGE_FIRE_LOOP` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.fuel` | `FORGE_FUEL` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.ignite` | `FORGE_IGNITE` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.ready` | `FORGE_READY` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.roar` | `FORGE_ROAR` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_forge.work` | `FORGE_WORK` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_grindstone.refine` | `GRINDSTONE_REFINE` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_grindstone.scrape` | `GRIND_SCRAPE` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_trough.fill` | `TROUGH_FILL` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_trough.quench` | `QUENCH` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_trough.quench_loop` | `QUENCH_LOOP` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `block.smiths_trough.quench_settle` | `QUENCH_SETTLE` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `item.smithing_tongs.grab` | `TONGS_GRAB` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `ui.smithing.fail` | `ACTION_FAIL` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `ui.smithing.ready` | `WORK_READY` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
-| `ui.smithing.timing_cue` | `TIMING_CUE` | `SoundEvent` | src/main/java/com/otectus/immersivesmithing/registry/ModSounds.java |
+| `main` | `MAIN` | `CreativeModeTab, CreativeModeTab` | src/main/java/com/otectus/immersivesmithing/registry/ModCreativeTabs.java |
 
 ### Particles (1)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `spark` | `SPARK` | `SimpleParticleType` | src/main/java/com/otectus/immersivesmithing/registry/ModParticles.java |
+| `spark` | `SPARK` | `ParticleType<?>, SimpleParticleType` | src/main/java/com/otectus/immersivesmithing/registry/ModParticles.java |
 
 ### Recipe types (1)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `smithing` | `SMITHING` | `RecipeType<SmithingRecipe>` | src/main/java/com/otectus/immersivesmithing/registry/ModRecipeTypes.java |
+| `smithing` | `SMITHING` | `RecipeType<?>, RecipeType<SmithingRecipe>` | src/main/java/com/otectus/immersivesmithing/registry/ModRecipeTypes.java |
 
-### Recipe serializers (1)
+### Recipe serializers (2)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `smithing` | `SMITHING` | `SmithingRecipeSerializer` | src/main/java/com/otectus/immersivesmithing/registry/ModRecipeSerializers.java |
+| `mazu_cast_firing` | `MAZU_CAST_FIRING` | `RecipeSerializer<?>, RecipeSerializer<Maz...` | src/main/java/com/otectus/immersivesmithing/compat/mazusfurnaces/MazusKilnAdapter.java |
+| `smithing` | `SMITHING` | `RecipeSerializer<?>, SmithingRecipeSerial...` | src/main/java/com/otectus/immersivesmithing/registry/ModRecipeSerializers.java |
 
 ### Global loot modifiers (1)
 
 | id | field | type | declared in |
 |---|---|---|---|
-| `forged_loot` | `FORGED_LOOT` | `Codec<ForgedLootModifier>` | src/main/java/com/otectus/immersivesmithing/registry/ModLootModifiers.java |
+| `forged_loot` | `FORGED_LOOT` | `MapCodec<? extends IGlobalLootModifier>, ...` | src/main/java/com/otectus/immersivesmithing/registry/ModLootModifiers.java |
+
+### Data components (5)
+
+| id | field | type | declared in |
+|---|---|---|---|
+| `durability_carry` | `DURABILITY_CARRY` | `DataComponentType<?>, DataComponentType<D...` | src/main/java/com/otectus/immersivesmithing/registry/ModDataComponents.java |
+| `held_workpiece` | `HELD_WORKPIECE` | `DataComponentType<?>, DataComponentType<H...` | src/main/java/com/otectus/immersivesmithing/registry/ModDataComponents.java |
+| `makers_mark` | `MAKERS_MARK` | `DataComponentType<?>, DataComponentType<M...` | src/main/java/com/otectus/immersivesmithing/registry/ModDataComponents.java |
+| `quality` | `QUALITY` | `DataComponentType<?>, DataComponentType<Q...` | src/main/java/com/otectus/immersivesmithing/registry/ModDataComponents.java |
+| `recycling` | `RECYCLING` | `DataComponentType<?>, DataComponentType<R...` | src/main/java/com/otectus/immersivesmithing/registry/ModDataComponents.java |
+
+### Condition Codecs (2)
+
+| id | field | type | declared in |
+|---|---|---|---|
+| `mod_version` | `MOD_VERSION` | `MapCodec<? extends ICondition>, MapCodec<...` | src/main/java/com/otectus/immersivesmithing/registry/ModConditionSerializers.java |
+| `spartan_type_enabled` | `SPARTAN_TYPE_ENABLED` | `MapCodec<? extends ICondition>, MapCodec<...` | src/main/java/com/otectus/immersivesmithing/registry/ModConditionSerializers.java |
 
 ## Data generation
 
@@ -176,7 +163,7 @@ _No datagen providers detected — assets and data JSON are hand-written._
 | recipes | 0 |
 | block loot tables | 4 |
 | block tags | 0 |
-| item tags | 28 |
+| item tags | 30 |
 | biome modifiers | 0 |
 | lang files | en_us.json, es_es.json, pt_br.json, ru_ru.json, zh_cn.json |
 
@@ -185,6 +172,7 @@ Also: `sounds.json` present.
 Run `check_mod.py` for a full consistency check (missing models, lang keys, textures).
 
 <!-- MODMAP:AUTO:END — everything below is hand-maintained and preserved -->
+
 
 ## Current focus
 

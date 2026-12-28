@@ -45,21 +45,29 @@ import java.util.UUID;
  */
 public final class ForgeActions {
     private static final long CONFIRM_TICKS = 60;
+    private static final long REST_DEBOUNCE_TICKS = 8;
 
     private record Pending(BlockPos pos, UUID piece, long gameTime) {}
 
     private static final Map<UUID, Pending> PENDING_RECYCLE = new HashMap<>();
     private static final Map<UUID, Pending> PENDING_CANCEL = new HashMap<>();
+    private static final Map<UUID, Pending> RECENT_REST_PLACE = new HashMap<>();
 
-    /** Right-click with tongs (main hand) on the forge, routed by the part that was clicked. */
+    /** Right-click with tongs on the forge, routed by the part that was clicked. */
     public static void useTongs(ServerPlayer player, SmithsForgeBlockEntity forge, InteractionHand hand, StationLayout.ForgePart part, boolean sneaking) {
         ItemStack tongs = player.getItemInHand(hand);
         if (WorkpieceCodec.isHolding(tongs)) {
-            Optional<WorkpieceData> carried = WorkpieceCodec.getHeld(tongs);
+            Optional<WorkpieceData> carried = WorkpieceCodec.getHeld(tongs, player.registryAccess());
             if (carried.isEmpty()) {
+                WorkpieceTransfer.resync(player, forge);
                 Feedback.fail(player, "workpiece_unreadable");
             } else if (sneaking && part == StationLayout.ForgePart.BASIN) {
                 recycle(player, forge, hand);
+            } else if (part == StationLayout.ForgePart.BELLOWS) {
+                pump(player, forge, -1);
+            } else if (part == StationLayout.ForgePart.BOOK) {
+                WorkpieceTransfer.resync(player, forge);
+                Feedback.fail(player, "tongs_holding_for_book", carried.get().target().getHoverName());
             } else {
                 restPlace(player, forge, hand);
             }
@@ -68,16 +76,53 @@ public final class ForgeActions {
         switch (part) {
             case REHEAT -> {
                 if (forge.restOccupied()) restTake(player, forge, hand);
-                else if (forge.job() != null) workBillet(player, forge, hand, sneaking);
+                else if (forge.job() != null || forge.hasUnreadableJob()) workBillet(player, forge, hand, sneaking);
                 else Feedback.info(player, "rest_empty");
             }
             case BELLOWS -> pump(player, forge, -1);
             case BOOK -> openBook(player, forge, hand);
             default -> {
-                if (forge.job() != null || forge.hasUnreadableJob()) workBillet(player, forge, hand, sneaking);
-                else if (forge.plan() != null && part == StationLayout.ForgePart.TRAY) commit(player, forge, hand);
-                else openBook(player, forge, hand);
+                if (forge.job() != null || forge.hasUnreadableJob()) {
+                    workBillet(player, forge, hand, sneaking);
+                } else if (forge.restOccupied()) {
+                    if (justPlacedOnRest(player, forge)) {
+                        describeRest(player, forge);
+                    } else if (!sneaking && part == StationLayout.ForgePart.TRAY) {
+                        restTake(player, forge, hand);
+                    } else {
+                        describeRest(player, forge);
+                    }
+                } else if (forge.plan() != null && part == StationLayout.ForgePart.TRAY) {
+                    commit(player, forge, hand);
+                } else {
+                    openBook(player, forge, hand);
+                }
             }
+        }
+    }
+
+    private static boolean justPlacedOnRest(ServerPlayer player, SmithsForgeBlockEntity forge) {
+        Pending recent = RECENT_REST_PLACE.get(player.getUUID());
+        if (recent == null) return false;
+        long delta = player.level().getGameTime() - recent.gameTime;
+        if (!recent.pos.equals(forge.getBlockPos()) || delta < 0 || delta > REST_DEBOUNCE_TICKS) {
+            RECENT_REST_PLACE.remove(player.getUUID());
+            return false;
+        }
+        return true;
+    }
+
+    public static void describeRest(ServerPlayer player, SmithsForgeBlockEntity forge) {
+        WorkpieceData rest = forge.rest();
+        if (rest != null) {
+            ThermalProfile.HeatBand band = rest.process().thermal.band(ThermalRules.coolest(rest.process().heat));
+            Component heat = Component.translatable("heat.immersive_smithing." + band.key());
+            Feedback.info(player, forge.canHeat(rest.family()) ? "forge_status_rest" : "forge_status_rest_unlit",
+                    rest.target().getHoverName(), heat);
+        } else if (forge.hasUnreadableRest()) {
+            Feedback.fail(player, "workpiece_unreadable");
+        } else {
+            Feedback.info(player, "rest_empty");
         }
     }
 
@@ -275,12 +320,13 @@ public final class ForgeActions {
     public static void draw(ServerPlayer player, SmithsForgeBlockEntity forge, @Nullable InteractionHand preferred, int sequence) {
         ForgeJob job = forge.job();
         if (job == null) {
+            WorkpieceTransfer.resync(player, forge);
             Feedback.fail(player, forge.hasUnreadableJob() ? "job_unreadable" : "no_billet");
             return;
         }
         if (!checkOwner(player, job)) return;
-        InteractionHand hand = preferred != null && isEmptyTongs(player.getItemInHand(preferred)) ? preferred : findTongs(player, false);
-        if (hand == null) {
+        if (WorkpieceTransfer.resolveEmptyTongs(player, preferred) == null) {
+            WorkpieceTransfer.resync(player, forge);
             Feedback.fail(player, "empty_tongs_needed");
             return;
         }
@@ -289,14 +335,17 @@ public final class ForgeActions {
             Feedback.fail(player, "billet_not_ready", Component.translatable("heat.immersive_smithing." + band.key()));
             return;
         }
-        WorkpieceData piece = forge.drawJob();
-        if (piece == null) {
-            Feedback.fail(player, "not_enough_metal_now");
+        WorkpieceTransfer.Result moved = WorkpieceTransfer.drawBillet(player, forge, preferred);
+        if (!moved.ok()) {
+            switch (moved.status()) {
+                case EMPTY_TONGS_NEEDED -> Feedback.fail(player, "empty_tongs_needed");
+                case INVENTORY_FULL -> Feedback.fail(player, "inventory_full_collect");
+                default -> Feedback.fail(player, "not_enough_metal_now");
+            }
             return;
         }
-        ItemStack tongs = player.getItemInHand(hand);
-        WorkpieceCodec.setHeld(tongs, piece);
-        if (!player.getAbilities().instabuild) SmithingToolItem.wearWithoutBreaking(tongs);
+        WorkpieceData piece = moved.piece();
+        InteractionHand hand = moved.hand() != null ? moved.hand() : InteractionHand.MAIN_HAND;
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 1.0F, 0.8F);
         WorkEvents.send(level, forge.getBlockPos(), WorkEvents.DRAW, player, hand, sequence, StationLayout.TRAY_CENTER, piece.process().heatPrep / 1000F, 0,
@@ -342,32 +391,27 @@ public final class ForgeActions {
 
     /** Returns a workpiece to the forge: it rests in the mouth of the fire and reheats. Its progress is untouched. */
     public static void restPlace(ServerPlayer player, SmithsForgeBlockEntity forge, @Nullable InteractionHand preferred) {
-        InteractionHand hand = preferred != null && WorkpieceCodec.isHolding(player.getItemInHand(preferred)) ? preferred : findTongs(player, true);
-        if (hand == null) {
-            Feedback.fail(player, "nothing_to_reheat");
+        WorkpieceTransfer.Result moved = WorkpieceTransfer.placeOnRest(player, forge, preferred);
+        if (!moved.ok()) {
+            switch (moved.status()) {
+                case NO_SOURCE -> Feedback.fail(player, "nothing_to_reheat");
+                case STACKED_SOURCE -> Feedback.fail(player, "stacked_tongs");
+                case UNREADABLE_SOURCE -> Feedback.fail(player, "workpiece_unreadable");
+                case WRONG_STAGE_QUENCHING -> Feedback.fail(player, "finish_quench_first");
+                case WRONG_STAGE_QUENCHED -> Feedback.fail(player, "already_quenched");
+                case DESTINATION_OCCUPIED -> {
+                    WorkpieceData existing = forge.rest();
+                    if (existing != null) Feedback.fail(player, "rest_occupied_item", existing.target().getHoverName());
+                    else if (forge.hasUnreadableRest()) Feedback.fail(player, "workpiece_unreadable");
+                    else Feedback.fail(player, "rest_occupied");
+                }
+                default -> { }
+            }
             return;
         }
-        ItemStack tongs = player.getItemInHand(hand);
-        WorkpieceData piece = WorkpieceCodec.getHeld(tongs).orElse(null);
-        if (piece == null) {
-            Feedback.fail(player, "workpiece_unreadable");
-            return;
-        }
-        WorkStage stage = piece.stage();
-        if (stage == WorkStage.QUENCHING) {
-            Feedback.fail(player, "finish_quench_first");
-            return;
-        }
-        if (stage.quenched()) {
-            Feedback.fail(player, "already_quenched");
-            return;
-        }
-        if (forge.restOccupied()) {
-            Feedback.fail(player, "rest_occupied");
-            return;
-        }
-        forge.placeOnRest(piece);
-        WorkpieceCodec.clearHeld(tongs);
+        WorkpieceData piece = moved.piece();
+        InteractionHand hand = moved.hand() != null ? moved.hand() : InteractionHand.MAIN_HAND;
+        RECENT_REST_PLACE.put(player.getUUID(), new Pending(forge.getBlockPos().immutable(), piece.id(), player.level().getGameTime()));
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 1.1F);
         WorkEvents.send(level, forge.getBlockPos(), WorkEvents.PLACE, player, hand, 0, StationLayout.REST_CENTER, 1F, 0, piece.id());
@@ -375,18 +419,20 @@ public final class ForgeActions {
     }
 
     public static void restTake(ServerPlayer player, SmithsForgeBlockEntity forge, @Nullable InteractionHand preferred) {
-        InteractionHand hand = preferred != null && isEmptyTongs(player.getItemInHand(preferred)) ? preferred : findTongs(player, false);
-        if (hand == null) {
-            Feedback.fail(player, "empty_tongs_needed");
+        WorkpieceTransfer.Result moved = WorkpieceTransfer.takeFromRest(player, forge, preferred);
+        if (!moved.ok()) {
+            switch (moved.status()) {
+                case EMPTY_TONGS_NEEDED -> Feedback.fail(player, "empty_tongs_needed");
+                case UNREADABLE_DESTINATION -> Feedback.fail(player, "workpiece_unreadable");
+                case INVENTORY_FULL -> Feedback.fail(player, "inventory_full_collect");
+                case DESTINATION_EMPTY -> Feedback.fail(player, "rest_empty");
+                default -> { }
+            }
             return;
         }
-        if (forge.rest() == null) {
-            Feedback.fail(player, forge.restOccupied() ? "workpiece_unreadable" : "rest_empty");
-            return;
-        }
-        WorkpieceData piece = forge.takeFromRest();
-        if (piece == null) return;
-        WorkpieceCodec.setHeld(player.getItemInHand(hand), piece);
+        RECENT_REST_PLACE.remove(player.getUUID());
+        WorkpieceData piece = moved.piece();
+        InteractionHand hand = moved.hand() != null ? moved.hand() : InteractionHand.MAIN_HAND;
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), ModSounds.TONGS_GRAB.get(), SoundSource.BLOCKS, 0.9F, 0.9F);
         WorkEvents.send(level, forge.getBlockPos(), WorkEvents.TAKE, player, hand, 0, StationLayout.REST_CENTER, 1F, 0, piece.id());
@@ -394,15 +440,16 @@ public final class ForgeActions {
         Feedback.info(player, "taken_from_rest", Component.translatable("heat.immersive_smithing." + band.key()));
     }
 
-    /**
-     * Deliberate recycling, confirmed by a second sneak-use within three seconds: the piece's progress is destroyed and its
-     * recoverable metal melts into the reservoir. Components not yet fitted come back; assimilated equipment does not
-     * (its metal is in the recovery).
-     */
     public static void recycle(ServerPlayer player, SmithsForgeBlockEntity forge, InteractionHand hand) {
         ItemStack holder = player.getItemInHand(hand);
-        WorkpieceData piece = WorkpieceCodec.getHeld(holder).orElse(null);
+        if (!holder.is(ModItems.HOT_WORKPIECE.get()) && holder.getCount() != 1) {
+            WorkpieceTransfer.resync(player, forge);
+            Feedback.fail(player, "stacked_tongs");
+            return;
+        }
+        WorkpieceData piece = WorkpieceCodec.getHeld(holder, player.registryAccess()).orElse(null);
         if (piece == null) {
+            WorkpieceTransfer.resync(player, forge);
             Feedback.fail(player, "workpiece_unreadable");
             return;
         }
@@ -416,6 +463,7 @@ public final class ForgeActions {
         PENDING_RECYCLE.remove(player.getUUID());
         SmithsForgeBlockEntity.Result result = forge.acceptWorkpiece(piece);
         if (result != SmithsForgeBlockEntity.Result.OK) {
+            WorkpieceTransfer.resync(player, forge);
             if (result == SmithsForgeBlockEntity.Result.WRONG_FAMILY) {
                 Feedback.fail(player, "result.wrong_family", forge.familyData().map(MaterialFamily::displayName).orElse(Component.literal("?")));
             } else {
@@ -426,6 +474,8 @@ public final class ForgeActions {
         if (holder.is(ModItems.HOT_WORKPIECE.get())) holder.shrink(1);
         else WorkpieceCodec.clearHeld(holder);
         for (ItemStack component : piece.process().unattachedStacks()) ItemHandlerHelper.giveItemToPlayer(player, component);
+        WorkpieceTransfer.commitSync(player, forge);
+        WorkpieceTransfer.log("recycle", piece, "hand." + hand.name(), "forge.molten", "ok");
         ServerLevel level = player.serverLevel();
         level.playSound(null, forge.getBlockPos(), SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.0F, 1.0F);
         WorkEvents.send(level, forge.getBlockPos(), WorkEvents.RECYCLE, player, hand, 0, StationLayout.TRAY_CENTER, 1F, 0, piece.id());
@@ -433,21 +483,21 @@ public final class ForgeActions {
     }
 
     static boolean isEmptyTongs(ItemStack stack) {
-        return stack.getItem() instanceof SmithingTongsItem && !WorkpieceCodec.isHolding(stack);
+        return WorkpieceTransfer.isEmptyTongs(stack);
     }
 
     @Nullable
     public static InteractionHand resolveEmptyTongsHand(ServerPlayer player, @Nullable InteractionHand preferred) {
-        if (preferred != null && isEmptyTongs(player.getItemInHand(preferred))) return preferred;
-        return findTongs(player, false);
+        return WorkpieceTransfer.resolveEmptyTongs(player, preferred);
     }
 
     @Nullable
     private static InteractionHand resolveAnyTongsHand(ServerPlayer player, @Nullable InteractionHand preferred) {
-        InteractionHand empty = resolveEmptyTongsHand(player, preferred);
-        if (empty != null) return empty;
-        if (preferred != null && player.getItemInHand(preferred).getItem() instanceof SmithingTongsItem) return preferred;
-        return findTongs(player, true);
+        if (preferred != null) {
+            return player.getItemInHand(preferred).getItem() instanceof SmithingTongsItem ? preferred : null;
+        }
+        InteractionHand empty = findTongs(player, false);
+        return empty != null ? empty : findTongs(player, true);
     }
 
     /** The hand holding tongs (loaded or empty as asked), main hand first. */
@@ -463,6 +513,13 @@ public final class ForgeActions {
     public static void onLogout(UUID player) {
         PENDING_RECYCLE.remove(player);
         PENDING_CANCEL.remove(player);
+        RECENT_REST_PLACE.remove(player);
+    }
+
+    public static void onServerStopping() {
+        PENDING_RECYCLE.clear();
+        PENDING_CANCEL.clear();
+        RECENT_REST_PLACE.clear();
     }
 
     private ForgeActions() {}

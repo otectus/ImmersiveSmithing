@@ -105,7 +105,7 @@ repositories {
 
 dependencies {
     // Required on both sides
-    compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}:api"
+    compileOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
     runtimeOnly "vazkii.patchouli:Patchouli:${patchouli_version}"
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 

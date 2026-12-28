@@ -100,16 +100,25 @@ public class SmithsAnvilBlockEntity extends BlockEntity {
         return workpiece == null ? new int[0] : workpiece.process().heatAt(clock, 1.0);
     }
 
+    /** Places a piece taken from tongs or a dropped item onto an unoccupied anvil; refuses if occupied. */
+    public boolean placeWorkpiece(WorkpieceData data) {
+        if (data == null || isOccupied()) return false;
+        ProcessState p = data.process().copy();
+        p.bake(clock, clock);
+        if (p.heatTick == ProcessState.ITEM_HELD || p.heatTick != clock) p.heatTick = clock;
+        this.workpiece = data.withProcess(p);
+        sync();
+        return true;
+    }
+
     /** Places a piece taken from tongs or a dropped item; its heat is re-based to this anvil's clock. */
     public void setWorkpiece(@Nullable WorkpieceData data) {
-        if (data != null) {
-            ProcessState p = data.process().copy();
-            p.bake(clock, clock);
-            if (p.heatTick == ProcessState.ITEM_HELD || p.heatTick != clock) p.heatTick = clock;
-            data = data.withProcess(p);
+        if (data == null) {
+            this.workpiece = null;
+            sync();
+            return;
         }
-        this.workpiece = data;
-        sync();
+        placeWorkpiece(data);
     }
 
     /** Stores a piece already re-based to this anvil's clock (after a blow, a flip or a fitting). */

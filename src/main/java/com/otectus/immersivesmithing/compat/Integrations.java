@@ -41,6 +41,7 @@ public final class Integrations {
     public static final String TWILIGHT_FOREST = "twilightforest";
     public static final String ICE_AND_FIRE = "iceandfire";
     public static final String CATACLYSM = "cataclysm";
+    public static final String BOTANIA = "botania";
     public static final String IRONS_SPELLBOOKS = "irons_spellbooks";
     public static final String SILENT_GEAR = "silentgear";
     public static final String TETRA = "tetra";
@@ -68,6 +69,7 @@ public final class Integrations {
             new Integration(TWILIGHT_FOREST, "The Twilight Forest", List.of(TWILIGHT_FOREST), false),
             new Integration(ICE_AND_FIRE, "Ice and Fire", List.of(ICE_AND_FIRE), false),
             new Integration(CATACLYSM, "L_Ender's Cataclysm", List.of(CATACLYSM), false),
+            new Integration(BOTANIA, "Botania", List.of(BOTANIA, "ironsbotany"), false),
             new Integration(IRONS_SPELLBOOKS, "Iron's Spells 'n Spellbooks", List.of(IRONS_SPELLBOOKS), false),
             new Integration(SILENT_GEAR, "Silent Gear", List.of(SILENT_GEAR), true),
             new Integration(TETRA, "Tetra", List.of(TETRA), true),
@@ -97,6 +99,7 @@ public final class Integrations {
             case TWILIGHT_FOREST -> ServerConfig.get(ServerConfig.TWILIGHT_FOREST_INTEGRATION);
             case ICE_AND_FIRE -> ServerConfig.get(ServerConfig.ICE_AND_FIRE_INTEGRATION);
             case CATACLYSM -> ServerConfig.get(ServerConfig.CATACLYSM_INTEGRATION);
+            case BOTANIA -> ServerConfig.get(ServerConfig.BOTANIA_INTEGRATION);
             case IRONS_SPELLBOOKS -> ServerConfig.get(ServerConfig.IRONS_SPELLBOOKS_INTEGRATION);
             case SILENT_GEAR -> ServerConfig.get(ServerConfig.SILENT_GEAR_INTEGRATION);
             case TETRA -> ServerConfig.get(ServerConfig.TETRA_INTEGRATION);
@@ -149,6 +152,7 @@ public final class Integrations {
             case TWILIGHT_FOREST -> "integrations.twilightForest = false";
             case ICE_AND_FIRE -> "integrations.iceAndFire = false";
             case CATACLYSM -> "integrations.cataclysm = false";
+            case BOTANIA -> "integrations.botania = false";
             case IRONS_SPELLBOOKS -> "integrations.ironsSpellbooks = false";
             case SILENT_GEAR -> "integrations.silentGear = false";
             case TETRA -> "integrations.tetra = false";

@@ -1,5 +1,6 @@
 package com.otectus.immersivesmithing.recipe;
 
+import com.otectus.immersivesmithing.compat.DurabilityRarityCompat;
 import com.otectus.immersivesmithing.registry.ModDataComponents;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -35,13 +36,22 @@ public final class UpgradeStackData {
         CustomData baseCustom = base.get(DataComponents.CUSTOM_DATA);
         if (baseCustom != null) {
             CompoundTag raw = baseCustom.copyTag();
-            if (raw.contains("ArmorDecoration")) {
-                CustomData existing = target.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-                CompoundTag into = existing.copyTag();
-                if (!into.contains("ArmorDecoration")) {
-                    into.put("ArmorDecoration", raw.get("ArmorDecoration").copy());
-                    target.set(DataComponents.CUSTOM_DATA, CustomData.of(into));
+            CustomData existing = target.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+            CompoundTag into = existing.copyTag();
+            boolean changed = false;
+            for (String key : java.util.List.of(
+                    "ArmorDecoration",
+                    "phantomInk", "AncientWill",
+                    "AncientWill_ahrim", "AncientWill_dharok", "AncientWill_guthan",
+                    "AncientWill_torag", "AncientWill_verac", "AncientWill_karil",
+                    "ironsbotany_mana")) {
+                if (raw.contains(key) && !into.contains(key)) {
+                    into.put(key, raw.get(key).copy());
+                    changed = true;
                 }
+            }
+            if (changed) {
+                target.set(DataComponents.CUSTOM_DATA, CustomData.of(into));
             }
         }
 
@@ -56,6 +66,7 @@ public final class UpgradeStackData {
         }
 
         copyModComponents(base, target);
+        DurabilityRarityCompat.preserveOnUpgrade(base, target);
 
         transferWear(base, target);
 

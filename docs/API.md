@@ -12,8 +12,9 @@ known recoverable content down. Fractional components are not direct melt source
 ## Smithing recipes
 
 Recipe type `immersive_smithing:smithing`. Recipes are ordinary Minecraft recipes, so they live in
-`data/<namespace>/recipe/` (any subfolder) and support NeoForge `neoforge:conditions`, for example `neoforge:mod_loaded`
-(and `immersive_smithing:spartan_type_enabled` when gating Spartan weapon types).
+`data/<namespace>/recipes/` on Forge `1.20.1` (`pack_format: 15`) or `data/<namespace>/recipe/` on NeoForge `1.21.1` (`pack_format: 48`, any subfolder),
+and support Forge `conditions` (`forge:mod_loaded`) or NeoForge `neoforge:conditions` (`neoforge:mod_loaded`, plus
+`immersive_smithing:spartan_type_enabled` when gating Spartan weapon types).
 They are synced to clients and shown in JEI.
 
 ```json
@@ -24,11 +25,12 @@ They are synced to clients and shown in JEI.
   "auxiliary": [
     { "ingredient": { "item": "minecraft:stick" }, "count": 2 }
   ],
-  "result": { "id": "examplemod:steel_pickaxe" },
+  "result": { "item": "examplemod:steel_pickaxe" },
   "anvil_pattern": "immersive_smithing:pickaxe",
   "process_profile": "immersive_smithing:pick_head"
 }
 ```
+*(On NeoForge `1.21.1`, use `"result": { "id": "examplemod:steel_pickaxe" }` with optional `"count"` and `"components"`.)*
 
 | Field | Required | Notes |
 |---|---|---|
@@ -36,13 +38,13 @@ They are synced to clients and shown in JEI.
 | `metal_units` | yes, except policy templates | Positive integer; an Epic policy template derives it from its active source. |
 | `source_policy` | no | `epic_knights` marks a reviewed item/family/pattern template. Every supported active native source resolves separately at reload; no static numeric cost is trusted. |
 | `auxiliary` | no | Non-metal ingredients taken from the smith's inventory when the plan is committed at the forge's tray. They wait in the job's escrow until the billet is drawn (cancelling the job hands them back exactly once) and are fitted at the anvil after the quench. `count` defaults to 1. With `"consume_equipment": true` the ingredient is a finished piece the recipe reworks (a netherite helmet becoming an ignitium helmet): it is matched by item, whatever its damage or quality, escrowed like any other auxiliary and replaced by the new piece with the quality of the new forging. |
-| `result` | yes | Standard 1.21.1 `ItemStack` JSON (`"id"`, optional `"count"` and `"components"`); components are kept on the finished item. |
+| `result` | yes | Standard item-stack JSON: `"item"` (with optional `nbt`) on `1.20.1`; `"id"` (with optional `"count"` and `"components"`) on `1.21.1`. Stack data/components are kept on the finished item. |
 | `forge_pattern` | no | Read and kept for compatibility. Since 1.3.0 it changes nothing: heating follows the material's `thermal` block and the process profile. |
 | `anvil_pattern` | no | Defaults to the closest pattern family for the result item. Chooses the [process profile](#process-profiles) unless `process_profile` names one. |
 | `process_profile` | no | 1.3.0. A process profile id that overrides the pattern's. An unknown id falls back to the pattern's profile; `/immersivesmithing process` reports it. |
 | `replaces` | no | Ids of the native recipes this recipe stands in for. While it is active they are disabled (with `replaceMetalEquipmentRecipes` on), and only they: other recipes for the same result are kept and reported. |
 | `derived_from` | no | Ids of native recipes this recipe follows without disabling them (a remake that adds no metal stays beside it). |
-| `keep_base_data` | no | Default `true`. Exactly one reserved `consume_equipment` stack supplies reviewed enchantments, display name/lore/color, repair cost, trim, heraldry and decorations. Target defaults win. Equal durability keeps exact damage; otherwise proportional wear rounds up. Fractional wear carries over. Arbitrary tags/capabilities and loaded ammo are not copied. The quench supplies new quality and maker; `false` creates the declared result. |
+| `keep_base_data` | no | Default `true`. Exactly one reserved `consume_equipment` stack supplies reviewed enchantments, display name/lore/color, repair cost, trim, heraldry (`BlockEntityTag.Patterns`/`Base` on `1.20.1`; `BANNER_PATTERNS`/`BASE_COLOR` on `1.21.1`), decorations (`ArmorDecoration`), Iron's Spells spell containers/upgrades/affinities, Botania Phantom Ink (`phantomInk`) and Ancient Wills (`AncientWill*`), Iron's Botany stored item mana (`ironsbotany_mana`), Apotheosis affixes/sockets, and Durability Rarity tiers (`rarity_class` and proportionally rescaled `rarity_max_durability`). Target defaults win. Equal durability keeps exact damage; otherwise proportional wear rounds up. Fractional wear carries over. Arbitrary tags/capabilities and loaded ammo are not copied. The quench supplies new quality and maker; `false` creates the declared result. |
 
 An explicit recipe always wins over automatic detection for the same result item. Results tagged
 `immersive_smithing:non_smithable_equipment` are ignored.
@@ -65,7 +67,7 @@ Per-source rules live at `data/<source namespace>/immersive_smithing/recipe_poli
 ```
 
 `native` vetoes replacement; `forge` permits the usual validation, never missing recipes or unsupported semantics.
-NeoForge conditions apply; malformed policies preserve the native route. External bridge ownership and explicit server
+Forge `conditions` (`1.20.1`) or NeoForge `neoforge:conditions` (`1.21.1`) apply; malformed policies preserve the native route. External bridge ownership and explicit server
 exclusions precede every provider or datapack rule. A fresh reload generation never restores removed recipes.
 In-flight sessions pin their recipe, cost, target assembly and escrow; new selections use the new snapshot.
 
@@ -76,7 +78,7 @@ source mappings. Secondary metals/plating are forfeited. No TFC or Greg fluid un
 
 ### Conditions
 
-Besides NeoForge's conditions (`neoforge:conditions`), `immersive_smithing:mod_version` is true when a mod is loaded and its version is in a
+Besides Forge `conditions` (`1.20.1`) and NeoForge `neoforge:conditions` (`1.21.1`, including `immersive_smithing:spartan_type_enabled`), `immersive_smithing:mod_version` is true when a mod is loaded and its version is in a
 Maven version range. Use it when another version of a mod reuses the same recipe ids with other ingredients:
 
 ```json
@@ -96,9 +98,9 @@ go back to the smith.
   "family": "examplemod:steel",
   "display_name": "material.examplemod.steel",
   "sources": [
-    { "tag": "c:ingots/steel", "units": 9 },
-    { "tag": "c:nuggets/steel", "units": 1 },
-    { "tag": "c:storage_blocks/steel", "units": 81 },
+    { "tag": "forge:ingots/steel", "units": 9 },
+    { "tag": "forge:nuggets/steel", "units": 1 },
+    { "tag": "forge:storage_blocks/steel", "units": 81 },
     { "item": "examplemod:steel_scrap", "units": 3 }
   ],
   "melt_time_multiplier": 1.0,
@@ -109,6 +111,7 @@ go back to the smith.
   "thermal": { "workable_min": 0.45, "optimal_min": 0.58, "optimal_max": 0.72, "workable_max": 0.80, "cooling": 1.0, "heating": 1.0 }
 }
 ```
+*(On NeoForge `1.21.1`, use `c:ingots/steel`, `c:nuggets/steel`, `c:storage_blocks/steel`, and `neoforge:conditions`.)*
 
 | Field | Required | Notes |
 |---|---|---|
@@ -124,11 +127,11 @@ go back to the smith.
 | `thermal` | no | 1.3.0. Heat bands of the metal on a 0..1 scale (1 is the hottest the forge reaches), ordered `workable_min < optimal_min < optimal_max < workable_max`, the optimal band at least 0.02 wide. `cooling` and `heating` (0.1 to 10) scale the base rates. Every field is optional; the defaults are the values shown. A metal without a `thermal` block uses its process profile's `heat` block, then these defaults. Game design, not metallurgy: a fantasy metal may have any ordered bands. |
 | `upgrade_policy` | no | Generic upgrade pricing: `shape` (default) uses the base's whole shape in this metal without consuming the base (vanilla netherite); `addition` consumes the exact base plus added metal. Epic Knights' recipe-level policy takes precedence: structural upgrades consume their bases, native plating retains its template, and only genuine netherite replacement follows this material policy. |
 
-Files support NeoForge `neoforge:conditions`. An item claimed by two families is ignored and reported as ambiguous.
+Files support Forge `conditions` (`1.20.1`) and NeoForge `neoforge:conditions` (`1.21.1`). An item claimed by two families is ignored and reported as ambiguous.
 
-When `autoDetectModdedMetals` is on, every `c:ingots/<metal>` tag that no definition covers becomes the
-family `c:<metal>`, with nuggets (1), storage blocks (81), raw materials (9) and raw storage blocks (81)
-taken from the matching `c:` tags. Its display name uses the key `material.c.<metal>`. Loaded datapack definitions and `ISmithingMaterialProvider` registrations resolve ahead of Overgeared preheated-ingot fallbacks.
+When `autoDetectModdedMetals` is on, every `forge:ingots/<metal>` tag (`1.20.1`) or `c:ingots/<metal>` tag (`1.21.1`) that no definition covers becomes the
+family `forge:<metal>` (or `c:<metal>`), with nuggets (1), storage blocks (81), raw materials (9) and raw storage blocks (81)
+taken from the matching `forge:` or `c:` tags. Its display name uses the key `material.forge.<metal>` (or `material.c.<metal>`). Loaded datapack definitions and `ISmithingMaterialProvider` registrations resolve ahead of Overgeared preheated-ingot fallbacks.
 
 ## Recycling overrides
 
@@ -146,8 +149,10 @@ Use `item` or `tag`. With `"recyclable": false` the items can never be melted do
 `immersive_smithing:non_recyclable` are excluded too.
 
 Recycling values are resolved in this order: exclusions, explicit smithing recipes, recycling overrides, analysis
-of the item's crafting recipe, then Java `IRecyclingValueProvider`s. The value returned is multiplied by
-`recyclingEfficiency` and never exceeds the recognised value.
+of the item's crafting recipe, then Java `IRecyclingValueProvider`s. When `recycling.scaleRecyclingByDurability = true` (default),
+damageable items scale by remaining durability via `floor(fullUnits * ((maxDamage - damage) / maxDamage) * recyclingEfficiency + 1e-9)`
+(items whose recovery rounds down to `0` cannot melt); when `false`, the value is `floor(fullUnits * recyclingEfficiency + 1e-9)`
+and never exceeds the recognised value.
 
 ## Coverage decisions
 
@@ -157,7 +162,7 @@ every item of a mod has one stated route.
 
 ```json
 {
-  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "examplemod" } ],
+  "conditions": [ { "type": "forge:mod_loaded", "modid": "examplemod" } ],
   "mod": "examplemod",
   "tested_version": "1.4.2",
   "policies": [
@@ -213,13 +218,14 @@ The Spartan Weaponry patterns are named after its weapon types (`immersive_smith
 `immersive_smithing:heavy_crossbow`, ... plus `club` and `cestus`). Their `categories` are Spartan's per-type item tags
 (`spartanweaponry:longswords`, ...), so add-ons that tag their weapons the same way get the matching pattern.
 
-Epic Fight and Simply Swords weapons use the same weapon-type patterns. Three more patterns, `twinblade`, `warglaive`
-and `chakram`, cover the Simply Swords shapes that have no Spartan counterpart. Each weapon-type pattern also lists an
-`immersive_smithing:<type>` item tag in its `categories`. There are 17 such tags: `longswords`, `greatswords`, `katanas`,
-`sabers`, `rapiers`, `daggers`, `parrying_daggers`, `spears`, `glaives`, `halberds`, `scythes`, `battleaxes`,
-`battle_hammers`, `cestusae`, `twinblades`, `warglaives` and `chakrams`. They hold the Epic Fight and Simply Swords
-weapons as optional entries, generated by `tools/generate_weapon_compat.py`. Another mod or a datapack can add its own
-weapons to them:
+Epic Fight, Simply Swords, and Simple Weapons (`1.20.1`) use the same weapon-type patterns. Five more patterns,
+`twinblade`, `warglaive`, `chakram` (Simply Swords) plus `katar` and `crowbill` (Simple Weapons), cover shapes that
+have no Spartan counterpart. Each weapon-type pattern also lists an `immersive_smithing:<type>` item tag in its
+`categories`. There are 19 such tags: `longswords`, `greatswords`, `katanas`, `sabers`, `rapiers`, `daggers`,
+`parrying_daggers`, `spears`, `glaives`, `halberds`, `scythes`, `battleaxes`, `battle_hammers`, `cestusae`, `katars`,
+`crowbills`, `twinblades`, `warglaives` and `chakrams`. They hold the Epic Fight, Simply Swords, and Simple Weapons
+weapons as optional entries, generated by `tools/generate_weapon_compat.py` / `tools/generate_simple_weapons_compat.py`.
+Another mod or a datapack can add its own weapons to them:
 
 - An Epic Fight tachi or uchigatana is a `katanas` weapon.
 - A Simply Swords cutlass is a `sabers` weapon, and a sai is a `parrying_daggers` weapon.
@@ -290,9 +296,9 @@ changes a piece in progress.
 | `assembly` | none | One entry per recipe auxiliary, in order (`auxiliary_index` must equal its position): the socket the component is fitted into at the anvil. At most 8. |
 
 Profiles are validated as a whole; a broken file is skipped with its reason in the log and the other profiles still load.
-Built-in profiles (namespace `immersive_smithing`): `straight_blade`, `short_blade`, `curved_blade`, `chopping_head`,
+Built-in profiles (15 total, namespace `immersive_smithing`): `straight_blade`, `short_blade`, `curved_blade`, `chopping_head`,
 `pick_head`, `digging_plate`, `hammer_head`, `polearm_head`, `armor_plate`, `shield_hardware`, `curved_thrown`,
-`ranged_hardware` and `generic`. Together they serve every built-in anvil pattern. A recipe is resolved in this order: its
+`ranged_hardware`, `katar_blade`, `beaked_head` and `generic`. Together they serve every built-in anvil pattern. A recipe is resolved in this order: its
 own `process_profile`, the profile listing its anvil pattern, the profile of the pattern its result classifies as, then
 `generic`. `/immersivesmithing process` writes `logs/immersive_smithing_process_report.txt` with every recipe's profile,
 how it was chosen and whether its workpiece profile exists.
@@ -323,6 +329,8 @@ a plain bar, so a datapack-only profile still works without art.
 
 ## Tags
 
+On Forge `1.20.1`, item tags live under `data/<ns>/tags/items/` and entity tags under `data/<ns>/tags/entity_types/`; on NeoForge `1.21.1`, use singular `data/<ns>/tags/item/` and `data/<ns>/tags/entity_type/`.
+
 | Tag | Meaning |
 |---|---|
 | `immersive_smithing:smithable_equipment` | Always a candidate for automatic detection. |
@@ -336,7 +344,7 @@ a plain bar, so a datapack-only profile still works without art.
 | `immersive_smithing:tongs`, `immersive_smithing:hammers` | The smithing tools. |
 | `immersive_smithing:quality_eligible` | Equipment the forge never makes that may still carry quality: it is graded as loot and can be refined at the grindstone (Simply Swords' runic and unique weapons, Epic Knights' gilded pieces and relics). Never adds a recipe. Entries of a mod whose integration is switched off are ignored. |
 | `immersive_smithing:compat/<integration>/quality_eligible`, `.../smithable_equipment`, `.../non_recyclable` | Generated entries of the built-in integrations (`epicknights`), included in the tags above. |
-| `immersive_smithing:<weapon type>` | The 17 weapon-type tags of the anvil patterns (`longswords`, `katanas`, ...); see [Anvil patterns](#anvil-patterns). |
+| `immersive_smithing:<weapon type>` | The 19 weapon-type tags of the anvil patterns (`longswords`, `katanas`, `katars`, `crowbills`, ...); see [Anvil patterns](#anvil-patterns). |
 | `immersive_smithing:weapon_scaled_projectiles` (entity types) | Thrown weapons whose damage already comes from the thrown stack's quality-adjusted attack damage, so efficacy is not applied a second time (Simply Swords' thrown swords and spears, including those its runic powers and unique weapons throw). |
 
 ## Automatic detection
@@ -379,7 +387,7 @@ Smithing-table upgrades (`minecraft:smithing_transform`) whose result is candida
 recipe are redirected too, when the addition is a single metal family (for example netherite from any mod). The
 template is never required. Under the addition metal's `shape` policy the cost is the base item's shape in that
 metal: the base's own smithing recipe if it has one (units scaled by the addition's unit value), otherwise its
-crafting recipe, where ingredients the base accepts as repair material (or `c:gems`/`c:ingots`) are the
+crafting recipe, where ingredients the base accepts as repair material (or `forge:gems`/`forge:ingots` on `1.20.1`, `c:gems`/`c:ingots` on `1.21.1`) are the
 material slots, other components stay auxiliary and a base shield is dismissed. A finished piece in that recipe counts
 with its own shape when that shape is gems or ingots: Epic Fight's diamond longsword is a diamond sword and two
 diamonds, so its netherite upgrade costs four ingots. A leather or cloth piece leaves the base without a metal shape.
@@ -410,21 +418,27 @@ with a single gold nugget) is skipped as "not predominantly metal" unless the re
 
 ## Built-in mod support
 
-Recipes for other mods live under `data/immersive_smithing/recipe/compat/<modid>/` and start with a
-`neoforge:mod_loaded` condition inside `neoforge:conditions`, so they are inert without that mod. Material definitions for other mods live under
-`immersive_smithing/materials/compat/<modid>/` with the same condition and give the metal a name, tint, melt rule and
-upgrade policy:
+Recipes for other mods live under `data/immersive_smithing/recipes/compat/<modid>/` (`1.20.1`) or
+`data/immersive_smithing/recipe/compat/<modid>/` (`1.21.1`) and start with a `forge:mod_loaded` (`conditions`) or
+`neoforge:mod_loaded` (`neoforge:conditions`) condition, so they are inert without that mod. Material definitions for
+other mods live under `immersive_smithing/materials/compat/<modid>/` with the same condition and give the metal a name,
+tint, melt rule and upgrade policy (`forge:*` family IDs on `1.20.1`, `c:*` on `1.21.1`):
 
 | Mod | Families | Notes |
 |---|---|---|
-| Cataclysm | `cataclysm:black_steel`, `cataclysm:ancient_metal`, `cataclysm:witherite`, `cataclysm:cursium`, `cataclysm:ignitium` | Cataclysm ships no `c:ingots` tags, so these are listed item by item. The three boss metals need lava and use the `addition` policy: an ignitium helmet costs one ingot plus the netherite helmet it reworks. Ignitium and cursium armour is unbreakable, so it is tagged `smithable_equipment` to count as equipment at all. |
-| Ice and Fire | `c:fire_dragonsteel`, `c:ice_dragonsteel`, `c:lightning_dragonsteel` | Lava only. The ids match the tags Spartan Fire adds, so recipes are the same with or without it. |
+| Cataclysm | `cataclysm:black_steel`, `cataclysm:ancient_metal`, `cataclysm:witherite`, `cataclysm:cursium`, `cataclysm:ignitium` | Cataclysm ships no `forge:ingots`/`c:ingots` tags, so these are listed item by item. The three boss metals need lava and use the `addition` policy: an ignitium helmet costs one ingot plus the netherite helmet it reworks. Ignitium and cursium armour is unbreakable, so it is tagged `smithable_equipment` to count as equipment at all. |
+| Ice and Fire | `forge:fire_dragonsteel`, `forge:ice_dragonsteel`, `forge:lightning_dragonsteel` (`c:*` on `1.21.1`) | Lava only. The ids match the tags Spartan Fire adds, so recipes are the same with or without it. |
 | Spartan Fire | recipes under `compat/spartanfire/` | Every dragonsteel weapon of all 24 Spartan types, generated by `tools/generate_spartan_compat.py --spartanfire <jar>`; follows the `integrations.spartanWeaponry` toggle. |
-| Iron's Spells 'n Spellbooks | `c:mithril`, `c:pyrium` | Pyrium needs lava and uses `addition`, so the hellrazor and legionnaire flamberge rework their loot base. The cloth wizard sets are tagged `non_smithable_equipment`; the netherite mage set is forged. |
-| Botania | `c:manasteel`, `c:terrasteel`, `c:elementium` | Terrasteel uses `addition`: terrasteel armour costs its three ingots plus the manasteel piece, as in Botania. |
-| Minecraft Comes Alive | `c:rose_gold` | Name and tint only. |
+| Iron's Spells 'n Spellbooks | `forge:mithril`, `forge:pyrium` (`c:*` on `1.21.1`) | Pyrium needs lava and uses `addition`, so the hellrazor and legionnaire flamberge rework their loot base. The cloth wizard sets are tagged `non_smithable_equipment`; the netherite mage set is forged. |
+| Botania & Iron's Botany | `forge:manasteel`, `forge:terrasteel`, `forge:elementium` (`c:*` on `1.21.1`) | Governed by `integrations.botania`. Terrasteel uses `addition`: terrasteel armour costs its three ingots plus the manasteel piece, preserving `phantomInk`, `AncientWill*`, and `ironsbotany_mana`. Manaweave robes are `non_smithable_equipment`; `botania:glass_pickaxe` and Iron's Botany non-forged mage gear/staves/wands are `quality_eligible`. |
+| The Twilight Forest | `twilightforest:ironwood`, `twilightforest:knightmetal`, `twilightforest:fiery` | Governed by `integrations.twilightForest`. `ironwood` preserves native starter enchantments; `fiery` requires lava without ignition and suppresses direct tear bypasses; `steeleaf` stays excluded. |
+| Advanced Netherite | `advancednetherite:netherite_iron`, `netherite_gold`, `netherite_emerald`, `netherite_diamond` | Governed by `integrations.advancedNetherite`. Lava only; bundled compat recipes consume base equipment and preserve base data. |
+| Silent Gear / Tetra / Tinkers' Construct | Companion metal families (`azure_silver`, `crimson_iron`, `blaze_gold`, `azure_electrum`, `crimson_steel`, `tyrian_steel`; plus Tinkers alloys on `1.20.1`) | Governed by `integrations.silentGear`, `tetra`, `tinkersConstruct`. Modular tools/parts stay isolated (`ModularGearCompat`) while companion ingots melt and cast. |
+| Overgeared & Mazu's Furnaces | Preheated ingot handoff & `>= 900 C` fuel / raw-ore rules | Governed by `integrations.overgeared` and `integrations.mazusFurnaces`; see [COMPATIBILITY.md](COMPATIBILITY.md). |
+| Simple Weapons (`1.20.1`) | `simplecorinthium:corinthium`, `forge:adamantite`, `forge:pendorite` + bundled `104`-item coverage | Governed by `integrations.simpleWeapons`; adds `katar_blade` and `beaked_head` profiles (`katar`, `crowbill` patterns). |
+| Minecraft Comes Alive | `forge:rose_gold` (`c:rose_gold` on `1.21.1`) | Name and tint only. |
 
-Fire Sticks, Lit It Up and Hardcore Torches fire starters ignite the forge (`forge_igniters`), and `#c:coal_coke`
+Fire Sticks, Lit It Up and Hardcore Torches fire starters ignite the forge (`forge_igniters`), and `#forge:coal_coke` (`#c:coal_coke` on `1.21.1`)
 is a forge fuel. Ars Nouveau robes, Ice and Fire sheep armour and elytra-like items are tagged non-smithable.
 
 Spartan Weaponry: every metal weapon of all 24 types (melee, throwing weapons, longbows, heavy crossbows) in copper,
@@ -448,7 +462,7 @@ versions are reported rather than silently claimed as tested. The server options
 them, nothing of it is forged, and its `quality_eligible` entries are ignored. Pieces that already carry quality keep
 it.
 
-- **Epic Fight and Epic Knights are curated.** Data under `recipe/compat/<modid>/` is generated from pinned jars by
+- **Epic Fight and Epic Knights are curated.** Data under `recipes/compat/<modid>/` is generated from pinned jars by
   `tools/generate_epic_compat.py`. Epic Knights policy templates resolve the currently loaded native sources at reload,
   producing separate recipes with exact `replaces` IDs, complete inputs and rational costs. Epic Fight retains its
   established bundled recipes. Automatic detection never runs on their items, so a piece the bundled data does not
@@ -512,8 +526,14 @@ price. The current wire format is network protocol 9 on both sides.
 
 ## Item data
 
-On NeoForge 1.21.1 finished items store quality, wear carry, maker's mark and recycling provenance in typed Data Components
-(while legacy 1.20.1 `minecraft:custom_data` `immersive_smithing` compounds remain readable on load):
+On Forge `1.20.1`, finished items keep quality and the maker's mark in the `immersive_smithing` compound of the stack's NBT tag:
+
+```
+immersive_smithing: { Version: 1, Forged: 1b, ForgeScore: 94, AnvilScore: 82, Faulty: 0b, Quality: "fine", DurabilityCarry: 0.4d,
+                      SmithName: "Otectus", SmithUUID: [I; ...], Signed: 1b }
+```
+
+On NeoForge `1.21.1`, finished items use typed `ModDataComponents` (while legacy `minecraft:custom_data` `immersive_smithing` compounds remain readable on load):
 
 - `immersive_smithing:quality`: `version`, `forged`, `forge_score`, `anvil_score`, `faulty`, `quality` (`"faulty"`..`"masterwork"`).
 - `immersive_smithing:durability_carry`: fractional wear remainder across blows (`double`).
@@ -521,26 +541,11 @@ On NeoForge 1.21.1 finished items store quality, wear carry, maker's mark and re
 - `immersive_smithing:recycling`: recorded `family` and `units` paid at the forge.
 - `immersive_smithing:held_workpiece`: workpiece record on tongs and `hot_workpiece`.
 
-Newly quenched pieces also write `immersive_smithing:recycling`: the material and units
-actually charged by the forge. Recycling takes the smaller of this amount and the normal recipe/provider value,
-then applies recycling efficiency. Old pieces without this component keep their existing recycling value because
-their original paid cost is unknown. A mismatched recorded material cannot be recycled as a different metal.
-Crafting repairs and remakes preserve the known input metal even with quality inheritance disabled; native
-smithing-table recipes copy components natively. Reforging writes a new paid amount at the quench.
+Newly quenched pieces also store `RecyclingFamily` and `RecyclingUnits` (`1.20.1` NBT) or `immersive_smithing:recycling` (`1.21.1` component): the material and units actually charged by the forge. Recycling takes the smaller of this amount and the normal recipe/provider value, scales by remaining durability when `recycling.scaleRecyclingByDurability = true` (default) via `floor(fullUnits * ((maxDamage - damage) / maxDamage) * recyclingEfficiency + 1e-9)` (items rounding down to `0` cannot melt), and applies `recyclingEfficiency`. Old pieces without these fields keep their existing recycling value because their original paid cost is unknown. A mismatched recorded material cannot be recycled as a different metal. Crafting repairs and remakes preserve the known input metal even with quality inheritance disabled; native smithing-table recipes copy the base's tag/components. Reforging writes a new paid amount at the quench.
 
-`makers_mark` is written when the piece is completed (at the quench, or when its last component is fitted). Cosmetic transformations preserve it; a structural
-forge upgrade writes the completing smith and resets the signature flag. A signed piece stores its title in
-`minecraft:custom_name` (non-italic, in the quality colour) and its inscription in `minecraft:lore`, so every tooltip
-mod shows them. Only the smith named in the mark can sign, by sneak-using the Smith's Anvil with the finished piece (with
-`signing.openAfterQuench` the screen also opens when the piece is collected); Faulty work is never signed. The server sanitises titles and
-inscriptions (formatting codes and control characters are stripped, lengths capped by the `signing` config).
+`SmithName` and `SmithUUID` (`immersive_smithing:makers_mark` on `1.21.1`) are written when the piece is completed (at the quench, or when its last component is fitted). Cosmetic transformations preserve them; a structural forge upgrade writes the completing smith and resets the signature flag. A signed piece stores its title as the vanilla `display.Name` (`1.20.1`) / `minecraft:custom_name` (`1.21.1`) (non-italic, in the quality colour) and its inscription as `display.Lore` (`1.20.1`) / `minecraft:lore` (`1.21.1`), so every tooltip mod shows them. Only the smith named in the mark can sign, by sneak-using the Smith's Anvil with the finished piece (with `signing.openAfterQuench` the screen also opens when the piece is collected); Faulty work is never signed. The server sanitises titles and inscriptions (formatting codes and control characters are stripped, lengths capped by the `signing` config).
 
-A stack without `immersive_smithing:quality` behaves exactly like Standard quality. Tongs and Hot Workpiece items store
-`immersive_smithing:held_workpiece` (`Version`, `TargetStack`, `RecipeId`, `MaterialFamily`, `MetalUnits`,
-`RecoverableUnits`, `ForgeScore`, `AnvilScore`, `Faulty`, `State`, `AnvilPattern` and schema version 3 `Process` including
-the frozen process profile, heat bands, per-zone `Heat`, holder clock, heat preparation, per-operation work/marks, face up,
-quench progress/control, and component sockets with their stacks). The same record is stored by the anvil, the
-forge's reheat rest and the trough.
+A stack without this compound (`1.20.1`) or `immersive_smithing:quality` (`1.21.1`) behaves exactly like Standard quality. Tongs and Hot Workpiece items carry `immersive_smithing.HeldWorkpiece` (`1.20.1`) or `immersive_smithing:held_workpiece` (`1.21.1`) with `Version`, `TargetStack`, `RecipeId`, `MaterialFamily`, `MetalUnits`, `RecoverableUnits`, `ForgeScore`, `AnvilScore`, `Faulty`, `State` (`FORGED` or `SHAPED`, the old two-state view, still written), `AnvilPattern` and, from schema version 3 (1.3.0), `Process`: the piece's work in progress (id, revision, stage `BILLET`/`SHAPING`/`SHAPED`/`QUENCHING`/`COOLED`/`FITTING`, the frozen process profile and heat bands, per-zone `Heat`, and the holder clock it was last written at, heat preparation, per-operation work, quality and marks, the face up, quench progress and control, and component sockets with their stacks). The same record is stored by the anvil, the forge's reheat rest and the trough.
 
 Schema version 2 separated recovery from the charged `MetalUnits`; version 1 without `RecoverableUnits` defaults to its
 saved paid units, capped against current recipe content on melting. Version 1 and 2 pieces are migrated when read: a
@@ -564,7 +569,9 @@ taking damage while focused, or when the station is removed; an idle World-view 
 A committed forge job belongs to its smith for `work.jobPrioritySeconds` after their last action on it; after that anyone in
 the workshop may work, draw or cancel it (a non-owner's cancel drops the escrow at the forge). Work keeps its own clock per
 holder: a station's piece changes only while its chunk is loaded, a piece in tongs cools as the item ticks, and nothing
-changes offline or unloaded. Network protocol is `9` (1.3.2: the work view's `FOCUS`, `RELEASE` and `FocusPacket`);
+changes offline or unloaded. Workpiece transfers across Smithing Tongs (including sneak-air unloading to a single `Hot Workpiece` inventory stack and right-click-air pickup), the forge billet tray, the lower front reheat rest, the anvil, and the trough run exclusively through `WorkpieceTransfer` preflight-and-commit transactions on the server, enforcing single authoritative ownership (`count == 1`), preserving process UUIDs across `ForgeJob.draw()`, refusing stacked tongs (`count > 1`) or occupied station overwrites, and syncing unreadable raw slot occupancy (`JobUnreadable`, `RestUnreadable`, `QuenchUnreadable`).
+
+Network protocol is `9` (1.3.2+: the work view's `FOCUS`, `RELEASE` and `FocusPacket`);
 clients and servers of other versions refuse each other at login.
 
 What the server tells clients is presentation only, never a score, an item or a permission:
@@ -605,14 +612,14 @@ client draws it and the server holds the station for the smith:
   asks.
 
 The camera is placed at the end of `Camera.setup` (`mixin/client/CameraMixin`, optional: where another camera mod keeps it
-from running, the view ends within a few frames and says so, and until the world is left no view is asked for). The
+from running, the view ends within a few frames and says so, and until the world is left no view is asked for; `FocusCoordinatorBridge` also coordinates shared close-up workstation focus cleanly when present). The
 player's body, its collision and every server check stay where the player stands. Wherever no view can be had, a use of
 the station goes on as in World view.
 
-Scenes are client resources, `assets/immersive_smithing/work_views/<station>.json` for `smiths_forge`, `smiths_anvil`,
+Scenes are client resources (`pack_format: 15` on Forge `1.20.1`; `pack_format: 34` for resource packs / `48` for datapacks on NeoForge `1.21.1`), `assets/immersive_smithing/work_views/<station>.json` for `smiths_forge`, `smiths_anvil`,
 `smiths_trough` and `smiths_grindstone` (`work/WorkViewScene` reads them). Points are `[x, y, z]` in the station's pixels,
 0 to 16 across the block with its model facing north (front at z = 0), turned with the block's facing; the client option
-`camera.side = LEFT` mirrors the shots across the middle.
+`camera.side = LEFT` mirrors the shots across the middle, and `camera.framing = LOWER` (vs default `STANDARD`) lowers the camera closer to eye level while validating sightlines to the work and front reheat rest.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -639,8 +646,7 @@ entries to a category (`"category": "immersive_smithing:<category>"`) or add a c
 `first_workshop`, `forge`, `anvil`, `finished`, `materials`, `atlas` and `help`. The book is generated from
 `tools/guide/content.py` by `tools/generate_guide.py`; edit the source, not the JSON.
 
-Other mods open it with Patchouli's API: `PatchouliAPI.get().openBookEntry(new ResourceLocation("immersive_smithing",
-"smithing_guide"), entry, page)`. Entry ids are stable: the 25 chapters of the 1.3.0 guide map to entries in
+Other mods open it with Patchouli's API: `PatchouliAPI.get().openBookEntry(id, entry, page)` (where `id` is `new ResourceLocation("immersive_smithing", "smithing_guide")` on `1.20.1` or `ResourceLocation.fromNamespaceAndPath("immersive_smithing", "smithing_guide")` on `1.21.1`). Entry ids are stable: the 25 chapters of the 1.3.0 guide map to entries in
 `guide/GuideData.ENTRIES` (chapter numbers stay valid: `ClientHooks.openGuide(n)`), and help links name pages by their
 `anchor`, never by number (`client/guide/HelpTopics`, checked by the generator and the client pack test).
 
@@ -663,9 +669,11 @@ Every card draws only what fits its page. Recipe, tag and process-list cards sho
 material, process, quality and settings cards say "This server", or "Example" while they show the mod's bundled data
 because the server's has not arrived. A card that cannot draw explains itself instead of breaking the page.
 
+When third-party Patchouli guidebooks (such as Botania's *Lexica Botanica* or Iron's Botany's *Chronicle of the Green Mage*) reference a `minecraft:crafting` or `minecraft:smithing` recipe suppressed in favour of an active `immersive_smithing:smithing` route, `PatchouliReplacedRecipes` (`PatchouliPageDoubleRecipeMixin` / `PatchouliPageDoubleRecipeRegistryMixin`) indexes the forged output item on the book entry for search/lookup, suppresses false-positive missing-recipe startup warnings, and renders an inline Smith's Forge summary card showing metal unit cost and auxiliary component tooltips in place of a blank recipe slot.
+
 ## Demonstrations (Ponder)
 
-The demonstrations are Ponder scenes (Ponder 1.0.91, optional and client-only; players get it with Create, and without it
+The demonstrations are Ponder scenes (Ponder `1.0.91` on `1.20.1` or `1.0.69` + Flywheel `1.0.7` on `1.21.1`, optional and client-only; players get it with Create on `1.20.1`, and without it
 the guide's Watch buttons are off): one per lesson in
 `guide/Lessons`, with the scene id `immersive_smithing:<lesson>`. They are listed under their items (stations, every tier
 of tongs and hammers, the hot workpiece, the guide) and in six topic tags (`immersive_smithing:first_workshop`, `forge`,
@@ -689,7 +697,7 @@ warning. The mapping changes which demonstration help and the browser offer; not
 
 ## Events
 
-`com.otectus.immersivesmithing.api.event.ItemSmithedEvent` is posted on `NeoForge.EVENT_BUS` (server side, not cancellable)
+`com.otectus.immersivesmithing.api.event.ItemSmithedEvent` is posted on the Forge bus (`MinecraftForge.EVENT_BUS` on `1.20.1`; `NeoForge.EVENT_BUS` on `1.21.1`, server side, not cancellable)
 once per finished piece, when it is completed: at the trough as it is lifted from a correct quench (pieces without
 components, and pieces forged before 1.3.0), or at the anvil when its last component is fitted. Quality and the maker's
 mark are already written and the piece has not reached its output or the inventory. It carries the smith, the live result
@@ -721,6 +729,11 @@ one-slot container, so mods that reward crafting see forged items.
 | `ISmithingAssistSource` | `assist_source` | 1.1.0. Per-player assistance (`SmithingStation`). Answers multiply, clamped to `1.0..minigames.maxAssistTimeMultiplier`. Since 1.3.0 the `ANVIL` answer divides the hammer's recovery time between blows (never below four ticks); `FORGE` is not asked. Applied by the server; nothing is sent to clients. |
 
 ```java
+// Forge 1.20.1:
+InterModComms.sendTo("immersive_smithing", ImmersiveSmithingAPI.IMC_CLASSIFIER,
+        () -> (IEquipmentClassifier) stack -> stack.is(MY_GLAIVES) ? new ResourceLocation("immersive_smithing", "generic_weapon") : null);
+
+// NeoForge 1.21.1:
 InterModComms.sendTo("immersive_smithing", ImmersiveSmithingAPI.IMC_CLASSIFIER,
         () -> (IEquipmentClassifier) stack -> stack.is(MY_GLAIVES) ? ResourceLocation.fromNamespaceAndPath("immersive_smithing", "generic_weapon") : null);
 ```

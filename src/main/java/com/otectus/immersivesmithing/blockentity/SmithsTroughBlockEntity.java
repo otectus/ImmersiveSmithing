@@ -52,6 +52,7 @@ public class SmithsTroughBlockEntity extends BlockEntity {
     private WorkpieceData quench;
     @Nullable
     private CompoundTag quenchRaw;
+    private boolean quenchUnreadableClient;
     private int lowerTicks;
     private boolean immersed;
     @Nullable
@@ -129,7 +130,11 @@ public class SmithsTroughBlockEntity extends BlockEntity {
     }
 
     public boolean occupied() {
-        return quench != null || quenchRaw != null;
+        return quench != null || quenchRaw != null || quenchUnreadableClient;
+    }
+
+    public boolean hasUnreadableQuench() {
+        return quenchRaw != null || quenchUnreadableClient;
     }
 
     public boolean immersed() {
@@ -293,31 +298,38 @@ public class SmithsTroughBlockEntity extends BlockEntity {
         tag.putInt("Reserved", reservedWater);
         if (quench != null) tag.put("Quench", WorkpieceCodec.save(quench, registries));
         else if (quenchRaw != null && full) tag.put("Quench", quenchRaw);
+        else if ((quenchRaw != null || quenchUnreadableClient) && !full) tag.putBoolean("QuenchUnreadable", true);
         tag.putInt("Lower", lowerTicks);
         tag.putBoolean("Immersed", immersed);
         if (quencher != null) tag.putUUID("Quencher", quencher);
         tag.putLong("Clock", clock);
         tag.putInt("Instance", instanceId);
+        if (!full) tag.putBoolean("Partial", true);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        boolean full = !tag.getBoolean("Partial");
         water = Math.max(0, tag.getInt("Water"));
         reservedWater = Math.max(0, Math.min(water, tag.getInt("Reserved")));
         quench = null;
         quenchRaw = null;
+        quenchUnreadableClient = false;
         if (tag.contains("Quench", Tag.TAG_COMPOUND)) {
             WorkpieceCodec.Read read = WorkpieceCodec.read(tag.getCompound("Quench"), registries);
             if (read.ok()) quench = read.data();
-            else quenchRaw = tag.getCompound("Quench").copy();
+            else if (full) quenchRaw = tag.getCompound("Quench").copy();
+            else quenchUnreadableClient = true;
+        } else if (!full && tag.getBoolean("QuenchUnreadable")) {
+            quenchUnreadableClient = true;
         }
         lowerTicks = Math.max(0, tag.getInt("Lower"));
         immersed = tag.getBoolean("Immersed");
         quencher = tag.hasUUID("Quencher") ? tag.getUUID("Quencher") : null;
         clock = Math.max(0, tag.getLong("Clock"));
         if (tag.contains("Instance", Tag.TAG_INT)) instanceId = tag.getInt("Instance");
-        if (quench == null && quenchRaw == null) reservedWater = 0;
+        if (quench == null && quenchRaw == null && !quenchUnreadableClient) reservedWater = 0;
     }
 
     @Override

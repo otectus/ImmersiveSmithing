@@ -26,7 +26,9 @@
   "client": [
     "client.CameraMixin",
     "client.HumanoidModelMixin",
-    "client.ItemInHandLayerMixin"
+    "client.ItemInHandLayerMixin",
+    "client.PatchouliPageDoubleRecipeMixin",
+    "client.PatchouliPageDoubleRecipeRegistryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

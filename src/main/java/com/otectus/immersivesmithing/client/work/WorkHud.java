@@ -1,15 +1,21 @@
 package com.otectus.immersivesmithing.client.work;
 
+import com.otectus.immersivesmithing.block.SmithsGrindstoneBlock;
 import com.otectus.immersivesmithing.blockentity.SmithsAnvilBlockEntity;
+import com.otectus.immersivesmithing.client.GrindstonePreviews;
+import com.otectus.immersivesmithing.client.guide.KnowledgeView;
 import com.otectus.immersivesmithing.client.station.StationFocus;
 import com.otectus.immersivesmithing.blockentity.SmithsForgeBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsGrindstoneBlockEntity;
 import com.otectus.immersivesmithing.blockentity.SmithsTroughBlockEntity;
 import com.otectus.immersivesmithing.config.ClientConfig;
+import com.otectus.immersivesmithing.config.ServerConfig;
 import com.otectus.immersivesmithing.material.MaterialUnits;
 import com.otectus.immersivesmithing.quality.QualityData;
+import com.otectus.immersivesmithing.quality.QualityEligibility;
 import com.otectus.immersivesmithing.work.AnvilActions;
 import com.otectus.immersivesmithing.work.ForgeJob;
+import com.otectus.immersivesmithing.work.GrindstoneActions;
 import com.otectus.immersivesmithing.work.ProcessProfile;
 import com.otectus.immersivesmithing.work.ProcessState;
 import com.otectus.immersivesmithing.work.QuenchRules;
@@ -25,6 +31,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -178,7 +189,9 @@ public final class WorkHud {
             case FORGE -> {
                 if (!(be instanceof SmithsForgeBlockEntity forge)) break;
                 ForgeJob job = forge.job();
-                if (job != null) {
+                if (forge.hasUnreadableJob()) {
+                    out.add(Line.text(Component.translatable("message.immersive_smithing.job_unreadable"), WARN));
+                } else if (job != null) {
                     out.add(Line.text(Component.translatable("hud.immersive_smithing.billet", job.target.getHoverName()), TEXT));
                     ThermalProfile.HeatBand band = job.thermal.band(ThermalRules.coolest(job.heat));
                     MutableComponent heat = Component.translatable("hud.immersive_smithing.heat", HeatColors.bandName(band));
@@ -201,22 +214,43 @@ public final class WorkHud {
                             out.add(Line.text(Component.translatable("hud.immersive_smithing.needs_heat"), WARN));
                         }
                         out.add(Line.text(Component.translatable("hud.immersive_smithing.loaded", MaterialUnits.describe(forge.depositUnits())), DIM));
-                    } else if (recipe == null) {
+                    } else if (recipe == null && !forge.restOccupied()) {
                         out.add(Line.text(Component.translatable(forge.isReady() ? "hud.immersive_smithing.no_plan" : "hud.immersive_smithing.forge_empty"), TEXT));
+                    } else if (recipe == null && forge.isReady()) {
+                        out.add(Line.text(Component.translatable("hud.immersive_smithing.no_plan"), TEXT));
                     }
                     if (forge.moltenUnits() > 0 || forge.isReady() || recipe != null) {
                         out.add(Line.text(Component.translatable("hud.immersive_smithing.molten", MaterialUnits.describe(forge.moltenUnits())), DIM));
                     }
                 }
                 out.add(new Line(Component.translatable("hud.immersive_smithing.air"), TEXT, forge.air() / 1000F, 0xFF9AC8FF, null, new int[0]));
+                WorkpieceData rest = forge.rest();
                 boolean lit = forge.getBlockState().hasProperty(com.otectus.immersivesmithing.block.SmithsForgeBlock.LIT)
                         && forge.getBlockState().getValue(com.otectus.immersivesmithing.block.SmithsForgeBlock.LIT);
-                if (!lit && (job != null || forge.rest() != null)) out.add(Line.text(Component.translatable("hud.immersive_smithing.fire_out"), WARN));
-                WorkpieceData rest = forge.rest();
+                if (job != null || rest != null) {
+                    ResourceLocation activeFamily = job != null ? job.family : rest.family();
+                    KnowledgeView.Material mat = KnowledgeView.material(activeFamily);
+                    TagKey<Item> reqTag = mat != null && mat.fuelTag() != null ? ItemTags.create(mat.fuelTag()) : null;
+                    boolean hasAnyFuel = forge.hasLava() || !forge.fuel().isEmpty() || !forge.burningFuel().isEmpty();
+                    if (reqTag != null && hasAnyFuel && !forge.heatSourceAllows(reqTag)) {
+                        out.add(Line.text(Component.translatable("hud.immersive_smithing.wrong_fuel",
+                                mat != null ? mat.name() : Component.literal(activeFamily.getPath())), WARN));
+                    } else if (!lit && !forge.hasLava()) {
+                        out.add(Line.text(Component.translatable(hasAnyFuel ? "hud.immersive_smithing.fire_out" : "hud.immersive_smithing.no_fuel"), WARN));
+                    }
+                }
                 if (rest != null) {
-                    ThermalProfile.HeatBand band = rest.process().thermal.band(ThermalRules.coolest(rest.process().heat));
-                    out.add(Line.text(Component.translatable("hud.immersive_smithing.on_rest", rest.target().getHoverName(), HeatColors.bandName(band)),
-                            HeatColors.bandColor(band)));
+                    ProcessState rp = rest.process();
+                    int coolest = ThermalRules.coolest(rp.heat);
+                    ThermalProfile.HeatBand band = rp.thermal.band(coolest);
+                    MutableComponent restLine = Component.translatable("hud.immersive_smithing.on_rest", rest.target().getHoverName(), HeatColors.bandName(band));
+                    if (numbers) restLine.append(" (" + percent(ThermalRules.mean(rp.heat)) + ")");
+                    out.add(new Line(restLine, HeatColors.bandColor(band), -1, 0, rp.thermal, rp.heat.clone()));
+                    if (rp.thermal.workable(coolest)) {
+                        out.add(Line.text(Component.translatable("hud.immersive_smithing.rest_ready"), GOOD));
+                    }
+                } else if (forge.hasUnreadableRest()) {
+                    out.add(Line.text(Component.translatable("message.immersive_smithing.workpiece_unreadable"), WARN));
                 }
             }
             case ANVIL -> {
@@ -225,6 +259,10 @@ public final class WorkHud {
                     QualityData q = QualityData.get(anvil.output()).orElse(null);
                     out.add(Line.text(Component.translatable("hud.immersive_smithing.finished", anvil.output().getHoverName(),
                             q != null ? q.quality().displayName() : Component.empty()), GOOD));
+                    break;
+                }
+                if (anvil.hasUnreadableOutput() || anvil.hasUnreadablePiece()) {
+                    out.add(Line.text(Component.translatable("message.immersive_smithing.workpiece_unreadable"), WARN));
                     break;
                 }
                 WorkpieceData piece = anvil.workpiece();
@@ -275,6 +313,10 @@ public final class WorkHud {
             }
             case TROUGH -> {
                 if (!(be instanceof SmithsTroughBlockEntity trough)) break;
+                if (trough.hasUnreadableQuench()) {
+                    out.add(Line.text(Component.translatable("message.immersive_smithing.workpiece_unreadable"), WARN));
+                    break;
+                }
                 WorkpieceData piece = trough.quenchPiece();
                 if (piece == null) {
                     out.add(Line.text(Component.translatable("message.immersive_smithing.trough_status", trough.quenchesLeft()), TEXT));
@@ -291,13 +333,70 @@ public final class WorkHud {
                 }
             }
             case GRINDSTONE -> {
-                if (!(be instanceof SmithsGrindstoneBlockEntity stone) || stone.piece().isEmpty()) break;
-                out.add(Line.text(Component.translatable("hud.immersive_smithing.grinding", stone.piece().getHoverName()), TEXT));
-                QualityData q = QualityData.get(stone.piece()).orElse(null);
-                Component grade = q == null ? Component.translatable("quality.immersive_smithing.standard")
-                        : (stone.efficacy() ? q.efficacyQuality() : q.durabilityQuality()).displayName();
-                out.add(Line.text(Component.translatable("hud.immersive_smithing.aspect",
-                        com.otectus.immersivesmithing.work.GrindstoneActions.aspectName(stone.efficacy()), grade), TEXT));
+                if (!(be instanceof SmithsGrindstoneBlockEntity stone)) break;
+                if (stone.hasUnreadablePiece()) {
+                    out.add(Line.text(Component.translatable("message.immersive_smithing.workpiece_unreadable"), WARN));
+                    break;
+                }
+                ItemStack piece = stone.piece();
+                if (piece.isEmpty()) break;
+                out.add(Line.text(Component.translatable("hud.immersive_smithing.grinding", piece.getHoverName()), TEXT));
+                if (!ServerConfig.get(ServerConfig.ENABLE_SMITH_GRINDSTONE)) {
+                    out.add(Line.text(Component.translatable("message.immersive_smithing.grindstone_disabled"), WARN));
+                    break;
+                }
+                QualityData existing = QualityData.get(piece).orElse(null);
+                boolean ungraded = existing == null;
+                QualityData q = existing != null ? existing : (QualityEligibility.canCarryQuality(piece) ? QualityEligibility.neutral() : null);
+                if (q == null) {
+                    out.add(Line.text(Component.translatable("hud.immersive_smithing.grindstone_ineligible"), WARN));
+                    break;
+                }
+                if (q.faulty()) {
+                    out.add(Line.text(Component.translatable("jade.immersive_smithing.grindstone.faulty"), WARN));
+                    break;
+                }
+                if (ungraded) {
+                    out.add(Line.text(Component.translatable("jade.immersive_smithing.grindstone.ungraded"), DIM));
+                }
+                boolean efficacy = stone.efficacy();
+                int score = efficacy ? q.anvilScore() : q.forgeScore();
+                Component aspect = GrindstoneActions.aspectName(efficacy);
+                Component curGrade = (efficacy ? q.efficacyQuality() : q.durabilityQuality()).displayName();
+                if (score >= 100) {
+                    out.add(Line.text(Component.translatable("hud.immersive_smithing.grindstone_capped", aspect, curGrade), GOOD));
+                    long curPct = GrindstoneActions.effectPercent(piece, q, efficacy);
+                    if (curPct > 0) {
+                        out.add(Line.text(Component.translatable(efficacy ? "hud.immersive_smithing.grindstone_effect_capped_efficacy"
+                                : "hud.immersive_smithing.grindstone_effect_capped_durability", curPct), DIM));
+                    } else {
+                        out.add(Line.text(Component.translatable("tooltip.immersive_smithing.native_defence"), DIM));
+                    }
+                } else {
+                    int next = Math.min(100, score + ServerConfig.get(ServerConfig.GRINDSTONE_SCORE_STEP));
+                    QualityData projected = efficacy ? q.withAnvilScore(next) : q.withForgeScore(next);
+                    Component nextGrade = (efficacy ? projected.efficacyQuality() : projected.durabilityQuality()).displayName();
+                    out.add(Line.text(Component.translatable("hud.immersive_smithing.grindstone_step", aspect, score, next, nextGrade), TEXT));
+                    if (q.quality() != projected.quality()) {
+                        out.add(Line.text(Component.translatable("hud.immersive_smithing.grindstone_overall",
+                                q.quality().displayName(), projected.quality().displayName()), GOOD));
+                    }
+                    long curPct = GrindstoneActions.effectPercent(piece, q, efficacy);
+                    long nextPct = GrindstoneActions.effectPercent(piece, projected, efficacy);
+                    if (curPct > 0 && nextPct > 0) {
+                        out.add(Line.text(Component.translatable(efficacy ? "hud.immersive_smithing.grindstone_effect_efficacy"
+                                : "hud.immersive_smithing.grindstone_effect_durability", curPct, nextPct), DIM));
+                    } else {
+                        out.add(Line.text(Component.translatable("tooltip.immersive_smithing.native_defence"), DIM));
+                    }
+                    int cost = GrindstonePreviews.current(level, pos, piece)
+                            .map(p -> efficacy ? p.efficacyCost() : p.durabilityCost())
+                            .orElseGet(() -> SmithsGrindstoneBlock.levelCost(score));
+                    boolean enoughXp = Minecraft.getInstance().player == null
+                            || Minecraft.getInstance().player.getAbilities().instabuild
+                            || Minecraft.getInstance().player.experienceLevel >= cost;
+                    out.add(Line.text(Component.translatable("hud.immersive_smithing.grindstone_cost", cost), enoughXp ? GOOD : WARN));
+                }
                 if (stone.contact() != null) {
                     out.add(new Line(Component.translatable("hud.immersive_smithing.pass"), TEXT, stone.contactTicks() / (float) Math.max(1, stone.passTicks()),
                             0xFFFFD080, null, new int[0]));

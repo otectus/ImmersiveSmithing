@@ -114,6 +114,7 @@ public final class ServerConfig {
     public static final ModConfigSpec.BooleanValue TWILIGHT_FOREST_INTEGRATION;
     public static final ModConfigSpec.BooleanValue ICE_AND_FIRE_INTEGRATION;
     public static final ModConfigSpec.BooleanValue CATACLYSM_INTEGRATION;
+    public static final ModConfigSpec.BooleanValue BOTANIA_INTEGRATION;
     public static final ModConfigSpec.BooleanValue IRONS_SPELLBOOKS_INTEGRATION;
     public static final ModConfigSpec.BooleanValue SILENT_GEAR_INTEGRATION;
     public static final ModConfigSpec.BooleanValue TETRA_INTEGRATION;
@@ -339,6 +340,8 @@ public final class ServerConfig {
                 .define("iceAndFire", true);
         CATACLYSM_INTEGRATION = b.comment("Enable built-in metal families and equipment compatibility for L_Ender's Cataclysm.")
                 .define("cataclysm", true);
+        BOTANIA_INTEGRATION = b.comment("Enable built-in metal families, upgrade state preservation and equipment compatibility for Botania and Iron's Botany.")
+                .define("botania", true);
         IRONS_SPELLBOOKS_INTEGRATION = b.comment("Enable spell data preservation and equipment compatibility for Iron's Spells 'n Spellbooks.")
                 .define("ironsSpellbooks", true);
         SILENT_GEAR_INTEGRATION = b.comment("Isolate modular Silent Gear items from smithing quality and recycling while supporting its metal ingots.")

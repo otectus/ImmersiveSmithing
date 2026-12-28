@@ -127,10 +127,13 @@ public final class WorldViewInput {
             return piece.stage().quenched() && piece.process().needsFitting() && main.isEmpty();
         }
         if (be instanceof SmithsForgeBlockEntity forge) {
-            if (forge.job() == null) return false;
+            StationLayout.ForgePart part = StationLayout.forgePart(local);
+            if (part == StationLayout.ForgePart.BOOK) return false;
             InteractionHand tongsHand = hand(player, SmithingTongsItem.class);
-            return tongsHand != null && !WorkpieceCodec.isHolding(player.getItemInHand(tongsHand))
-                    && StationLayout.forgePart(local) != StationLayout.ForgePart.BOOK;
+            if (tongsHand == null || WorkpieceCodec.isHolding(player.getItemInHand(tongsHand))) return false;
+            if (forge.job() != null) return true;
+            WorkpieceData rest = forge.rest();
+            return rest != null && !rest.process().thermal.workable(com.otectus.immersivesmithing.work.ThermalRules.coolest(rest.process().heat));
         }
         if (be instanceof SmithsTroughBlockEntity trough) {
             InteractionHand tongsHand = hand(player, SmithingTongsItem.class);

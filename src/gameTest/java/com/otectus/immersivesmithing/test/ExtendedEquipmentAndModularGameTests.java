@@ -80,10 +80,23 @@ public final class ExtendedEquipmentAndModularGameTests {
             ItemStack base = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "wizard_helmet")));
             if (!base.isEmpty()) {
                 base.set(DataComponents.CUSTOM_NAME, Component.literal("Archmage"));
+                net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, base, tag -> {
+                    tag.putBoolean("phantomInk", true);
+                    tag.putBoolean("AncientWill_ahrim", true);
+                    tag.putInt("ironsbotany_mana", 25000);
+                    tag.putString("UntrustedNoise", "drop");
+                });
                 ItemStack upgraded = new ItemStack(mageHelm);
                 UpgradeStackData.transfer(base, upgraded);
-                h.assertTrue(upgraded.is(mageHelm) && upgraded.has(DataComponents.CUSTOM_NAME),
-                        "UpgradeStackData.transfer completes cleanly for ISB armor");
+                net.minecraft.nbt.CompoundTag custom = upgraded.getOrDefault(DataComponents.CUSTOM_DATA,
+                        net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+                h.assertTrue(upgraded.is(mageHelm)
+                                && upgraded.has(DataComponents.CUSTOM_NAME)
+                                && custom.getBoolean("phantomInk")
+                                && custom.getBoolean("AncientWill_ahrim")
+                                && custom.getInt("ironsbotany_mana") == 25000
+                                && !custom.contains("UntrustedNoise"),
+                        "UpgradeStackData.transfer preserves ISB, Botania and Iron's Botany metadata while dropping untrusted keys");
             }
         }
 

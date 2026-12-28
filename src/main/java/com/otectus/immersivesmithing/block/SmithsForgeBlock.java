@@ -288,10 +288,18 @@ public class SmithsForgeBlock extends BaseEntityBlock {
     }
 
     private void describe(ServerPlayer player, SmithsForgeBlockEntity forge) {
+        if (forge.hasUnreadableJob()) {
+            Feedback.fail(player, "job_unreadable");
+            return;
+        }
         com.otectus.immersivesmithing.work.ForgeJob job = forge.job();
         if (job != null) {
             Feedback.info(player, "forge_status_job", job.target.getHoverName(), Component.translatable("heat.immersive_smithing."
                     + job.thermal.band(com.otectus.immersivesmithing.work.ThermalRules.coolest(job.heat)).key()));
+            return;
+        }
+        if (forge.restOccupied()) {
+            ForgeActions.describeRest(player, forge);
             return;
         }
         if (forge.isEmpty()) {

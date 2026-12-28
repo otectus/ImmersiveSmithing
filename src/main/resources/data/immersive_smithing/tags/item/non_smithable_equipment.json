@@ -180,6 +180,22 @@
       "required": false
     },
     {
+      "id": "botania:manaweave_helmet",
+      "required": false
+    },
+    {
+      "id": "botania:manaweave_chestplate",
+      "required": false
+    },
+    {
+      "id": "botania:manaweave_leggings",
+      "required": false
+    },
+    {
+      "id": "botania:manaweave_boots",
+      "required": false
+    },
+    {
       "id": "ars_nouveau:arcanist_hood",
       "required": false
     },

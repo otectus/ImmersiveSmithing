@@ -6,17 +6,17 @@ Immersive Smithing replaces crafting-table metal gear assembly with hands-on smi
 
 Install **Immersive Smithing**, **Patchouli**, and **GeckoLib 4** on both the client and the server. Network protocol is **`9`**; clients and servers must match.
 
-| Component | Version | Side | Required | Notes |
-| --- | --- | --- | --- | --- |
-| Minecraft | `1.21.1` | Both | Yes | — |
-| NeoForge | `21.1.268` (`21.1.150`+) | Both | Yes | Java 21 required |
-| Immersive Smithing | `1.3.4` | Both | Yes | Mod ID `immersive_smithing` |
-| Patchouli | `1.21.1-93-NEOFORGE` | Both | Yes | Powers the in-game Smithing Guide |
-| GeckoLib 4 | `4.8.3` (`[4.8.3,5.0)`) | Both | Yes | 3D tools, forge bellows, and grindstone wheel |
-| JEI | `19.44.0.403` | Both (or Client) | Optional | Displays all smithing recipes and hides replaced crafting recipes |
-| Jade | `15.0.5` | Both | Optional | Block overlays for station contents, heat, and grindstone XP quotes |
-| Ponder | `1.0.69` (`[1.0.0,2.0)`) | Client | Optional | Enables in-guide *Watch* demonstrations |
-| playerAnimator | `2.0.4+1.21.1` (`[2.0.0,3.0)`) | Client | Optional | Two-handed smithing body animations at stations |
+| Component | Forge `1.20.1` | NeoForge `1.21.1` | Side | Required | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Minecraft | `1.20.1` | `1.21.1` | Both | Yes | — |
+| Loader / Java | Forge `47.4.23` (`[47,)`), Java 17 | NeoForge `21.1.268` (`[21.1.150,21.2)`), Java 21 | Both | Yes | — |
+| Immersive Smithing | `1.3.6` | `1.3.6` | Both | Yes | Mod ID `immersive_smithing` |
+| Patchouli | `1.20.1-85-FORGE` (`[1.20.1-85-FORGE,1.20.1-86)`) | `1.21.1-93-NEOFORGE` (`[1.21-87-NEOFORGE,)`) | Both | Yes | Powers the in-game Smithing Guide |
+| GeckoLib 4 | `4.8.4` (`[4.8.4,4.9)`) | `4.8.3` (`[4.8.3,5.0)`) | Both | Yes | 3D tools, forge bellows, and grindstone wheel |
+| JEI | `15.20.0.135` (`[15.0,)`) | `19.44.0.403` (`[19,)`) | Both (or Client) | Optional | Displays all smithing recipes and hides replaced crafting recipes |
+| Jade | `11.13` | `15.0.5` | Both | Optional | Block overlays for station contents, heat, and grindstone XP quotes |
+| Ponder | `1.0.91` (`[1.0.91,1.1)`, bundled with Create `6.0.8` + Flywheel `1.0.5`) | `1.0.69` (`[1.0.0,2.0)`) + Flywheel `1.0.7` | Client | Optional | Enables in-guide *Watch* demonstrations |
+| playerAnimator | `1.0.2-rc1+1.20` (`[1.0.2-rc1,1.0.3)`) | `2.0.4+1.21.1` (`[2.0.0,3.0)`) | Client | Optional | Two-handed smithing body animations at stations |
 
 Without **Ponder**, the Smithing Guide still opens and works normally, with its *Watch* buttons hidden. Without **playerAnimator**, players use the ordinary vanilla swing animations.
 
@@ -26,12 +26,12 @@ Start by crafting **Stone Smithing Tongs**, a **Stone Smithing Hammer**, and the
 
 ### Station crafting recipes
 
-**Smith's Forge** (5 Bricks, 1 Furnace, 3 Stone Crafting Materials such as Cobblestone, Blackstone, or Cobbled Deepslate):
+**Smith's Forge** (5 Brick Blocks, 1 Furnace, 3 Stone Crafting Materials such as Cobblestone, Blackstone, or Cobbled Deepslate — or an alternate `smiths_forge_from_bloomery` recipe replacing `[Furnace]` with `[Bloomery]` when **Mazu's Furnaces** disables vanilla furnaces):
 
 ```text
-[Brick] [Brick]   [Brick]
-[Brick] [Furnace] [Brick]
-[Stone] [Stone]   [Stone]
+[Bricks] [Bricks]  [Bricks]
+[Bricks] [Furnace] [Bricks]
+[Stone]  [Stone]   [Stone]
 ```
 
 **Smith's Anvil** (3 Iron Ingots, 4 Stone Bricks — separate from the vanilla anvil, which still handles repairs and renaming):
@@ -82,23 +82,26 @@ Start by crafting **Stone Smithing Tongs**, a **Stone Smithing Hammer**, and the
 
 ## Controls and work views
 
-Right-clicking a station that has hands-on work waiting enters **Cinematic** mode by default: a framed close-up over the station with a live status panel, key legend, and hotbar/tool picker. Your player body does not move, and the server checks reach, line of sight, and damage from where you stand. Prefer not to move the camera? Switch to **World** mode in the client config or bind **Cycle work view**.
+Right-clicking a station that has hands-on work waiting enters **Cinematic** mode by default: a framed close-up over the station (`camera.framing = "STANDARD"`, or `"LOWER"` for a closer eye-level angle) with a live status panel, key legend, and hotbar/tool picker. Your player body does not move, and the server checks reach, line of sight, and damage from where you stand. Prefer not to move the camera? Switch to **World** mode in the client config or bind **Cycle work view**.
 
-Stations placed within 3 blocks of each other form one workshop: while focused on one station, press a movement key (`W`/`A`/`S`/`D`) or hold the mouse cursor near the left, right, or top screen edge for `0.6` seconds to glide directly to the adjacent station.
+Stations placed within 3 blocks of each other form one workshop: while focused on one station, press a movement key (`W`/`A`/`S`/`D`) or hold the mouse cursor near the left, right, or top screen edge for `0.6` seconds to glide directly to the adjacent station. Part-selection, flip, heavy-blow, and help keys use scoped station conflict contexts (`WORK_VIEW` / `STATION_HELP`) so they do not conflict with other mods during ordinary gameplay.
 
 | Action | Default binding | Notes |
 | --- | --- | --- |
-| Work at station (enter / leave view) | `G` | Opens the focused view of the station you are looking at, or leaves it |
+| Work at station (enter / leave view) | `Y` | Opens the focused view of the station you are looking at, or leaves it |
 | Cycle work view | *Unbound* | Toggles between Cinematic and World mode |
-| Previous / Next part | `Left Arrow` / `Right Arrow` | Cycles station targets (or mouse scroll in Cinematic view; switches Grindstone aspect in World view) |
+| Previous / Next part | `Left Arrow` / `Right Arrow` | Scoped to active Work Views / looked-at stations; cycles targets (or mouse scroll in Cinematic view; switches Grindstone aspect in World view) |
 | Act on selected part | `Space` (or `Enter` / Attack click) | Pumps bellows, turns billet, strikes anvil, lowers/lifts in trough, or holds to grindstone |
 | Secondary use | Vanilla Use click (`Right Click`) | Draws ready billet, flips workpiece on anvil, lifts from trough, or switches grindstone aspect |
-| Turn the piece over | `R` | Flips the workpiece on the Smith's Anvil (front / back face) |
-| Heavy blow (hold) | `Left Alt` | Strong blow (`1.6x` work on rough steps, lower precision on finishing steps) |
-| Smithing help | `H` | Tap for the Smithing Guide page on your current station/refusal; hold (`0.6s`) to launch its Ponder lesson |
+| Turn the piece over | `R` | Scoped to active Work Views / looked-at stations; flips the workpiece on the Smith's Anvil (front / back face) |
+| Heavy blow (hold) | `Left Alt` | Scoped to active Work Views / looked-at stations; strong blow (`1.6x` work on rough steps, lower precision on finishing steps) |
+| Smithing help | `H` | Scoped to stations and active refusal notices; tap for the Smithing Guide page on your current station/refusal, or hold (`0.6s`) to launch its Ponder lesson |
+| Unload / grip workpiece in tongs | `Sneak + Right Click` / `Right Click` (in air) | Sneak-right-click in air with loaded tongs stores the workpiece in inventory as a `Hot Workpiece`; right-click in air with empty tongs grips it back |
 | Leave focused view | `Esc`, Inventory (`E`), or Jump | Returns the camera to your eyes; movement key with no neighbor also leaves |
 
 ## First 10 minutes: forging your first iron sword
+
+![Stone and timber blacksmith shop with Forge, Smith's Anvil, Trough, and Grindstone](/screenshots/docs/immersive-smithing/smithing-workshop-overview.webp "Full Immersive Smithing bay housing Forge, Anvil, Quench Trough, and Grindstone.")
 
 1. **Craft your workshop.** Craft a **Smith's Forge**, **Smith's Anvil**, **Smith's Trough**, **Stone Smithing Tongs**, and a **Stone Smithing Hammer**. Obtaining tongs or a hammer unlocks *The Trade* advancement and gives you the **Smithing Guide**.
 2. **Load and light the forge.** Place the forge, anvil, and trough side by side. Right-click the **upper half** of the forge twice with **Iron Ingots** (18 metal units total; sneak-right-click inserts a whole stack). Right-click the **lower half** with **Coal** or **Charcoal**, then right-click the forge with **Flint and Steel** or a **Fire Charge** to ignite it.
@@ -107,7 +110,7 @@ Stations placed within 3 blocks of each other form one workshop: while focused o
 5. **Heat the billet evenly.** Pump the **bellows** (`Left Click` or `Space`) to stoke the coals, and **turn the billet** along the three tray positions so the coolest end sits over the hottest coals. Watch the three heat bars until all zones glow evenly in the **Ideal** band (`58%-72%`), then **draw** the billet with empty tongs.
 6. **Shape the blade on the anvil.** Set the hot billet onto the **Smith's Anvil**. Aim at each glowing target area with your **Stone Smithing Hammer** (or cycle targets with the arrow keys):
    - Strike **tang**, **blade**, and **tip** on the front face (wait for the hammer's brief recovery between blows).
-   - If the metal cools below workable heat (`Cold`), carry it with tongs to the **reheat rest** at the mouth of the forge — nothing is lost and there is no timer.
+   - If the metal cools below workable heat (`Cold`), carry it with tongs to the **lower front reheat rest** at the mouth of the forge (its tang protrudes visibly past the front bar) — nothing is lost and there is no timer. Need your hands free? Sneak-right-click in the air with loaded tongs to store the `Hot Workpiece` safely in your inventory.
    - When prompted, press `R` (or right-click) to **turn the piece over** and strike the **edge** on the back face.
 7. **Quench and fit the grip.** Pick up the shaped blade with empty tongs, move to the **Smith's Trough**, and **lower** it into the water. Hold it submerged until the hiss subsides and the bar finishes (`3` seconds for a straight blade), then **lift** it out.
 8. **Fit the handle and collect.** Place the cooled blade back on the **Smith's Anvil**, strike/click the **grip** socket to attach your reserved Stick, and collect your finished **Iron Sword**!

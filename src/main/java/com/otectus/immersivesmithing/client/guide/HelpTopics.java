@@ -83,8 +83,8 @@ public final class HelpTopics {
     static {
         failure(BUSY, "station_in_use", "station_protected", "job_owned", "job_in_progress", "job_unreadable");
         failure(TOO_FAR, "too_far", "no_work_view", "no_room_for_view", "camera_unavailable", "station_changed");
-        failure(TONGS, "tongs_needed", "empty_tongs_needed");
-        failure(DROPPED, "workpiece_unreadable");
+        failure(TONGS, "tongs_needed", "empty_tongs_needed", "tongs_holding_for_book", "stacked_tongs");
+        failure(DROPPED, "workpiece_unreadable", "inventory_full_unload");
         failure(FORGE_LOAD, "forge_empty", "fuel_goes_below", "metal_goes_above", "anvil_needs_forge");
         failure(FORGE_BREAKING, "empty_forge_before_breaking");
         failure(FUEL, "not_fuel");
@@ -95,7 +95,7 @@ public final class HelpTopics {
                 "screen.immersive_smithing.forge.needs_more");
         failure(NOTHING_TO_COMMIT, "no_billet");
         failure(HEAT_BANDS, "billet_not_ready");
-        failure(REHEAT, "nothing_to_reheat", "too_cold_reheat", "rest_occupied", "nothing_to_place");
+        failure(REHEAT, "nothing_to_reheat", "too_cold_reheat", "rest_occupied", "rest_occupied_item", "rest_empty", "nothing_to_place");
         failure(MARKS, "hammer_needed", "hammer_first", "work_first");
         failure(ANVIL, "anvil_empty", "anvil_occupied");
         failure(BLOWS, "overworked");

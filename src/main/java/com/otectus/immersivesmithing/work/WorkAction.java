@@ -63,4 +63,19 @@ public enum WorkAction {
 
     /** Flags carried with an action. */
     public static final int HEAVY = 1;
+    public static final int HAND_MAIN = 1 << 1;
+    public static final int HAND_OFF = 1 << 2;
+
+    public static int handFlag(@org.jetbrains.annotations.Nullable net.minecraft.world.InteractionHand hand) {
+        if (hand == net.minecraft.world.InteractionHand.MAIN_HAND) return HAND_MAIN;
+        if (hand == net.minecraft.world.InteractionHand.OFF_HAND) return HAND_OFF;
+        return 0;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public static net.minecraft.world.InteractionHand preferredHand(int flags) {
+        if ((flags & HAND_MAIN) != 0) return net.minecraft.world.InteractionHand.MAIN_HAND;
+        if ((flags & HAND_OFF) != 0) return net.minecraft.world.InteractionHand.OFF_HAND;
+        return null;
+    }
 }

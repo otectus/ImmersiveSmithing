@@ -4,7 +4,7 @@ Metal equipment is forged, not crafted. Melt metal in the Smith's Forge, heat a 
 aimed hammer blows on the Smith's Anvil and quench it in the Smith's Trough. The work happens in the world, at the
 stations, and how well you heat, strike and quench decides the durability and efficacy of what you make.
 
-A NeoForge mod for Minecraft 1.21.1.
+Available for **Minecraft 1.21.1 (NeoForge)** and **Minecraft 1.20.1 (Forge)** (this checkout targets **NeoForge 1.21.1**).
 
 ## Documentation
 
@@ -31,7 +31,8 @@ Start with **[Getting started](docs/GETTING_STARTED.md)**. The full index is in 
    of it glows evenly in the ideal band. Draw it with the tongs.
 5. **Shape it.** Set it on a Smith's Anvil and, with a Smithing Hammer, strike the marked parts of the piece: each blow
    deforms the metal where it lands, some work needs the piece turned over, and blows on cooling metal do less. Put
-   the piece back on the forge's reheat rest whenever it cools; nothing is lost.
+   the piece back on the forge's lower front reheat rest whenever it cools (or sneak-right-click in the air with loaded
+   tongs to set the `Hot Workpiece` safely into your inventory); nothing is lost.
 6. **Quench it.** Lower it into a Smith's Trough and hold it under until the hiss subsides, then lift it out.
 7. **Fit and finish.** Fit its handle or other components at the anvil and collect the finished piece. Optionally,
    refine it at the Smith's Grindstone or engrave it.
@@ -74,7 +75,7 @@ material at an anvil and accept Unbreaking and Mending.
 
 Every smithed item carries two scores from 0 to 100.
 
-- **Forge score** sets durability: 75% of normal at 0, normal at 50, 125% at 100.
+- **Forge score** sets durability (effective lifespan): 75% of normal at 0, normal at 50, 125% at 100, scaling wear per hit while the nominal maximum durability number stays unchanged.
 - **Anvil score** sets efficacy: attack damage for weapons, mining speed for tools and armor points for armor.
   85% at 0, normal at 50, 115% at 100.
 
@@ -94,10 +95,10 @@ durability and 70% efficacy. The Smith's Grindstone adds
 5 points to one score for experience levels, up to 100, and keeps enchantments; it cannot refine Faulty items. A
 piece that has no grade yet but could carry one starts from Standard; that grade is written only when you pay for the
 refinement.
-Any metal equipment the forge recognises, enchanted or Faulty, can be melted back down, and all of its metal is
-recovered by default. Equipment found in chests and treasure carries a grade of its own, never above Standard by
+Any metal equipment the forge recognises, enchanted or Faulty, can be melted back down: undamaged pieces recover all of
+their metal by default, while worn gear scales recovery proportionally with remaining durability (`recycling.scaleRecyclingByDurability`). Equipment found in chests and treasure carries a grade of its own, never above Standard by
 default, so anything Fine or better was made by a smith. That includes equipment the forge never makes, such as
-Simply Swords' runic and unique weapons and Epic Knights' gilded pieces and relics.
+Simply Swords' runic and unique weapons, Botania's Glass Pickaxe, Iron's Botany mage gear, Cataclysm boss weapons, and Epic Knights' gilded pieces and relics.
 
 ### The Maker's Mark
 
@@ -113,7 +114,7 @@ units (two ingots) plus a stick.
 
 Iron, gold, copper and netherite families are built in. Tin, bronze, steel, silver, electrum, lead, nickel,
 invar, constantan, platinum and aluminum have definitions that apply when another mod supplies them, and any other
-`c:ingots/<metal>` tag becomes a material family automatically. Families melt at different speeds: gold
+`c:ingots/<metal>` (`1.21.1`) or `forge:ingots/<metal>` (`1.20.1`) tag becomes a material family automatically. Families melt at different speeds: gold
 quickly, netherite slowly.
 
 Netherite equipment is forged straight from netherite ingots, with no smithing template or diamond equipment.
@@ -154,11 +155,14 @@ helmet costs one ingot plus the netherite helmet it reworks. Armor trims are nev
   down by default.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) gives tested versions, costs, switches,
   and known upstream issues across all integrations. Each integration has its own switch
-  in the server config. Overgeared, TerraFirma and TerraFirmaGreg bridges keep native manufacturing and equipment
+  in the server config, including **Overgeared + add-ons**, **Mazu's Furnaces**, **Simple Weapons for Better Combat** (`1.20.1`),
+  **The Twilight Forest**, **Advanced Netherite**, **L_Ender's Cataclysm + Spartan Cataclysm**, **Botania + Iron's Botany**,
+  **Iron's Spells 'n Spellbooks**, **Ice and Fire** (`1.20.1`), **Durability Rarity** coexistence, and modular gear isolation
+  for **Silent Gear**, **Tetra**, and **Tinkers' Construct**. Overgeared, TerraFirma and TerraFirmaGreg bridges keep native manufacturing and equipment
   effects, with no bypass through generic forging or duplicate quality. Shields and horse armor keep native defense.
-- **Pack metals.** Cataclysm (black steel, ancient metal, witherite, cursium, ignitium), Ice and Fire dragonsteel,
-  Iron's mithril and pyrium, Botania's manasteel, terrasteel and elementium and MCA's rose gold have names, tints,
-  melt rules and upgrade policies. Fire Sticks, Lit It Up and Hardcore Torches fire starters light the forge.
+- **Pack metals & third-party Patchouli books.** Cataclysm (black steel, ancient metal, witherite, cursium, ignitium), Ice and Fire dragonsteel,
+  Iron's mithril and pyrium, Twilight Forest (ironwood, knightmetal, fiery), Advanced Netherite tiers, Botania's manasteel, terrasteel and elementium and MCA's rose gold have names, tints,
+  melt rules and upgrade policies. Third-party Patchouli guidebooks (such as *Lexica Botanica*) automatically render inline Smith's Forge summary cards for replaced crafting and smithing recipes. Fire Sticks, Lit It Up and Hardcore Torches fire starters light the forge.
 - **Progression mods** can listen to `ItemSmithedEvent` (and, by default, the vanilla crafted event) to reward
   smithing; **Jade** shows what a forge, anvil or trough holds and what the grindstone would charge.
 - **JEI** (optional) shows every smithing recipe, detected ones included, in a Smithing category, and hides the
@@ -185,15 +189,17 @@ quality, never Faulty by default.
 
 ## Configuration
 
-`immersive_smithing-server.toml` (per world, synced to clients) covers recipe replacement and automatic detection,
+`immersive_smithing-server.toml` (per world, or shared in `config/`, synced to clients) covers recipe replacement and automatic detection,
 forge capacity and fuel, heat and cooling rates, blow recovery, station holds and job priority, quality multipliers,
-recycling, quench time, the trough and grindstone, villager
+durability-scaled recycling, quench time, the trough and grindstone, villager
 trades, automation faces, loot quality, the Maker's Mark (signing) and the integrations (Spartan Weaponry, Epic
-Fight, Epic Knights and single add-ons, Simply Swords, TerraFirmaCraft, the vanilla craft event, quality
-inheritance). Run `/reload` after changing recipe or integration options.
+Fight, Epic Knights and single add-ons, Simply Swords, Overgeared, Mazu's Furnaces, Simple Weapons, Advanced Netherite,
+Twilight Forest, Ice and Fire, Cataclysm, Botania / Iron's Botany, Iron's Spells 'n Spellbooks, Silent Gear, Tetra,
+Tinkers' Construct, TerraFirmaCraft, the vanilla craft event, quality
+inheritance). Run `/immersivesmithing reload` (or `/reload`) after changing recipe or integration options.
 
-`immersive_smithing-client.toml` covers presentation only: the work view (Cinematic or World view, side, transition
-speed, field of view), reduced motion, work guides and expanded numeric status, hold or toggle for held
+`immersive_smithing-client.toml` covers presentation only: the work view (Cinematic or World view, side, `framing`
+(`STANDARD` or `LOWER`), transition speed, field of view), reduced motion, work guides and expanded numeric status, hold or toggle for held
 actions, effect volume, numeric quality scores in tooltips, reduced screen shake and flashes, particle amount,
 high-contrast guides, larger and colorblind-safe marks, cue sounds, station messages kept above the hotbar
 (`stationNotices`, `noticeSeconds`; off uses the action bar), and in `[presentation]` the smith's body animations
@@ -218,13 +224,10 @@ Operators (permission level 2):
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge 21.1.150 or later (`21.1.268` tested), Java 21.
-- [Patchouli](https://modrinth.com/mod/patchouli) `1.21.1-93-NEOFORGE` and [GeckoLib](https://modrinth.com/mod/geckolib)
-  `4.8.3`, on both the client and the server.
-- Install on both the client and the server. The tested versions and the accepted ranges are in `gradle.properties`.
-- Optional: Just Enough Items (`19.44.0.403`), Jade (`15.0.5`); on the client, [playerAnimator](https://modrinth.com/mod/playeranimator)
-  `2.0.4+1.21.1` (the smith's body poses; without it players keep the vanilla swing) and Ponder `1.0.69` (the
-  demonstrations; without it the guide works and its Watch buttons are off).
+- **NeoForge `1.21.1`:** Minecraft `1.21.1` with NeoForge `21.1.150` or later (`21.1.268` tested), **Java 21**, [Patchouli](https://modrinth.com/mod/patchouli) `1.21.1-93-NEOFORGE`, and [GeckoLib](https://modrinth.com/mod/geckolib) `4.8.3` (`[4.8.3,5.0)`) on both client and server.
+- **Forge `1.20.1`:** Minecraft `1.20.1` with Forge `47` or later (`47.4.23` tested), **Java 17**, [Patchouli](https://modrinth.com/mod/patchouli) `1.20.1-85-FORGE`, and [GeckoLib](https://modrinth.com/mod/geckolib) `4.8.4` (`[4.8.4,4.9)`) on both client and server.
+- Install on both the client and the server (network protocol `9`). The tested versions and accepted ranges are in `gradle.properties`.
+- Optional: Just Enough Items (`19.44.0.403` on `1.21.1`; `15.20.0.135` on `1.20.1`), Jade (`15.0.5` on `1.21.1`; `11.13` on `1.20.1`); on the client, [playerAnimator](https://modrinth.com/mod/playeranimator) (`2.0.4+1.21.1` on `1.21.1`; `1.0.2-rc1+1.20` on `1.20.1`) for smith body poses and Ponder (`1.0.69` + Flywheel `1.0.7` on `1.21.1`; `1.0.91` via Create `6.0.8` on `1.20.1`) for in-guide Watch demonstrations.
 
 ## Building
 
